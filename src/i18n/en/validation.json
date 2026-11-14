@@ -1,0 +1,40 @@
+{
+  "invalid_type": "{path} must be of type {expected}.",
+  "invalid_value": "{path} has a value that is not allowed.",
+  "invalid_format": {
+    "email": "{path} must be a valid e-mail address.",
+    "uuid": "{path} must be a valid identifier.",
+    "datetime": "{path} must be a date and time in ISO 8601 format.",
+    "regex": "{path} has an invalid format.",
+    "url": "{path} must be a valid URL."
+  },
+  "too_small": {
+    "string": {
+      "one": "{path} must have at least {count} character.",
+      "other": "{path} must have at least {count} characters."
+    },
+    "number": "{path} must be at least {minimum}.",
+    "array": {
+      "one": "{path} must have at least {count} item.",
+      "other": "{path} must have at least {count} items."
+    }
+  },
+  "too_big": {
+    "string": {
+      "one": "{path} must have at most {count} character.",
+      "other": "{path} must have at most {count} characters."
+    },
+    "number": "{path} must be at most {maximum}.",
+    "array": {
+      "one": "{path} must have at most {count} item.",
+      "other": "{path} must have at most {count} items."
+    }
+  },
+  "unrecognized_keys": "{path} has fields that are not accepted.",
+  "timezone": "{path} must be a valid IANA time zone, such as America/Sao_Paulo.",
+  "currency": "{path} must be a valid ISO 4217 currency code, such as BRL.",
+  "locale": "{path} must be one of the supported languages.",
+  "localDate": "{path} must be a date in the format YYYY-MM-DD.",
+  "slug": "{path} may only contain lowercase letters, digits and hyphens.",
+  "timeRange": "{path} must end after it starts."
+}

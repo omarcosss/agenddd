@@ -1,0 +1,24 @@
+{
+  "greeting": "Hello, {name}.",
+  "subject": {
+    "booking_confirmed": "Booking confirmed: {service} on {date}",
+    "booking_rescheduled": "Booking rescheduled: {service} on {date}",
+    "booking_cancelled": "Booking cancelled: {service} on {date}",
+    "booking_reminder": "Reminder: {service} on {date}"
+  },
+  "intro": {
+    "booking_confirmed": "The booking below is confirmed.",
+    "booking_rescheduled": "The booking below was moved to a new time.",
+    "booking_cancelled": "The booking below was cancelled.",
+    "booking_reminder": "This is a reminder of the booking below."
+  },
+  "label": {
+    "business": "Business",
+    "service": "Service",
+    "resource": "With",
+    "client": "Client",
+    "when": "When",
+    "price": "Price"
+  },
+  "footer": "This message was sent by {business} through agenddd."
+}

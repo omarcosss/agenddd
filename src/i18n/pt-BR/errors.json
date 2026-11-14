@@ -1,0 +1,55 @@
+{
+  "http": {
+    "badRequest": "Não foi possível entender a requisição.",
+    "unauthorized": "Entre na sua conta para continuar.",
+    "forbidden": "Você não tem permissão para fazer isso.",
+    "notFound": "Não encontrado.",
+    "conflict": "A requisição conflita com o estado atual.",
+    "tooManyRequests": "Muitas requisições. Tente novamente em instantes.",
+    "internal": "Algo deu errado do nosso lado. Tente novamente mais tarde."
+  },
+  "validation": {
+    "failed": "Alguns campos são inválidos."
+  },
+  "auth": {
+    "invalidCredentials": "E-mail ou senha inválidos.",
+    "emailTaken": "Este e-mail já está cadastrado.",
+    "invalidRefreshToken": "Sua sessão expirou. Entre novamente."
+  },
+  "tenant": {
+    "notFound": "Estabelecimento não encontrado.",
+    "slugTaken": "Este endereço já está em uso. Escolha outro."
+  },
+  "member": {
+    "userNotFound": "Nenhum usuário está cadastrado com o e-mail {email}.",
+    "notFound": "Membro não encontrado.",
+    "lastOwner": "Um estabelecimento precisa manter ao menos um proprietário.",
+    "hasBookings": "Este membro tem agendamentos e não pode ser removido."
+  },
+  "resource": {
+    "notFound": "Recurso não encontrado.",
+    "hasBookings": "Este recurso tem agendamentos e não pode ser excluído. Desative-o."
+  },
+  "service": {
+    "notFound": "Serviço não encontrado.",
+    "resourceNotFound": "Um dos recursos selecionados não existe.",
+    "hasBookings": "Este serviço tem agendamentos e não pode ser excluído. Desative-o."
+  },
+  "agenda": {
+    "overlappingHours": "Horários de funcionamento do mesmo dia não podem se sobrepor.",
+    "exceptionNotFound": "Exceção não encontrada."
+  },
+  "booking": {
+    "notFound": "Agendamento não encontrado.",
+    "slotUnavailable": "Este horário não está mais disponível. Escolha outro.",
+    "resourceNotEligible": "Este recurso não oferece o serviço selecionado.",
+    "serviceInactive": "Este serviço não está disponível para agendamento.",
+    "resourceInactive": "Este recurso não está disponível para agendamento.",
+    "clientNotFound": "O cliente não é membro deste estabelecimento.",
+    "tooSoon": "Agendamentos precisam ser feitos com pelo menos {minutes} minutos de antecedência.",
+    "tooFar": "Agendamentos podem ser feitos com no máximo {days} dias de antecedência.",
+    "alreadyCancelled": "Este agendamento já foi cancelado.",
+    "alreadyStarted": "Este agendamento já começou e não pode mais ser alterado.",
+    "changeTooLate": "Remarcações e cancelamentos precisam ser feitos com pelo menos {minutes} minutos de antecedência."
+  }
+}

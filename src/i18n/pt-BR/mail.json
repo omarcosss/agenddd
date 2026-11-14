@@ -1,0 +1,24 @@
+{
+  "greeting": "Olá, {name}.",
+  "subject": {
+    "booking_confirmed": "Agendamento confirmado: {service} em {date}",
+    "booking_rescheduled": "Agendamento remarcado: {service} em {date}",
+    "booking_cancelled": "Agendamento cancelado: {service} em {date}",
+    "booking_reminder": "Lembrete: {service} em {date}"
+  },
+  "intro": {
+    "booking_confirmed": "O agendamento abaixo está confirmado.",
+    "booking_rescheduled": "O agendamento abaixo foi remarcado para um novo horário.",
+    "booking_cancelled": "O agendamento abaixo foi cancelado.",
+    "booking_reminder": "Este é um lembrete do agendamento abaixo."
+  },
+  "label": {
+    "business": "Estabelecimento",
+    "service": "Serviço",
+    "resource": "Com",
+    "client": "Cliente",
+    "when": "Quando",
+    "price": "Valor"
+  },
+  "footer": "Esta mensagem foi enviada por {business} pelo agenddd."
+}

@@ -1,0 +1,55 @@
+{
+  "http": {
+    "badRequest": "The request could not be understood.",
+    "unauthorized": "Sign in to continue.",
+    "forbidden": "You do not have permission to do this.",
+    "notFound": "Not found.",
+    "conflict": "The request conflicts with the current state.",
+    "tooManyRequests": "Too many requests. Try again in a moment.",
+    "internal": "Something went wrong on our side. Try again later."
+  },
+  "validation": {
+    "failed": "Some fields are invalid."
+  },
+  "auth": {
+    "invalidCredentials": "Invalid e-mail or password.",
+    "emailTaken": "This e-mail is already registered.",
+    "invalidRefreshToken": "Your session has expired. Sign in again."
+  },
+  "tenant": {
+    "notFound": "Business not found.",
+    "slugTaken": "This address is already taken. Choose another one."
+  },
+  "member": {
+    "userNotFound": "No user is registered with the e-mail {email}.",
+    "notFound": "Member not found.",
+    "lastOwner": "A business must keep at least one owner.",
+    "hasBookings": "This member has bookings and cannot be removed."
+  },
+  "resource": {
+    "notFound": "Resource not found.",
+    "hasBookings": "This resource has bookings and cannot be deleted. Deactivate it instead."
+  },
+  "service": {
+    "notFound": "Service not found.",
+    "resourceNotFound": "One of the selected resources does not exist.",
+    "hasBookings": "This service has bookings and cannot be deleted. Deactivate it instead."
+  },
+  "agenda": {
+    "overlappingHours": "Working hours of the same day cannot overlap.",
+    "exceptionNotFound": "Exception not found."
+  },
+  "booking": {
+    "notFound": "Booking not found.",
+    "slotUnavailable": "This time is no longer available. Choose another one.",
+    "resourceNotEligible": "This resource does not offer the selected service.",
+    "serviceInactive": "This service is not available for booking.",
+    "resourceInactive": "This resource is not available for booking.",
+    "clientNotFound": "The client is not a member of this business.",
+    "tooSoon": "Bookings must be made at least {minutes} minutes in advance.",
+    "tooFar": "Bookings can be made at most {days} days in advance.",
+    "alreadyCancelled": "This booking has already been cancelled.",
+    "alreadyStarted": "This booking has already started and can no longer be changed.",
+    "changeTooLate": "Changes and cancellations must be made at least {minutes} minutes before the booking starts."
+  }
+}
