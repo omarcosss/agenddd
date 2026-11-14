@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+  <body>
+    <p>{{ greeting }}</p>
+    <p>{{ intro }}</p>
+    <table role="presentation">
+      {{#each rows}}
+      <tr>
+        <th scope="row" align="left">{{ label }}</th>
+        <td>{{ value }}</td>
+      </tr>
+      {{/each}}
+    </table>
+    <p>{{ footer }}</p>
+  </body>
+</html>
