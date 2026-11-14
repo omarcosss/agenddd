@@ -1,0 +1,61 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+
+/** Recurring opening hours of a resource, in its local time. */
+@Entity('working_hours')
+export class WorkingHours {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'uuid', name: 'tenant_id' })
+  tenantId: string;
+
+  @Column({ type: 'uuid', name: 'resource_id' })
+  resourceId: string;
+
+  /** 0 (Sunday) to 6 (Saturday). */
+  @Column({ type: 'smallint' })
+  weekday: number;
+
+  /** Minutes after local midnight, 0 to 1439. */
+  @Column({ type: 'smallint', name: 'start_minute' })
+  startMinute: number;
+
+  /** Minutes after local midnight, 1 to 1440. */
+  @Column({ type: 'smallint', name: 'end_minute' })
+  endMinute: number;
+}
+
+import type { ExceptionType } from './agenda.schemas.js';
+
+/** A one-off change to a resource's hours: time off (`block`) or extra hours (`extra`). */
+@Entity('availability_exception')
+export class AvailabilityException {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'uuid', name: 'tenant_id' })
+  tenantId: string;
+
+  @Column({ type: 'uuid', name: 'resource_id' })
+  resourceId: string;
+
+  @Column({ type: 'timestamptz', name: 'starts_at' })
+  startsAt: Date;
+
+  @Column({ type: 'timestamptz', name: 'ends_at' })
+  endsAt: Date;
+
+  @Column({ type: 'text' })
+  type: ExceptionType;
+
+  @Column({ type: 'text', nullable: true })
+  reason: string | null;
+
+  @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
+  createdAt: Date;
+}
