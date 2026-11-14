@@ -1,0 +1,40 @@
+import { z } from 'zod';
+import {
+  localeSchema,
+  timezoneSchema,
+} from '../../common/validation/schemas.js';
+import type { UserResponse } from '../users/users.schemas.js';
+
+export const signUpSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  email: z.email(),
+  password: z.string().min(8).max(128),
+  locale: localeSchema.optional(),
+  timezone: timezoneSchema.optional(),
+});
+export type SignUpDto = z.infer<typeof signUpSchema>;
+
+// No minimum length on sign-in: a password set under an older rule must still work.
+export const signInSchema = z.object({
+  email: z.email(),
+  password: z.string().min(1).max(128),
+});
+export type SignInDto = z.infer<typeof signInSchema>;
+
+export const refreshSchema = z.object({
+  refreshToken: z.string().min(1).max(512),
+});
+export type RefreshDto = z.infer<typeof refreshSchema>;
+
+export interface TokensResponse {
+  /** Short-lived JWT, sent as `Authorization: Bearer <token>`. */
+  accessToken: string;
+  /** Opaque and single-use: each refresh returns its successor. */
+  refreshToken: string;
+  /** Lifetime of the access token, in seconds. */
+  expiresIn: number;
+}
+
+export interface SessionResponse extends TokensResponse {
+  user: UserResponse;
+}
