@@ -1,0 +1,161 @@
+import type { INestApplication } from '@nestjs/common';
+import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { DataSource } from 'typeorm';
+import { AppModule } from '../../src/app.module.js';
+import { configureApp } from '../../src/app.setup.js';
+import { addDays, localDateOf } from '../../src/common/time/zoned-time.js';
+import type { SessionResponse } from '../../src/modules/auth/auth.schemas.js';
+import type { ResourceResponse } from '../../src/modules/resources/resources.schemas.js';
+import type { ServiceResponse } from '../../src/modules/services/services.schemas.js';
+import type { TenantWithRoleResponse } from '../../src/modules/tenants/tenants.schemas.js';
+
+export const TIME_ZONE = 'America/Sao_Paulo';
+const PASSWORD = 'correct horse battery';
+
+export interface TestApp {
+  app: INestApplication<App>;
+  dataSource: DataSource;
+  mail: InMemoryMailTransport;
+  /** A supertest request, authenticated when a token is given. */
+  api: (token?: string, locale?: string) => Api;
+  close: () => Promise<void>;
+}
+
+export interface Api {
+  get: (path: string) => request.Test;
+  post: (path: string, body?: object) => request.Test;
+  put: (path: string, body?: object) => request.Test;
+  patch: (path: string, body?: object) => request.Test;
+  delete: (path: string) => request.Test;
+}
+
+/** The whole application, configured as in `main.ts`, with mail kept in memory. */
+export async function createTestApp(): Promise<TestApp> {
+  const mail = new InMemoryMailTransport();
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(MailTransport)
+    .useValue(mail)
+    .compile();
+  const app = moduleRef.createNestApplication<INestApplication<App>>({
+    logger: false,
+  });
+  configureApp(app);
+  await app.init();
+
+  const dataSource = app.get(DataSource);
+  await dataSource.query(
+    'TRUNCATE "notification", "booking", "availability_exception", "working_hours", "resource_service", "service", "resource", "membership", "refresh_token", "user", "tenant" CASCADE',
+  );
+
+  const api = (token?: string, locale = 'en'): Api => {
+    const send = (test: request.Test) => {
+      void test.set('x-lang', locale);
+      return token ? test.set('Authorization', `Bearer ${token}`) : test;
+    };
+    const server = app.getHttpServer();
+    return {
+      get: (path) => send(request(server).get(path)),
+      post: (path, body) => send(request(server).post(path).send(body)),
+      put: (path, body) => send(request(server).put(path).send(body)),
+      patch: (path, body) => send(request(server).patch(path).send(body)),
+      delete: (path) => send(request(server).delete(path)),
+    };
+  };
+
+  return { app, dataSource, mail, api, close: () => app.close() };
+}
+
+let counter = 0;
+
+/** Signs up a new user; resolves to their session. */
+export async function signUp(
+  test: TestApp,
+  overrides: { name?: string; locale?: 'pt-BR' | 'en' } = {},
+): Promise<SessionResponse & { password: string }> {
+  counter += 1;
+  const response = await test
+    .api()
+    .post('/auth/sign-up', {
+      name: overrides.name ?? `User ${counter}`,
+      email: `user${counter}-${Date.now()}@example.test`,
+      password: PASSWORD,
+      ...(overrides.locale && { locale: overrides.locale }),
+    })
+    .expect(201);
+  return { ...(response.body as SessionResponse), password: PASSWORD };
+}
+
+export interface TenantFixture {
+  owner: SessionResponse;
+  tenant: TenantWithRoleResponse;
+  resource: ResourceResponse;
+  service: ServiceResponse;
+  /** Base path of the tenant's routes. */
+  path: string;
+}
+
+/**
+ * A tenant with an owner, one resource open every day from 08:00 to 18:00
+ * (São Paulo time) and one 60-minute service that the resource offers.
+ */
+export async function createTenant(
+  test: TestApp,
+  slug: string,
+  settings: Record<string, unknown> = {},
+): Promise<TenantFixture> {
+  const owner = await signUp(test, { name: `Owner of ${slug}`, locale: 'en' });
+  const api = test.api(owner.accessToken);
+  const tenant = (
+    await api
+      .post('/tenants', {
+        name: `Tenant ${slug}`,
+        slug,
+        timezone: TIME_ZONE,
+        currency: 'BRL',
+        defaultLocale: 'pt-BR',
+        ...settings,
+      })
+      .expect(201)
+  ).body as TenantWithRoleResponse;
+  const path = `/tenants/${slug}`;
+
+  const resource = (
+    await api
+      .post(`${path}/resources`, { type: 'professional', name: `Pro ${slug}` })
+      .expect(201)
+  ).body as ResourceResponse;
+  await api
+    .put(`${path}/resources/${resource.id}/working-hours`, {
+      windows: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+        weekday,
+        start: '08:00',
+        end: '18:00',
+      })),
+    })
+    .expect(200);
+  const service = (
+    await api
+      .post(`${path}/services`, {
+        name: `Service ${slug}`,
+        durationMinutes: 60,
+        priceCents: 15000,
+        resourceIds: [resource.id],
+      })
+      .expect(201)
+  ).body as ServiceResponse;
+
+  return { owner, tenant, resource, service, path };
+}
+
+/** A local date `daysAhead` days from today, in the fixtures' time zone. */
+export function dateAhead(daysAhead: number): string {
+  return addDays(localDateOf(Date.now(), TIME_ZONE), daysAhead);
+}
+
+/** An instant from São Paulo wall-clock time (UTC-3, no daylight saving). */
+export function at(date: string, time: string): string {
+  return new Date(`${date}T${time}:00-03:00`).toISOString();
+}
