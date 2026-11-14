@@ -1,0 +1,47 @@
+import { getTranslations } from 'next-intl/server';
+import { ActionForm } from '@/components/form/ActionForm';
+import { Field, SelectField } from '@/components/form/Field';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { routing } from '@/i18n/routing';
+import { api } from '@/lib/api';
+import { updateProfileAction } from './actions';
+
+export default async function AccountPage() {
+  const t = await getTranslations('account');
+  const tAuth = await getTranslations('auth');
+  const tCommon = await getTranslations('common');
+  const { user } = await api.me.get();
+
+  return (
+    <>
+      <PageHeader title={t('title')} description={user.email} />
+      <ActionForm action={updateProfileAction} submitLabel={tCommon('save')}>
+        <Field
+          name="name"
+          label={tAuth('name')}
+          defaultValue={user.name}
+          required
+          minLength={2}
+        />
+        <SelectField
+          name="locale"
+          label={t('locale')}
+          defaultValue={user.locale ?? ''}
+          options={[
+            { value: '', label: t('localeDefault') },
+            ...routing.locales.map((locale) => ({
+              value: locale,
+              label: tCommon(`languages.${locale}`),
+            })),
+          ]}
+        />
+        <Field
+          name="timezone"
+          label={t('timezone')}
+          hint={t('timezoneHint')}
+          defaultValue={user.timezone ?? ''}
+        />
+      </ActionForm>
+    </>
+  );
+}

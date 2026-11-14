@@ -1,0 +1,184 @@
+import 'server-only';
+import { apiRequest } from './client';
+import type * as Api from './types';
+
+export { ApiError } from './client';
+export type * from './types';
+
+/** JSON bodies carry instants as ISO strings, where the API's parsed DTOs have `Date`s. */
+type Json<T> = { [K in keyof T]: T[K] extends Date ? string : T[K] };
+
+const tenant = (slug: string) => `/tenants/${encodeURIComponent(slug)}`;
+
+/** One typed function per API endpoint the web app uses. */
+export const api = {
+  auth: {
+    signIn: (body: Api.SignInDto) =>
+      apiRequest<Api.SessionResponse>('/auth/sign-in', {
+        method: 'POST',
+        body,
+        authenticated: false,
+      }),
+    signUp: (body: Api.SignUpDto) =>
+      apiRequest<Api.SessionResponse>('/auth/sign-up', {
+        method: 'POST',
+        body,
+        authenticated: false,
+      }),
+    signOut: (body: Api.RefreshDto) =>
+      apiRequest<void>('/auth/sign-out', {
+        method: 'POST',
+        body,
+        authenticated: false,
+      }),
+  },
+  me: {
+    get: () => apiRequest<Api.MeResponse>('/me'),
+    update: (body: Api.UpdateProfileDto) =>
+      apiRequest<Api.UserResponse>('/me', { method: 'PATCH', body }),
+  },
+  tenants: {
+    create: (body: Api.CreateTenantDto) =>
+      apiRequest<Api.TenantWithRoleResponse>('/tenants', {
+        method: 'POST',
+        body,
+      }),
+    get: (slug: string) => apiRequest<Api.TenantWithRoleResponse>(tenant(slug)),
+    update: (slug: string, body: Api.UpdateTenantDto) =>
+      apiRequest<Api.TenantWithRoleResponse>(tenant(slug), {
+        method: 'PATCH',
+        body,
+      }),
+  },
+  members: {
+    list: (slug: string) =>
+      apiRequest<Api.MemberResponse[]>(`${tenant(slug)}/members`),
+    add: (slug: string, body: Api.AddMemberDto) =>
+      apiRequest<Api.MemberResponse>(`${tenant(slug)}/members`, {
+        method: 'POST',
+        body,
+      }),
+    remove: (slug: string, userId: string) =>
+      apiRequest<void>(`${tenant(slug)}/members/${userId}`, {
+        method: 'DELETE',
+      }),
+  },
+  resources: {
+    list: (slug: string) =>
+      apiRequest<Api.ResourceResponse[]>(`${tenant(slug)}/resources`),
+    get: (slug: string, id: string) =>
+      apiRequest<Api.ResourceResponse>(`${tenant(slug)}/resources/${id}`),
+    create: (slug: string, body: Api.CreateResourceDto) =>
+      apiRequest<Api.ResourceResponse>(`${tenant(slug)}/resources`, {
+        method: 'POST',
+        body,
+      }),
+    update: (slug: string, id: string, body: Api.UpdateResourceDto) =>
+      apiRequest<Api.ResourceResponse>(`${tenant(slug)}/resources/${id}`, {
+        method: 'PATCH',
+        body,
+      }),
+    remove: (slug: string, id: string) =>
+      apiRequest<void>(`${tenant(slug)}/resources/${id}`, { method: 'DELETE' }),
+  },
+  agenda: {
+    workingHours: (slug: string, resourceId: string) =>
+      apiRequest<Api.WorkingWindowResponse[]>(
+        `${tenant(slug)}/resources/${resourceId}/working-hours`,
+      ),
+    replaceWorkingHours: (
+      slug: string,
+      resourceId: string,
+      body: Api.ReplaceWorkingHoursDto,
+    ) =>
+      apiRequest<Api.WorkingWindowResponse[]>(
+        `${tenant(slug)}/resources/${resourceId}/working-hours`,
+        { method: 'PUT', body },
+      ),
+    exceptions: (slug: string, resourceId: string) =>
+      apiRequest<Api.ExceptionResponse[]>(
+        `${tenant(slug)}/resources/${resourceId}/exceptions`,
+      ),
+    createException: (
+      slug: string,
+      resourceId: string,
+      body: Json<Api.CreateExceptionDto>,
+    ) =>
+      apiRequest<Api.ExceptionResponse>(
+        `${tenant(slug)}/resources/${resourceId}/exceptions`,
+        {
+          method: 'POST',
+          body,
+        },
+      ),
+    removeException: (slug: string, resourceId: string, id: string) =>
+      apiRequest<void>(
+        `${tenant(slug)}/resources/${resourceId}/exceptions/${id}`,
+        {
+          method: 'DELETE',
+        },
+      ),
+  },
+  services: {
+    list: (slug: string) =>
+      apiRequest<Api.ServiceResponse[]>(`${tenant(slug)}/services`),
+    get: (slug: string, id: string) =>
+      apiRequest<Api.ServiceResponse>(`${tenant(slug)}/services/${id}`),
+    create: (slug: string, body: Api.CreateServiceDto) =>
+      apiRequest<Api.ServiceResponse>(`${tenant(slug)}/services`, {
+        method: 'POST',
+        body,
+      }),
+    update: (slug: string, id: string, body: Api.UpdateServiceDto) =>
+      apiRequest<Api.ServiceResponse>(`${tenant(slug)}/services/${id}`, {
+        method: 'PATCH',
+        body,
+      }),
+    remove: (slug: string, id: string) =>
+      apiRequest<void>(`${tenant(slug)}/services/${id}`, { method: 'DELETE' }),
+  },
+  availability: {
+    query: (
+      slug: string,
+      query: {
+        serviceId: string;
+        resourceId?: string;
+        date: string;
+        days?: number;
+      },
+    ) =>
+      apiRequest<Api.AvailabilityResponse>(`${tenant(slug)}/availability`, {
+        query,
+      }),
+  },
+  bookings: {
+    list: (
+      slug: string,
+      query: { from?: string; status?: Api.BookingStatus } = {},
+    ) =>
+      apiRequest<Api.BookingResponse[]>(`${tenant(slug)}/bookings`, { query }),
+    get: (slug: string, id: string) =>
+      apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/${id}`),
+    create: (slug: string, body: Json<Api.CreateBookingDto>) =>
+      apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings`, {
+        method: 'POST',
+        body,
+      }),
+    reschedule: (
+      slug: string,
+      id: string,
+      body: Json<Api.RescheduleBookingDto>,
+    ) =>
+      apiRequest<Api.BookingResponse>(
+        `${tenant(slug)}/bookings/${id}/reschedule`,
+        {
+          method: 'POST',
+          body,
+        },
+      ),
+    cancel: (slug: string, id: string) =>
+      apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/${id}/cancel`, {
+        method: 'POST',
+      }),
+  },
+};
