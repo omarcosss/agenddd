@@ -1,0 +1,85 @@
+import { z } from 'zod';
+
+export const SUPPORTED_LOCALES = ['pt-BR', 'en'] as const;
+export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+
+const booleanFromString = z
+  .enum(['true', 'false'])
+  .transform((value) => value === 'true');
+
+/**
+ * Every environment variable the API reads. Parsed once at startup:
+ * a missing or malformed value stops the application with a message that
+ * names the variable (RNF04).
+ */
+export const envSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  LOG_FORMAT: z.enum(['pretty', 'json']).default('pretty'),
+
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+
+  /** Origin of the web app: allowed by CORS and trusted for cross-origin writes. */
+  WEB_ORIGIN: z.url().default('http://localhost:3000'),
+  DEFAULT_LOCALE: z.enum(SUPPORTED_LOCALES).default('pt-BR'),
+
+  JWT_SECRET: z.string().min(32),
+  JWT_ISSUER: z.string().min(1).default('agenddd-api'),
+  JWT_AUDIENCE: z.string().min(1).default('agenddd'),
+  ACCESS_TOKEN_TTL: z.string().min(2).default('15m'),
+  REFRESH_TOKEN_TTL: z.string().min(2).default('30d'),
+  /** Base-2 logarithm of the scrypt cost. 17 is the OWASP recommendation. */
+  PASSWORD_SCRYPT_LOG_N: z.coerce.number().int().min(10).max(20).default(17),
+
+  MAIL_TRANSPORT: z
+    .enum(['log', 'file', 'smtp', 'resend', 'sendgrid'])
+    .default('log'),
+  MAIL_FROM: z.string().min(3).default('agenddd <no-reply@agenddd.local>'),
+  MAIL_DIRECTORY: z.string().min(1).default('var/mail'),
+  SMTP_URL: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
+  SENDGRID_API_KEY: z.string().optional(),
+
+  /** Reminders go out this many minutes before a booking starts. */
+  REMINDER_LEAD_MINUTES: z.coerce.number().int().min(5).default(1440),
+  /** Whether this instance sends queued notifications and schedules reminders. */
+  NOTIFICATIONS_WORKER_ENABLED: booleanFromString.default(true),
+
+  SWAGGER_ENABLED: booleanFromString.default(true),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+const REQUIRED_BY_TRANSPORT = {
+  smtp: 'SMTP_URL',
+  resend: 'RESEND_API_KEY',
+  sendgrid: 'SENDGRID_API_KEY',
+} as const;
+
+/** `validate` function for `ConfigModule.forRoot()`. */
+export function validateEnv(raw: Record<string, unknown>): Env {
+  const parsed = envSchema.safeParse(raw);
+  if (!parsed.success) {
+    const lines = parsed.error.issues.map(
+      (issue) => `  - ${issue.path.join('.') || '(root)'}: ${issue.message}`,
+    );
+    throw new Error(`Invalid environment variables:\n${lines.join('\n')}`);
+  }
+  const env = parsed.data;
+  const transport = env.MAIL_TRANSPORT;
+  if (
+    transport === 'smtp' ||
+    transport === 'resend' ||
+    transport === 'sendgrid'
+  ) {
+    const required = REQUIRED_BY_TRANSPORT[transport];
+    if (!env[required]) {
+      throw new Error(
+        `Invalid environment variables:\n  - ${required}: required when MAIL_TRANSPORT=${transport}`,
+      );
+    }
+  }
+  return env;
+}

@@ -1,0 +1,54 @@
+# Local development: `docker compose up -d` starts PostgreSQL only.
+# `docker compose --profile app up -d --build` also builds and runs the API and
+# the web app in containers (RNF10).
+name: agenddd
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: agenddd
+      POSTGRES_PASSWORD: agenddd
+      POSTGRES_DB: agenddd
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agenddd -d agenddd']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      LOG_FORMAT: json
+      PORT: 3001
+      DATABASE_URL: postgres://agenddd:agenddd@postgres:5432/agenddd
+    ports:
+      - '3001:3001'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      API_URL: http://api:3001
+    ports:
+      - '3000:3000'
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
