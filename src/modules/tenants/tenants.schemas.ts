@@ -1,0 +1,65 @@
+import { z } from 'zod';
+import {
+  currencySchema,
+  localeSchema,
+  slugSchema,
+  timezoneSchema,
+} from '../../common/validation/schemas.js';
+
+export const ROLES = ['owner', 'staff', 'client'] as const;
+export type Role = (typeof ROLES)[number];
+
+/** Roles that run the business, as opposed to booking from it. */
+export const STAFF_ROLES: readonly Role[] = ['owner', 'staff'];
+
+export const createTenantSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  slug: slugSchema,
+  timezone: timezoneSchema,
+  currency: currencySchema,
+  defaultLocale: localeSchema,
+  slotIntervalMinutes: z.number().int().min(5).max(1440).optional(),
+  minBookingNoticeMinutes: z.number().int().min(0).max(43_200).optional(),
+  maxBookingAdvanceDays: z.number().int().min(1).max(730).optional(),
+});
+export type CreateTenantDto = z.infer<typeof createTenantSchema>;
+
+export const updateTenantSchema = createTenantSchema
+  .omit({ slug: true })
+  .extend({ theme: z.record(z.string().max(40), z.string().max(200)) })
+  .partial();
+export type UpdateTenantDto = z.infer<typeof updateTenantSchema>;
+
+export const addMemberSchema = z.object({
+  email: z.email(),
+  role: z.enum(ROLES),
+});
+export type AddMemberDto = z.infer<typeof addMemberSchema>;
+
+export const updateMemberSchema = z.object({ role: z.enum(ROLES) });
+export type UpdateMemberDto = z.infer<typeof updateMemberSchema>;
+
+export interface TenantResponse {
+  id: string;
+  name: string;
+  slug: string;
+  timezone: string;
+  currency: string;
+  defaultLocale: string;
+  theme: Record<string, string>;
+  slotIntervalMinutes: number;
+  minBookingNoticeMinutes: number;
+  maxBookingAdvanceDays: number;
+}
+
+/** A tenant, with the role the current user has in it (`null` for a visitor). */
+export interface TenantWithRoleResponse extends TenantResponse {
+  role: Role | null;
+}
+
+export interface MemberResponse {
+  userId: string;
+  name: string;
+  email: string;
+  role: Role;
+}
