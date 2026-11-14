@@ -1,0 +1,10 @@
+packages:
+  - web
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  '@swc/core': true
+  '@parcel/watcher': true
+  '@scarf/scarf': false
