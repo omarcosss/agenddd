@@ -1,0 +1,50 @@
+# Plano da remodelagem v2
+
+Fonte da verdade: `docs/REQUISITOS.md` (Requisitos agenddd, versão 2, 15/11/2026).
+Este arquivo registra o plano, o que foi feito em cada etapa e o que ficou para depois.
+
+## Etapas
+
+| Etapa | Escopo | Arquivos principais | Riscos |
+| --- | --- | --- | --- |
+| 1. Migrations e entidades | Quatro migrations novas (horário do estabelecimento, catálogo, modos de agendamento, notificações), entidades e o mínimo de código para tudo continuar compilando e passando | `src/database/migrations/179000000[3-6]000-*.ts`, entidades de `tenant`, `resource`, `agenda`, `service`, `booking`, `notification`, novas `service_category`, `notification_destination`, `reminder_rule` | Recriar a coluna gerada `period` e a constraint de exclusão sem perder dados; `down` com linhas que não cabem no esquema antigo |
+| 2. Horário padrão e motor | Rotas de `business-hours`, `usesBusinessHours` no recurso, motor com as cinco regras de precedência, `computeOrderDates` e `GET order-dates` | `agenda/*`, `availability/availability.engine.ts`, `availability/order-dates.ts`, `availability.service.ts` | Fuso: o horário padrão é do tenant, o próprio é do recurso |
+| 3. Categorias e serviços | CRUD de categorias com posição, novos campos de serviço, dicas sensíveis ao modo | `services/*`, novo `service-categories` | Serviços antigos têm de continuar válidos |
+| 4. Encomendas e orçamento | `POST bookings` por modo e preço, capacidade com trava, transições de orçamento, tarefa de vencimento, resumo do dia | `bookings/*`, `dashboard/*` | Concorrência na capacidade e no aceite |
+| 5. Notificações | Destinos, regras de lembrete, ordem de canais, `SmsChannel`, nova escolha de destinatário e de canal, lembretes sem linhas antecipadas, textos dos novos eventos | `notifications/*`, `messaging/*`, `i18n/*/mail.json` | Não duplicar nem atrasar lembretes; não quebrar o envio atual |
+| 6. Web | Telas de horário, recurso, categorias, serviço, notificações, fluxo por modo, orçamentos e painel | `web/src/app/[locale]/...`, `web/src/messages/*` | Volume de textos novos em dois idiomas |
+| 7. Seeds, testes e docs | Seeds `demo` (clínica) e `doceria`, testes de concorrência, orçamento, notificações, lembretes, migrations e isolamento, `SETUP.md` | `src/database/seeds/*`, `test/*`, `docs/*` | Tempo de execução dos e2e |
+
+Ao fim de cada etapa: `pnpm check` e `pnpm test:e2e` verdes e um commit.
+
+## Decisões tomadas onde o prompt e o código divergem
+
+- **Nomes dos novos eventos.** Os atuais são `booking_confirmed`, `booking_rescheduled`,
+  `booking_cancelled` e `booking_reminder` (o lembrete já existe). Os novos seguem o mesmo
+  estilo: `booking_quote_requested`, `booking_quote_sent`, `booking_quote_declined` e
+  `booking_quote_expired`.
+- **Intervalo do lembrete atual.** Hoje ele vem da variável `REMINDER_LEAD_MINUTES`
+  (padrão 1440), não de uma constante. A migration lê a variável, se existir, e a ajusta à
+  faixa de 60 a 10.080 minutos exigida pela `reminder_rule`. Depois disso a variável deixa
+  de ser usada pela aplicação.
+- **Destinos de equipe sem e-mail.** Desde o login por telefone, owner e staff podem não ter
+  e-mail. Hoje eles já não recebem nada (a notificação fica como falha). O backfill cria
+  destino de e-mail só para quem tem e-mail, o que preserva esse comportamento.
+- **Tenant novo sem e-mail do owner.** Quando o owner entrou só por telefone, o destino
+  inicial é um SMS para o telefone verificado dele.
+- **Canal da notificação do cliente.** A linha de `notification` do cliente é criada com o
+  primeiro canal possível da ordem do tenant, e o canal é trocado se o envio cair para o
+  próximo. `channel` guarda o canal efetivamente usado.
+- **`working_hours` não tinha unicidade.** A sobreposição é checada na aplicação. O ajuste
+  pedido vira um índice parcial para o horário do estabelecimento
+  (`resource_id IS NULL`) e a manutenção do índice por recurso.
+- **Seed `demo`.** Hoje é um salão ("Studio Demo"). Passa a ser a clínica pedida, e a seed
+  deixa de parar quando o tenant já existe: cria o que falta, tenant por tenant.
+
+## Andamento
+
+Preenchido ao fim de cada etapa.
+
+## Para depois
+
+Preenchido ao longo das etapas com o que ficou fora do escopo.
