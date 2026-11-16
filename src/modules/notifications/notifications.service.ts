@@ -97,6 +97,10 @@ export class NotificationsService {
         tenantId: booking.tenantId,
         bookingId: booking.id,
         recipientId,
+        audience:
+          recipientId === booking.clientId
+            ? ('client' as const)
+            : ('establishment' as const),
         channel: channel.name,
         kind,
         dedupeKey: dedupeKey(kind, booking, recipientId, channel.name),

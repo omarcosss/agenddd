@@ -105,13 +105,17 @@ export class BookingsService {
         );
 
         const booking = await tenantScope(manager, Booking, tenant.id).create({
+          mode: 'slot',
           resourceId: resource.id,
           serviceId: service.id,
           clientId,
           startsAt: input.startsAt,
           endsAt: new Date(
-            input.startsAt.getTime() + service.durationMinutes * MINUTE_MS,
+            input.startsAt.getTime() + slotDuration(service) * MINUTE_MS,
           ),
+          // Copied, so later changes to the service do not rewrite history.
+          priceCents: service.priceCents,
+          currency: service.currency,
         });
         await this.notificationsService.enqueue(
           manager,
@@ -138,7 +142,7 @@ export class BookingsService {
           manager,
           context,
           booking.serviceId,
-          input.resourceId ?? booking.resourceId,
+          input.resourceId ?? booking.resourceId ?? '',
         );
         await this.assertSlotFree(
           manager,
@@ -151,7 +155,7 @@ export class BookingsService {
 
         const startsAt = input.startsAt;
         const endsAt = new Date(
-          startsAt.getTime() + service.durationMinutes * MINUTE_MS,
+          startsAt.getTime() + slotDuration(service) * MINUTE_MS,
         );
         await tenantScope(manager, Booking, context.tenant.id).update(
           { id: booking.id },
@@ -379,6 +383,16 @@ export class BookingsService {
     }
     return builder;
   }
+}
+
+/** The length of a slot of a service. Only slot services are booked here. */
+function slotDuration(service: Service): number {
+  if (service.durationMinutes === null) {
+    throw new Error(
+      `Service ${service.id} has no duration to book a slot with`,
+    );
+  }
+  return service.durationMinutes;
 }
 
 interface DetailedRow {

@@ -5,6 +5,9 @@ import {
 } from '../modules/agenda/agenda.entities.js';
 import { RefreshToken } from '../modules/auth/refresh-token.entity.js';
 import { Booking } from '../modules/bookings/booking.entity.js';
+import { NotificationDestination } from '../modules/notifications/notification-destination.entity.js';
+import { ReminderRule } from '../modules/notifications/reminder-rule.entity.js';
+import { ServiceCategory } from '../modules/services/service-category.entity.js';
 import { NotificationTemplate } from '../modules/messaging/notification-template.entity.js';
 import { Notification } from '../modules/notifications/notification.entity.js';
 import { Resource } from '../modules/resources/resource.entity.js';
@@ -16,6 +19,10 @@ import { Membership } from '../modules/tenants/membership.entity.js';
 import { Tenant } from '../modules/tenants/tenant.entity.js';
 import { User } from '../modules/users/user.entity.js';
 import { InitialSchema1790000000000 } from './migrations/1790000000000-initial-schema.js';
+import { BusinessHours1790000003000 } from './migrations/1790000003000-business-hours.js';
+import { ServiceCatalog1790000004000 } from './migrations/1790000004000-service-catalog.js';
+import { BookingModes1790000005000 } from './migrations/1790000005000-booking-modes.js';
+import { NotificationRouting1790000006000 } from './migrations/1790000006000-notification-routing.js';
 import { PhoneSignIn1790000002000 } from './migrations/1790000002000-phone-sign-in.js';
 import { ToneOfVoiceAndTemplates1790000001000 } from './migrations/1790000001000-tone-of-voice-and-templates.js';
 
@@ -31,6 +38,9 @@ export const entities = [
   Booking,
   Notification,
   NotificationTemplate,
+  NotificationDestination,
+  ReminderRule,
+  ServiceCategory,
   RefreshToken,
 ];
 
@@ -38,6 +48,10 @@ export const migrations = [
   InitialSchema1790000000000,
   ToneOfVoiceAndTemplates1790000001000,
   PhoneSignIn1790000002000,
+  BusinessHours1790000003000,
+  ServiceCatalog1790000004000,
+  BookingModes1790000005000,
+  NotificationRouting1790000006000,
 ];
 
 /**

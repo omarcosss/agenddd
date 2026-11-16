@@ -6,15 +6,17 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import type { SchedulingMode } from '../services/service.entity.js';
 import type { BookingStatus } from './bookings.schemas.js';
 
 /**
- * A reservation of a resource for a service.
+ * A booked slot of a resource (`slot`) or an order for a date (`order`).
  *
  * The table also has `period`, a `tstzrange` generated from `starts_at` and
- * `ends_at` with `[)` bounds, and an exclusion constraint on
- * `(resource_id, period)` for confirmed rows: the database itself refuses
- * two overlapping bookings of one resource. See the initial migration.
+ * `ends_at` with `[)` bounds when there is an end, and an exclusion
+ * constraint on `(resource_id, period)` for confirmed slots: the database
+ * itself refuses two overlapping bookings of one resource. Orders have no
+ * end and never block one another. See the migrations.
  */
 @Entity('booking')
 export class Booking {
@@ -24,8 +26,12 @@ export class Booking {
   @Column({ type: 'uuid', name: 'tenant_id' })
   tenantId: string;
 
-  @Column({ type: 'uuid', name: 'resource_id' })
-  resourceId: string;
+  /** Required for a slot; optional for an order. */
+  @Column({ type: 'uuid', name: 'resource_id', nullable: true })
+  resourceId: string | null;
+
+  @Column({ type: 'text', default: 'slot' })
+  mode: SchedulingMode;
 
   @Column({ type: 'uuid', name: 'service_id' })
   serviceId: string;
@@ -37,8 +43,34 @@ export class Booking {
   @Column({ type: 'timestamptz', name: 'starts_at' })
   startsAt: Date;
 
-  @Column({ type: 'timestamptz', name: 'ends_at' })
-  endsAt: Date;
+  /** The end of a slot; `null` for an order, whose `startsAt` is the pickup time. */
+  @Column({ type: 'timestamptz', name: 'ends_at', nullable: true })
+  endsAt: Date | null;
+
+  /** Copied from the service when requested, or set by the quote. Required once confirmed. */
+  @Column({ type: 'integer', name: 'price_cents', nullable: true })
+  priceCents: number | null;
+
+  /** ISO 4217 code. */
+  @Column({ type: 'char', length: 3 })
+  currency: string;
+
+  /** Written by the client: what they want, how to deliver it. */
+  @Column({ type: 'text', name: 'client_notes', nullable: true })
+  clientNotes: string | null;
+
+  /** Written by the staff; never shown to the client. */
+  @Column({ type: 'text', name: 'internal_notes', nullable: true })
+  internalNotes: string | null;
+
+  @Column({ type: 'text', name: 'quote_message', nullable: true })
+  quoteMessage: string | null;
+
+  @Column({ type: 'timestamptz', name: 'quoted_at', nullable: true })
+  quotedAt: Date | null;
+
+  @Column({ type: 'timestamptz', name: 'quote_expires_at', nullable: true })
+  quoteExpiresAt: Date | null;
 
   @Column({ type: 'text', default: 'confirmed' })
   status: BookingStatus;

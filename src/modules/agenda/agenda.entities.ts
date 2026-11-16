@@ -5,7 +5,10 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-/** Recurring opening hours of a resource, in its local time. */
+/**
+ * Recurring opening hours, in local time: of a resource, or of the
+ * establishment when `resourceId` is `null` (in the tenant's zone).
+ */
 @Entity('working_hours')
 export class WorkingHours {
   @PrimaryGeneratedColumn('uuid')
@@ -14,8 +17,9 @@ export class WorkingHours {
   @Column({ type: 'uuid', name: 'tenant_id' })
   tenantId: string;
 
-  @Column({ type: 'uuid', name: 'resource_id' })
-  resourceId: string;
+  /** `null`: the establishment's default hours. */
+  @Column({ type: 'uuid', name: 'resource_id', nullable: true })
+  resourceId: string | null;
 
   /** 0 (Sunday) to 6 (Saturday). */
   @Column({ type: 'smallint' })
@@ -32,7 +36,11 @@ export class WorkingHours {
 
 import type { ExceptionType } from './agenda.schemas.js';
 
-/** A one-off change to a resource's hours: time off (`block`) or extra hours (`extra`). */
+/**
+ * A one-off change to the hours of a resource, or of the whole
+ * establishment when `resourceId` is `null`: time off (`block`) or extra
+ * hours (`extra`).
+ */
 @Entity('availability_exception')
 export class AvailabilityException {
   @PrimaryGeneratedColumn('uuid')
@@ -41,8 +49,9 @@ export class AvailabilityException {
   @Column({ type: 'uuid', name: 'tenant_id' })
   tenantId: string;
 
-  @Column({ type: 'uuid', name: 'resource_id' })
-  resourceId: string;
+  /** `null`: applies to the establishment. */
+  @Column({ type: 'uuid', name: 'resource_id', nullable: true })
+  resourceId: string | null;
 
   @Column({ type: 'timestamptz', name: 'starts_at' })
   startsAt: Date;

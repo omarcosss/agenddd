@@ -22,8 +22,10 @@ export type UpdateServiceDto = z.infer<typeof updateServiceSchema>;
 export interface ServiceResponse {
   id: string;
   name: string;
-  durationMinutes: number;
-  priceCents: number;
+  /** `null` for an order, which has a production time instead. */
+  durationMinutes: number | null;
+  /** `null` for a quote without a reference price. */
+  priceCents: number | null;
   currency: string;
   active: boolean;
   resourceIds: string[];

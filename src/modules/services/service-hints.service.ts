@@ -50,7 +50,9 @@ export class ServiceHintsService {
       draft,
       others
         .filter((service) => service.id !== draft.serviceId)
-        .map((service) => service.priceCents),
+        .flatMap((service) =>
+          service.priceCents === null ? [] : [service.priceCents],
+        ),
     );
 
     // Only when there is something to compare, and no rule already spoke about the duration.

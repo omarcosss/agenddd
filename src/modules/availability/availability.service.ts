@@ -99,11 +99,19 @@ export class AvailabilityService {
         start: exception.startsAt.getTime(),
         end: exception.endsAt.getTime(),
       })),
-      busy: (await bookings.getMany()).map((booking) => ({
-        start: booking.startsAt.getTime(),
-        end: booking.endsAt.getTime(),
-      })),
-      durationMinutes: service.durationMinutes,
+      // Only slots have a period: orders never match the overlap above.
+      busy: (await bookings.getMany()).flatMap((booking) =>
+        booking.endsAt
+          ? [
+              {
+                start: booking.startsAt.getTime(),
+                end: booking.endsAt.getTime(),
+              },
+            ]
+          : [],
+      ),
+      // A service without a duration (an order) has no slots.
+      durationMinutes: service.durationMinutes ?? 0,
       slotIntervalMinutes: tenant.slotIntervalMinutes,
       notBefore: options.clientRules
         ? now + tenant.minBookingNoticeMinutes * MINUTE_MS

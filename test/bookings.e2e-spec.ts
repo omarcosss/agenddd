@@ -162,8 +162,8 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
         .expect(200);
       // 1,000 one-hour bookings, back to back, starting tomorrow: almost 42 days.
       await test.dataSource.query(
-        `INSERT INTO "booking" (tenant_id, resource_id, service_id, client_id, starts_at, ends_at)
-         SELECT $1::uuid, $2::uuid, $3::uuid, $4::uuid, start, start + interval '1 hour'
+        `INSERT INTO "booking" (tenant_id, resource_id, service_id, client_id, starts_at, ends_at, price_cents, currency)
+         SELECT $1::uuid, $2::uuid, $3::uuid, $4::uuid, start, start + interval '1 hour', 15000, 'BRL'
            FROM generate_series(date_trunc('day', now()) + interval '1 day',
                                 date_trunc('day', now()) + interval '1 day' + interval '999 hours',
                                 interval '1 hour') AS series(start)`,
@@ -256,8 +256,8 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
 
     it('is protected by the database even when the application is bypassed', async () => {
       const day = freshDay();
-      const insert = `INSERT INTO "booking" (tenant_id, resource_id, service_id, client_id, starts_at, ends_at)
-                      VALUES ($1, $2, $3, $4, $5, $6)`;
+      const insert = `INSERT INTO "booking" (tenant_id, resource_id, service_id, client_id, starts_at, ends_at, price_cents, currency)
+                      VALUES ($1, $2, $3, $4, $5, $6, 15000, 'BRL')`;
       const row = [
         salon.tenant.id,
         salon.resource.id,

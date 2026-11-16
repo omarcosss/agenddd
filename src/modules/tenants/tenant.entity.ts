@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { DEFAULT_TONE_OF_VOICE, type ToneOfVoice } from '../messaging/tone.js';
+import type { NotificationChannelName } from '../notifications/notification.entity.js';
 
 /** Root of the isolation: every business row belongs to exactly one tenant. */
 @Entity('tenant')
@@ -61,6 +62,23 @@ export class Tenant {
   /** Off: every message uses the system's default text, whatever templates exist. */
   @Column({ type: 'boolean', name: 'custom_messages_enabled', default: false })
   customMessagesEnabled: boolean;
+
+  /** Confirmed orders per local day; `null` is no limit. */
+  @Column({ type: 'integer', name: 'order_daily_capacity', nullable: true })
+  orderDailyCapacity: number | null;
+
+  /** Days a quote stays open when the staff do not set its validity. */
+  @Column({ type: 'integer', name: 'quote_validity_days', default: 7 })
+  quoteValidityDays: number;
+
+  /** Channels tried for a client, in order: the first the client can be reached by is used. */
+  @Column({
+    type: 'text',
+    array: true,
+    name: 'client_channel_priority',
+    default: () => "'{email,sms}'",
+  })
+  clientChannelPriority: NotificationChannelName[];
 
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt: Date;

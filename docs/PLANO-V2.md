@@ -43,8 +43,17 @@ Ao fim de cada etapa: `pnpm check` e `pnpm test:e2e` verdes e um commit.
 
 ## Andamento
 
-Preenchido ao fim de cada etapa.
+- **Etapa 1, migrations e entidades:** quatro migrations novas
+  (`BusinessHours`, `ServiceCatalog`, `BookingModes`, `NotificationRouting`) com `down`
+  testado em banco vazio, com dados de teste e com a seed; entidades novas
+  (`ServiceCategory`, `NotificationDestination`, `ReminderRule`) e campos novos nas
+  existentes. O código só foi ajustado para os campos que passaram a aceitar nulo e para
+  gravar preço, moeda e modo no agendamento. Os `down` que não cabem no esquema antigo:
+  encomendas são apagadas, orçamentos viram cancelados, serviços sem preço ou duração
+  ganham 0 e 60 minutos, e o horário do estabelecimento é copiado para os recursos que o
+  herdavam.
 
 ## Para depois
 
-Preenchido ao longo das etapas com o que ficou fora do escopo.
+- Até a etapa 5, tenants novos nascem sem regra de lembrete e sem destino (os lembretes
+  ainda usam `REMINDER_LEAD_MINUTES` e a equipe inteira recebe os avisos).

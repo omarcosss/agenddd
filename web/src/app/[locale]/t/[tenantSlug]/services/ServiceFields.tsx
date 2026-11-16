@@ -45,7 +45,7 @@ export async function ServiceFields({
         type="number"
         label={t('price')}
         hint={t('priceHint', { currency: service?.currency ?? currency })}
-        defaultValue={service ? (service.priceCents / 100).toFixed(2) : '0.00'}
+        defaultValue={((service?.priceCents ?? 0) / 100).toFixed(2)}
         min={0}
         step="0.01"
         required

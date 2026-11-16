@@ -29,6 +29,10 @@ export class Resource {
   @Column({ type: 'boolean', default: true })
   active: boolean;
 
+  /** `true`: open when the establishment is. `false`: its own working hours replace the establishment's. */
+  @Column({ type: 'boolean', name: 'uses_business_hours', default: true })
+  usesBusinessHours: boolean;
+
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt: Date;
 

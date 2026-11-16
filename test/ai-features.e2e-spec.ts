@@ -15,6 +15,7 @@ import {
   type TenantFixture,
   type TestApp,
 } from './support/app.js';
+import { revertThrough } from './support/migrations.js';
 
 const template = (tag: string) =>
   `${tag}: {cliente}, {servico} com {recurso} em {data} às {hora}.`;
@@ -66,9 +67,11 @@ describe('AI-assisted features, with the provider mocked', () => {
 
   describe('migration', () => {
     it('gives existing tenants the neutro tone and leaves custom messages off', async () => {
-      // Back to before the tone of voice existed: two migrations.
-      await test.dataSource.undoLastMigration();
-      await test.dataSource.undoLastMigration();
+      // Back to before the tone of voice existed.
+      await revertThrough(
+        test.dataSource,
+        'ToneOfVoiceAndTemplates1790000001000',
+      );
       await test.dataSource.query(
         `INSERT INTO "tenant" ("name", "slug", "timezone", "currency", "default_locale")
          VALUES ('Before the migration', 'before-migration', 'America/Sao_Paulo', 'BRL', 'pt-BR')`,

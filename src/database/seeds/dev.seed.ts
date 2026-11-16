@@ -183,7 +183,9 @@ async function seed(): Promise<void> {
         serviceId: haircut.id,
         clientId: users.get('client')!.id,
         startsAt: new Date(startsAt),
-        endsAt: new Date(startsAt + haircut.durationMinutes * 60_000),
+        endsAt: new Date(startsAt + haircut.durationMinutes! * 60_000),
+        priceCents: haircut.priceCents,
+        currency: haircut.currency,
       });
     });
 

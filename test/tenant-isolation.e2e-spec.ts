@@ -293,8 +293,8 @@ describe('Tenant isolation (RNF02)', () => {
     };
 
     it('refuses a booking that points at another tenant, whatever the application does', async () => {
-      const insert = `INSERT INTO "booking" (tenant_id, resource_id, service_id, client_id, starts_at, ends_at)
-                      VALUES ($1, $2, $3, $4, $5, $6)`;
+      const insert = `INSERT INTO "booking" (tenant_id, resource_id, service_id, client_id, starts_at, ends_at, price_cents, currency)
+                      VALUES ($1, $2, $3, $4, $5, $6, 15000, 'BRL')`;
       const period = [at(day, '16:00'), at(day, '17:00')];
       const a = alpha.tenant.id;
 
@@ -332,7 +332,7 @@ describe('Tenant isolation (RNF02)', () => {
         [alpha.tenant.id, beta.resource.id],
       );
       await expectForeignKeyViolation(
-        `INSERT INTO "notification" (tenant_id, booking_id, recipient_id, channel, kind, dedupe_key) VALUES ($1, $2, $3, 'email', 'booking_confirmed', 'x')`,
+        `INSERT INTO "notification" (tenant_id, booking_id, recipient_id, audience, channel, kind, dedupe_key) VALUES ($1, $2, $3, 'client', 'email', 'booking_confirmed', 'x')`,
         [alpha.tenant.id, betaBooking.id, alpha.owner.user.id],
       );
     });
@@ -347,10 +347,13 @@ describe('Tenant isolation (RNF02)', () => {
         'booking',
         'membership',
         'notification',
+        'notification_destination',
         'notification_template',
+        'reminder_rule',
         'resource',
         'resource_service',
         'service',
+        'service_category',
         'working_hours',
       ]);
     });

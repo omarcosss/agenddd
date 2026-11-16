@@ -53,13 +53,17 @@ export default async function ServicesPage({
                   )}
                 </th>
                 <td>
-                  {t('durationValue', { minutes: service.durationMinutes })}
+                  {service.durationMinutes === null
+                    ? null
+                    : t('durationValue', { minutes: service.durationMinutes })}
                 </td>
                 <td>
-                  <Money
-                    cents={service.priceCents}
-                    currency={service.currency}
-                  />
+                  {service.priceCents === null ? null : (
+                    <Money
+                      cents={service.priceCents}
+                      currency={service.currency}
+                    />
+                  )}
                 </td>
                 <td>
                   {service.active ? tCommon('active') : tCommon('inactive')}

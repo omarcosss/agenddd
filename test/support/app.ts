@@ -63,7 +63,7 @@ export async function createTestApp(
 
   const dataSource = app.get(DataSource);
   await dataSource.query(
-    'TRUNCATE "notification_template", "notification", "booking", "availability_exception", "working_hours", "resource_service", "service", "resource", "membership", "refresh_token", "user", "tenant" CASCADE',
+    'TRUNCATE "notification_template", "notification", "notification_destination", "reminder_rule", "booking", "availability_exception", "working_hours", "resource_service", "service", "service_category", "resource", "membership", "refresh_token", "user", "tenant" CASCADE',
   );
 
   const api = (token?: string, locale = 'en'): Api => {
