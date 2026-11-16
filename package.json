@@ -13,7 +13,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "dev": "pnpm run --parallel \"/^dev:(api|web)$/\"",
+    "dev": "pnpm run \"/^dev:(api|web)$/\"",
     "dev:api": "nest start --watch",
     "dev:web": "pnpm --filter web dev",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
