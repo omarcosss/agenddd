@@ -38,6 +38,14 @@ export class AppError extends Error {
     return new AppError(code, HttpStatus.UNPROCESSABLE_ENTITY, args);
   }
 
+  static tooManyRequests(code: ErrorCode) {
+    return new AppError(code, HttpStatus.TOO_MANY_REQUESTS);
+  }
+
+  static unavailable(code: ErrorCode) {
+    return new AppError(code, HttpStatus.SERVICE_UNAVAILABLE);
+  }
+
   static unauthorized(code: ErrorCode, args?: Record<string, string | number>) {
     return new AppError(code, HttpStatus.UNAUTHORIZED, args);
   }

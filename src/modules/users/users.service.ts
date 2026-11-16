@@ -7,18 +7,15 @@ import type { UpdateProfileDto, UserResponse } from './users.schemas.js';
 export const normalizeEmail = (email: string) =>
   email.trim().normalize('NFC').toLowerCase();
 
-export const toUserResponse = ({
-  id,
-  email,
-  name,
-  locale,
-  timezone,
-}: User): UserResponse => ({
-  id,
-  email,
-  name,
-  locale,
-  timezone,
+export const toUserResponse = (user: User): UserResponse => ({
+  id: user.id,
+  email: user.email,
+  phone: user.phone,
+  name: user.name,
+  birthDate: user.birthDate,
+  profileComplete: user.name.trim() !== '' && user.birthDate !== null,
+  locale: user.locale,
+  timezone: user.timezone,
 });
 
 /** Users are global: not tenant-owned, and never queried through a tenant scope. */
@@ -47,7 +44,7 @@ export class UsersService {
       .addSelect('user.passwordHash')
       .where('user.email = :email', { email: normalizeEmail(email) })
       .getOne();
-    return user
+    return user?.passwordHash
       ? { user: toUserResponse(user), passwordHash: user.passwordHash }
       : null;
   }
@@ -69,6 +66,65 @@ export class UsersService {
       }),
     );
     return toUserResponse(user);
+  }
+
+  async findByPhone(phone: string): Promise<UserResponse | null> {
+    const user = await this.users.findOneBy({ phone });
+    return user ? toUserResponse(user) : null;
+  }
+
+  /**
+   * The account of a number that was just verified, created on its first
+   * sign-in with nothing but the number: name and date of birth come next.
+   */
+  async findOrCreateByPhone(
+    phone: string,
+    locale?: string | null,
+  ): Promise<UserResponse> {
+    const verified = { phoneVerifiedAt: new Date() };
+    await this.users
+      .createQueryBuilder()
+      .insert()
+      .values({ phone, locale: locale ?? null, ...verified })
+      .orIgnore()
+      .execute();
+    await this.users.update({ phone }, verified);
+    return toUserResponse(await this.users.findOneByOrFail({ phone }));
+  }
+
+  /**
+   * Gives a verified number to an existing account. An account that was
+   * created for the number alone and never used is absorbed; any other
+   * holder keeps it, and the caller gets `'in_use'`.
+   */
+  async attachPhone(
+    userId: string,
+    phone: string,
+  ): Promise<UserResponse | 'in_use'> {
+    return this.users.manager.transaction(async (manager) => {
+      const holder = await manager.findOne(User, {
+        where: { phone },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (holder && holder.id !== userId) {
+        const memberships: unknown[] = await manager.query(
+          'SELECT 1 FROM "membership" WHERE "user_id" = $1 LIMIT 1',
+          [holder.id],
+        );
+        if (holder.email !== null || memberships.length > 0) {
+          return 'in_use';
+        }
+        await manager.delete(User, { id: holder.id });
+      }
+      await manager.update(
+        User,
+        { id: userId },
+        { phone, phoneVerifiedAt: new Date() },
+      );
+      return toUserResponse(
+        await manager.findOneByOrFail(User, { id: userId }),
+      );
+    });
   }
 
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {

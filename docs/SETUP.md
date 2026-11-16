@@ -17,8 +17,14 @@ web Next.js, as duas em TypeScript estrito e internacionalizadas (pt-BR e en).
   impede dois agendamentos sobrepostos no mesmo recurso.
 - **Web:** todas as telas da fase 1, sem estilo, com HTML semântico, formulários
   ligados à API por Server Actions e nenhum texto fixo no código.
-- **Qualidade:** 58 testes unitários e 50 testes de ponta a ponta contra um
-  PostgreSQL real, lint, formatação, CI e imagens Docker.
+- **IA invisível (Gemini):** mensagens de notificação no tom de voz do negócio, resumo
+  do dia no painel e dicas no cadastro de serviço. A IA nunca decide disponibilidade e
+  nunca bloqueia um fluxo: se falhar, o sistema usa o comportamento padrão.
+- **Login por telefone (Twilio Verify):** método principal do cliente, com código por
+  SMS, perfil pedido uma única vez e limite de tentativas. E-mail e senha continuam
+  como método secundário.
+- **Qualidade:** 307 testes unitários da API, 7 do web e 83 testes de ponta a ponta
+  contra um PostgreSQL real, lint, formatação, CI e imagens Docker.
 
 ## 2. Stack e versões
 
@@ -37,6 +43,10 @@ web Next.js, as duas em TypeScript estrito e internacionalizadas (pt-BR e en).
 | E-mail | `@nestjs/mail` (transportes Resend, SendGrid, SMTP, arquivo, log) | 0.0.2 |
 | Agendamento de tarefas | `@nestjs/schedule` | 12.0.4 |
 | Configuração | `@nestjs/config` com schema Zod | 12.1.1 |
+| Cache | `@nestjs/cache-manager` e `cache-manager` (em memória) | 12.0.5 / 7.2.9 |
+| Limite de requisições | `@nestjs/throttler` | 6.7.1 |
+| IA (texto) | `@google/genai` (Gemini), atrás da interface `AiTextProvider` | 3.3.0 |
+| SMS (verificação) | `twilio` (Verify), atrás da interface `PhoneVerifier` | 6.3.0 |
 | OpenAPI | `@nestjs/swagger` | 12.1.2 |
 | Health check | `@nestjs/terminus` | 12.1.0 |
 | Frontend | Next.js (App Router) e React | 16.4.6 / 19.3.1 |
@@ -61,11 +71,15 @@ web Next.js, as duas em TypeScript estrito e internacionalizadas (pt-BR e en).
 │   │   └── validation/         schemas Zod reutilizados (timezone, moeda, datas, slug)
 │   ├── database/
 │   │   ├── data-source.ts      opções compartilhadas pela aplicação e pela CLI do TypeORM
-│   │   ├── migrations/         migrations versionadas (SQL escrito à mão)
+│   │   ├── migrations/         migrations versionadas (SQL escrito à mão): schema inicial,
+│   │   │                       tom de voz e templates, login por telefone
 │   │   └── seeds/dev.seed.ts   dados mínimos de desenvolvimento
-│   ├── i18n/{pt-BR,en}/        catálogos: errors, validation, mail
+│   ├── i18n/{pt-BR,en}/        catálogos: errors, validation, mail, hints
 │   └── modules/
-│       ├── auth/               cadastro, login, refresh, logout, store de refresh tokens
+│       ├── ai/                 AiTextProvider, GeminiProvider e AiService (timeout, retry, validação)
+│       ├── auth/               e-mail e senha, login por telefone (Twilio Verify), refresh, logout
+│       ├── messaging/          tom de voz, templates de notificação e regras de linguagem inclusiva
+│       ├── dashboard/          resumo do dia: números calculados e texto narrado (RF11)
 │       ├── users/              usuário global e rota /me
 │       ├── tenants/            tenant, membership, policy de papéis, contexto do tenant
 │       ├── resources/          recursos (RF02)
@@ -75,7 +89,7 @@ web Next.js, as duas em TypeScript estrito e internacionalizadas (pt-BR e en).
 │       ├── bookings/           agendamentos (RF06)
 │       ├── notifications/      canal de notificação, e-mail, trilha e lembretes (RF08)
 │       └── health/             GET /health
-├── test/                       testes e2e (auth, isolamento, agendamentos) e suporte
+├── test/                       testes e2e (auth, telefone, isolamento, agendamentos, IA) e suporte
 ├── web/                        aplicação Next.js
 │   └── src/
 │       ├── proxy.ts            locale (next-intl) e renovação da sessão
@@ -104,12 +118,13 @@ Cada módulo da API segue o mesmo desenho: `*.entity.ts` (tabela), `*.schemas.ts
 | --- | --- | --- |
 | RF01 | Coberto | `POST /tenants` com fuso, moeda e idioma; `PATCH /tenants/:slug`. Tela `/tenants/new` e `/t/:slug/settings` |
 | RF02 | Coberto | CRUD em `/tenants/:slug/resources`; `type` é texto livre do tenant. Telas `/t/:slug/resources` |
-| RF03 | Coberto | CRUD em `/tenants/:slug/services` com duração, preço em centavos e recursos elegíveis |
+| RF03 | Coberto | CRUD em `/tenants/:slug/services` com duração, preço em centavos e recursos elegíveis. `POST .../services/hints` devolve dicas que nunca bloqueiam o salvamento (seção 6) |
 | RF04 | Coberto | `PUT .../resources/:id/working-hours` e `.../exceptions` (bloqueio ou horário extra) |
 | RF05 | Coberto | `GET /tenants/:slug/availability`; motor puro em `availability.engine.ts` |
 | RF06 | Coberto | `POST /bookings`, `/bookings/:id/reschedule` e `/bookings/:id/cancel`, com antecedência mínima e horizonte máximo por tenant |
-| RF07 | Coberto | Login com JWT e refresh token; papéis owner, staff e client por tenant (`membership`) |
-| RF08 | Coberto | E-mail para cliente e equipe em confirmação, remarcação, cancelamento e lembrete, com trilha na tabela `notification` |
+| RF07 | Coberto | Login por telefone com código SMS (`POST /auth/phone/start` e `/verify`) ou por e-mail e senha, com JWT e refresh token; papéis owner, staff e client por tenant (`membership`) |
+| RF08 | Coberto | E-mail para cliente e equipe em confirmação, remarcação, cancelamento e lembrete, com trilha na tabela `notification`. O texto enviado ao cliente pode vir de template do tenant (`notification_template`) |
+| RF11 | Parcial | `GET /tenants/:slug/dashboard/summary`: total de atendimentos, cancelamentos, ocupação e janelas livres por recurso, com texto narrado. Card no topo da visão geral. Faltam indicadores além do dia e uma tela própria de painel |
 
 ### Não funcionais
 
@@ -130,13 +145,14 @@ Cada módulo da API segue o mesmo desenho: `*.entity.ts` (tabela), `*.schemas.ts
 ## 5. Requisitos pendentes
 
 - **Fase 2:** RF09 (política de cancelamento própria; hoje o cancelamento usa a mesma
-  antecedência mínima do agendamento), RF11 (painel e indicadores), RF12 (página pública
-  e tema; a coluna `tenant.theme` já existe).
+  antecedência mínima do agendamento), RF11 (restante do painel e indicadores; o resumo
+  do dia já existe), RF12 (página pública e tema; a coluna `tenant.theme` já existe).
 - **Fase 3:** RF10 (Stripe), RF13 (WhatsApp/SMS; a interface `NotificationChannel` já é
   o ponto de extensão), RF14 (iCalendar).
 - **Desta fase, em aberto:** deploy automatizado (RNF10), schemas de resposta no OpenAPI
   (RNF11), testes Playwright nas telas críticas, verificação de e-mail e recuperação de
-  senha (não constam no documento, mas são necessárias antes de produção).
+  senha (não constam no documento, mas são necessárias antes de produção), testes
+  Playwright das telas novas (login por telefone, mensagens, resumo e dicas).
 
 ## 6. Decisões técnicas
 
@@ -159,13 +175,28 @@ Cada módulo da API segue o mesmo desenho: `*.entity.ts` (tabela), `*.schemas.ts
 | Notificações | Gravadas na mesma transação do agendamento e enviadas depois, com `FOR UPDATE SKIP LOCKED` | Não se perde e-mail em queda, e várias instâncias não enviam em dobro |
 | Tipos compartilhados | O web importa só tipos de `../src` (alias `@api/*`), com regra de lint que proíbe importar valores | Um contrato único sem pacote extra nem etapa de build |
 | Porta | API em 3001, web em 3000 | Evita conflito entre os dois em desenvolvimento |
+| IA | Interface `AiTextProvider` com `GeminiProvider`; `AiService` aplica 5 s de timeout, 1 retry, JSON com schema e validação Zod | Provedor trocável como `NotificationChannel`. Qualquer falha vira `AiError` e o chamador usa o padrão; nada do Gemini chega ao cliente HTTP |
+| IA e privacidade | Nenhum nome, e-mail ou telefone de cliente vai ao Gemini; textos do dono vão delimitados como dados, com instrução de ignorar ordens dentro deles | LGPD e proteção contra injeção de prompt. No resumo, nomes de recursos escritos pelo dono vão ao modelo |
+| IA desligada | Sem `GEMINI_API_KEY` a IA fica desligada e todas as telas seguem o comportamento padrão. `GEMINI_MODEL` é obrigatório com a chave | Ambiente de desenvolvimento e testes nunca chamam o modelo |
+| Templates de mensagem | Gerados ao salvar as configurações, ao ligar o interruptor ou em "Regenerar", nunca no envio. Troca de tom ou descrição apaga os gerados. Os editados à mão (`source = manual`) são mantidos | O envio só lê o que está gravado. Sem template, vale o texto padrão |
+| Validação dos templates | Lista de termos bloqueados (vocativos, particípios que concordam com o cliente e variantes em inglês) e as cinco variáveis obrigatórias; reprovado, o template é descartado | A regra inclusiva é verificada de forma determinística, não só pedida no prompt. O termo é aceito se o dono o escreveu na descrição do negócio |
+| Quem recebe o template | Só o cliente da reserva; owner e staff recebem o texto padrão | O texto do dono é dirigido ao cliente |
+| Interruptor "mensagens personalizadas" | Desligado por padrão, inclusive nos tenants existentes | Preserva o comportamento atual até o dono escolher |
+| Resumo do dia | Números calculados pelo motor de disponibilidade; o modelo só narra. Todo número e horário do texto precisa existir nos dados enviados, senão o texto é descartado e o card mostra só as estatísticas | O modelo não calcula nem inventa. Cache de 30 min por tenant, dia e idioma, invalidado por criação, remarcação e cancelamento |
+| Dicas de serviço | Regras sem IA (preço acima de 10 vezes a mediana dos outros serviços; duração menor que 5 ou maior que 480 min) mais faixa típica de duração pelo Gemini | O Gemini recebe o nome do serviço e o tipo dos recursos, nunca preços |
+| Telefone único | Global, não por tenant: `user.phone` é único em toda a aplicação | `user` já é global e o código prova a posse do número pela pessoa. Por tenant exigiria uma identidade por negócio |
+| Código SMS | Criado, enviado e conferido pela Twilio Verify; a aplicação não gera nem guarda código | Menos superfície de ataque; a Twilio também limita 5 envios e 5 conferências por verificação |
+| Limites do login por telefone | `@nestjs/throttler`: 3 envios por número e 10 por IP a cada 10 min, 1 envio por minuto por número, 5 conferências por número e 20 por IP a cada 10 min | Resposta idêntica para número novo ou conhecido; log só com o número mascarado |
+| Contas por e-mail | Continuam entrando por e-mail e senha; depois do login são convidadas a verificar um telefone, sem perder a sessão | Nenhum token é emitido nem revogado ao vincular. Número de uma conta criada só por telefone e nunca usada é absorvido pela conta de e-mail |
+| Perfil | Nome e data de nascimento (real, no passado, até 120 anos) pedidos uma vez; as páginas logadas do web redirecionam enquanto faltarem | A API não bloqueia agendamento de perfil incompleto; só o web exige |
 
 ## 7. Modelo de dados
 
 | Tabela | Campos principais | Relações e restrições |
 | --- | --- | --- |
-| `tenant` | id, name, slug, timezone, currency, default_locale, theme, slot_interval_minutes, min_booking_notice_minutes, max_booking_advance_days | slug único e com formato validado |
-| `user` | id, email, password_hash, name, locale, timezone | global; e-mail único e normalizado |
+| `tenant` | id, name, slug, timezone, currency, default_locale, theme, slot_interval_minutes, min_booking_notice_minutes, max_booking_advance_days, tone_of_voice, business_description, custom_messages_enabled | slug único e com formato validado; tom em (formal, neutro, descontraido_direto, descontraido_acolhedor), padrão `neutro`; descrição até 300 caracteres |
+| `user` | id, email, password_hash, phone, phone_verified_at, name, birth_date, locale, timezone | global; e-mail e telefone (E.164) únicos e opcionais, mas pelo menos um é obrigatório; quem entra só por telefone não tem e-mail nem senha |
+| `notification_template` | id, tenant_id, kind, locale, body, source, generated_at | único por (tenant_id, kind, locale); source em (ai, manual); corpo de 1 a 600 caracteres |
 | `membership` | tenant_id, user_id, role | PK composta; role em (owner, staff, client) |
 | `resource` | id, tenant_id, type, name, timezone, active | UNIQUE (tenant_id, id) |
 | `service` | id, tenant_id, name, duration_minutes, price_cents, currency, active | UNIQUE (tenant_id, id); preço inteiro |
@@ -190,7 +221,12 @@ cp web/.env.example web/.env.local
 ```
 
 Edite o `.env`: gere `JWT_SECRET` com `openssl rand -base64 32` e defina
-`SEED_USER_PASSWORD` (mínimo de 8 caracteres). Se a porta 5432 estiver ocupada, troque
+`SEED_USER_PASSWORD` (mínimo de 8 caracteres). As variáveis `GEMINI_API_KEY` e
+`GEMINI_MODEL` (IA) e `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` e
+`TWILIO_VERIFY_SERVICE_SID` (login por telefone) são opcionais: sem elas a IA fica
+desligada e as rotas de telefone respondem "indisponível"; use o login por e-mail. Defina
+as três da Twilio juntas ou nenhuma. Em produção, atrás de proxy, defina também
+`TRUST_PROXY` para que os limites por IP vejam o cliente real. Se a porta 5432 estiver ocupada, troque
 `POSTGRES_PORT` e a porta em `DATABASE_URL` e `TEST_DATABASE_URL`.
 
 ```bash
@@ -238,7 +274,9 @@ Em `web/` (ou `pnpm --filter web <script>`): `dev`, `build`, `start`, `lint`,
 
 ## 10. Verificação
 
-Executado em 14/11/2026, macOS, Node 24.13.1, PostgreSQL 18 em Docker.
+Executado em 14/11/2026, macOS, Node 24.13.1, PostgreSQL 18 em Docker. Os itens das
+funções de IA e do login por telefone (adicionados em 15/11/2026) estão na subseção
+abaixo; os números desta tabela são da base original.
 
 | Item | Resultado |
 | --- | --- |
@@ -265,6 +303,27 @@ Não verificado:
   API, mas não clicadas uma a uma no navegador;
 - o processo de lembretes rodando por tempo real (a lógica é coberta por teste e2e).
 
+### Funções de IA e login por telefone (15/11/2026)
+
+| Item | Resultado |
+| --- | --- |
+| Lint, tipos e formatação da API e do web | OK |
+| Testes unitários da API | 307 passaram |
+| Testes e2e da API | 83 passaram, incluindo IA com provedor simulado, fluxo do telefone com a Twilio simulada, vínculo de contas e limites de requisição |
+| Migrations de tom de voz e de telefone | Aplicadas em banco limpo pelos e2e; teste confirma `neutro` para tenants existentes |
+| Build do web | OK |
+| Navegador (IA desligada) | Cadastro de negócio com tom e descrição, edição manual de template com erro de variável faltando, "Voltar ao padrão", dicas de preço e duração com "Ignorar", tela de telefone |
+
+Não verificado nesta etapa:
+
+- **chamadas reais ao Gemini e à Twilio**: tudo foi testado com os clientes simulados;
+- as telas de código (reenvio e contagem), cadastro de nome e data de nascimento e
+  vínculo de telefone no navegador;
+- o card do resumo do dia com a página totalmente carregada: no painel oculto do
+  navegador a página ficou em "Carregando…", embora o HTML chegasse completo;
+- qualidade dos textos gerados pelo modelo real e a taxa de reprovação pela lista de
+  termos bloqueados.
+
 ## 11. Pontos de atenção
 
 - **Renovação de sessão no web:** refresh tokens são de uso único. O `proxy.ts`
@@ -274,7 +333,21 @@ Não verificado:
   compartilhado.
 - **Pacotes novos do Nest:** `@nestjs/authentication`, `authorization`, `i18n` e `mail`
   estão em versões 0.x. Fixe as versões e leia as notas antes de atualizar.
-- **Sem limite de tentativas de login.** Adicione `@nestjs/throttler` antes de expor a API.
+- **Limite de tentativas só no login por telefone.** O login por e-mail e senha e o
+  cadastro continuam sem limite; aplique o `ThrottlerGuard` a eles antes de expor a API.
+  Os contadores ficam em memória, por instância, e o limite por IP só vale com
+  `TRUST_PROXY` configurado e o web repassando `X-Forwarded-For`.
+- **Cliente sem e-mail não recebe avisos.** Quem entra só por telefone não tem e-mail, então
+  a notificação fica registrada como falha. O canal SMS (RF13) resolve.
+- **Perfil incompleto vale para todos no web:** contas antigas, inclusive donos, são levadas
+  uma vez ao formulário de data de nascimento. A API não aplica essa exigência.
+- **Reverter a migration de telefone** falha de propósito enquanto existirem contas sem
+  e-mail.
+- **IA em memória e por instância:** o cache do resumo e das dicas se perde ao reiniciar e
+  não é compartilhado. Salvar as configurações de mensagens espera a geração (até uns
+  10 s no pior caso); o cadastro do negócio gera em segundo plano.
+- **Texto escrito à mão** passa só pela checagem das variáveis, não pela lista de termos
+  bloqueados.
 - **Sem verificação de e-mail nem recuperação de senha.**
 - **OpenAPI sem schemas de resposta:** os tipos de resposta são interfaces TypeScript.
   Transformá-los em schemas Zod permite documentá-los.
@@ -292,7 +365,8 @@ Não verificado:
   PostgreSQL seria uma terceira camada.
 
 Próximos passos sugeridos: estilização, Playwright nas telas de agendamento, job de
-deploy, limite de tentativas de login e, então, a fase 2.
+deploy, limite de tentativas também no login por e-mail, teste com credenciais reais do
+Gemini e da Twilio e, então, a fase 2.
 
 ## 12. Guia para estilização
 

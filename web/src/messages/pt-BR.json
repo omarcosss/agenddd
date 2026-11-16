@@ -69,7 +69,30 @@
     "submitSignIn": "Entrar",
     "submitSignUp": "Criar conta",
     "noAccount": "Ainda não tem conta?",
-    "hasAccount": "Já tem uma conta?"
+    "hasAccount": "Já tem uma conta?",
+    "emailSignInTitle": "Entrar com e-mail",
+    "phone": "Telefone",
+    "phoneHint": "Com DDD, como (82) 99999-9999. Enviaremos um código por SMS.",
+    "sendCode": "Enviar código",
+    "useEmail": "Entrar com e-mail e senha",
+    "usePhone": "Entrar com telefone",
+    "codeTitle": "Digite o código",
+    "codeSentTo": "Se o número {phone} puder receber SMS, um código chegará em instantes.",
+    "code": "Código",
+    "verify": "Confirmar",
+    "resend": "Reenviar código",
+    "resendIn": "Você poderá pedir outro código em {seconds} s.",
+    "resent": "Enviamos um novo código.",
+    "changePhone": "Usar outro número",
+    "codeExpired": "Informe o telefone novamente.",
+    "profileTitle": "Complete seu cadastro",
+    "profileIntro": "Só precisamos disto uma vez.",
+    "fullName": "Nome completo",
+    "birthDate": "Data de nascimento",
+    "continue": "Continuar",
+    "linkPhoneTitle": "Adicione seu telefone",
+    "linkPhoneIntro": "O telefone passa a ser a forma principal de entrar. Seu e-mail e sua senha continuam funcionando.",
+    "skip": "Agora não"
   },
   "home": {
     "title": "Agendamento online",
@@ -89,7 +112,10 @@
     "locale": "Idioma dos e-mails",
     "localeDefault": "Usar o idioma de cada estabelecimento",
     "timezone": "Fuso horário",
-    "timezoneHint": "Nome IANA, como America/Sao_Paulo. Deixe vazio para usar o fuso de cada estabelecimento."
+    "timezoneHint": "Nome IANA, como America/Sao_Paulo. Deixe vazio para usar o fuso de cada estabelecimento.",
+    "phone": "Telefone",
+    "noPhone": "Nenhum telefone verificado.",
+    "addPhone": "Adicionar telefone"
   },
   "tenant": {
     "newTitle": "Criar um estabelecimento",

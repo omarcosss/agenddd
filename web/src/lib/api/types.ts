@@ -5,6 +5,7 @@
  */
 export type { ErrorResponse } from '@api/common/errors/error-response.js';
 export type {
+  PhoneStartResponse,
   RefreshDto,
   SessionResponse,
   SignInDto,

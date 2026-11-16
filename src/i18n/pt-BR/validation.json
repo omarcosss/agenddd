@@ -36,5 +36,8 @@
   "locale": "{path} deve ser um dos idiomas suportados.",
   "localDate": "{path} deve ser uma data no formato AAAA-MM-DD.",
   "slug": "{path} só pode conter letras minúsculas, dígitos e hifens.",
-  "timeRange": "{path} deve terminar depois de começar."
+  "timeRange": "{path} deve terminar depois de começar.",
+  "phone": "{path} deve ser um telefone válido, com DDD.",
+  "verificationCode": "{path} deve ser o código enviado por SMS, só com dígitos.",
+  "birthDate": "{path} deve ser uma data de nascimento real, no passado."
 }

@@ -58,6 +58,21 @@ export const envSchema = z.object({
   GEMINI_API_KEY: emptyAsUndefined(z.string().min(1).optional()),
   GEMINI_MODEL: emptyAsUndefined(z.string().min(1).optional()),
 
+  /**
+   * Twilio Verify: sign-in by phone. All three or none; without them the
+   * phone routes answer that the method is unavailable.
+   */
+  TWILIO_ACCOUNT_SID: emptyAsUndefined(z.string().min(1).optional()),
+  TWILIO_AUTH_TOKEN: emptyAsUndefined(z.string().min(1).optional()),
+  TWILIO_VERIFY_SERVICE_SID: emptyAsUndefined(z.string().min(1).optional()),
+
+  /**
+   * Proxies whose `X-Forwarded-For` is believed, as Express's `trust proxy`
+   * (e.g. `loopback`, or an address range). Needed for rate limits per IP
+   * when the API sits behind Nginx or is called by the web app's server.
+   */
+  TRUST_PROXY: emptyAsUndefined(z.string().min(1).optional()),
+
   SWAGGER_ENABLED: booleanFromString.default(true),
 });
 
@@ -91,6 +106,22 @@ export function validateEnv(raw: Record<string, unknown>): Env {
         `Invalid environment variables:\n  - ${required}: required when MAIL_TRANSPORT=${transport}`,
       );
     }
+  }
+  const twilio = [
+    'TWILIO_ACCOUNT_SID',
+    'TWILIO_AUTH_TOKEN',
+    'TWILIO_VERIFY_SERVICE_SID',
+  ] as const;
+  const missing = twilio.filter((name) => !env[name]);
+  if (missing.length > 0 && missing.length < twilio.length) {
+    throw new Error(
+      `Invalid environment variables:\n${missing
+        .map(
+          (name) =>
+            `  - ${name}: required when the other TWILIO_ variables are set`,
+        )
+        .join('\n')}`,
+    );
   }
   if (env.GEMINI_API_KEY && !env.GEMINI_MODEL) {
     throw new Error(

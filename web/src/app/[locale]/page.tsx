@@ -5,7 +5,7 @@ import { Field } from '@/components/form/Field';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
 import { Link } from '@/i18n/navigation';
-import { api } from '@/lib/api';
+import { requireCompleteProfile } from '@/lib/auth/profile';
 import { isSignedIn } from '@/lib/auth/session';
 import { openTenantAction } from './tenants/actions';
 
@@ -16,7 +16,7 @@ export default async function HomePage() {
   if (!(await isSignedIn())) {
     return <PageHeader title={t('title')} description={t('signedOut')} />;
   }
-  const { memberships } = await api.me.get();
+  const { memberships } = await requireCompleteProfile();
 
   return (
     <>

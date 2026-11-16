@@ -1,33 +1,17 @@
 import { getTranslations } from 'next-intl/server';
-import { ActionForm } from '@/components/form/ActionForm';
-import { Field } from '@/components/form/Field';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Link } from '@/i18n/navigation';
-import { signInAction } from '../actions';
+import { PhoneForm } from '../PhoneForm';
 
+/** Signing in starts with a phone number; e-mail and password are one link away. */
 export default async function SignInPage() {
   const t = await getTranslations('auth');
   return (
     <>
       <PageHeader title={t('signInTitle')} />
-      <ActionForm action={signInAction} submitLabel={t('submitSignIn')}>
-        <Field
-          name="email"
-          type="email"
-          label={t('email')}
-          autoComplete="email"
-          required
-        />
-        <Field
-          name="password"
-          type="password"
-          label={t('password')}
-          autoComplete="current-password"
-          required
-        />
-      </ActionForm>
+      <PhoneForm mode="signin" />
       <p>
-        {t('noAccount')} <Link href="/sign-up">{t('submitSignUp')}</Link>
+        <Link href="/sign-in/email">{t('useEmail')}</Link>
       </p>
     </>
   );

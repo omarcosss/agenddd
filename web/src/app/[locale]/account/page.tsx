@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { Field, SelectField } from '@/components/form/Field';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { api } from '@/lib/api';
 import { updateProfileAction } from './actions';
@@ -14,7 +15,17 @@ export default async function AccountPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={user.email} />
+      <PageHeader title={t('title')} description={user.email ?? undefined} />
+      <dl>
+        <dt>{t('phone')}</dt>
+        <dd>
+          {user.phone ?? (
+            <>
+              {t('noPhone')} <Link href="/link-phone">{t('addPhone')}</Link>
+            </>
+          )}
+        </dd>
+      </dl>
       <ActionForm action={updateProfileAction} submitLabel={tCommon('save')}>
         <Field
           name="name"
@@ -22,6 +33,15 @@ export default async function AccountPage() {
           defaultValue={user.name}
           required
           minLength={2}
+          maxLength={80}
+        />
+        <Field
+          name="birthDate"
+          type="date"
+          label={tAuth('birthDate')}
+          defaultValue={user.birthDate ?? ''}
+          autoComplete="bday"
+          required
         />
         <SelectField
           name="locale"

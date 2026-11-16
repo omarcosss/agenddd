@@ -80,6 +80,6 @@ export interface TenantWithRoleResponse extends TenantResponse {
 export interface MemberResponse {
   userId: string;
   name: string;
-  email: string;
+  email: string | null;
   role: Role;
 }

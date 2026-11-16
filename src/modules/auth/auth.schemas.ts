@@ -3,6 +3,7 @@ import {
   localeSchema,
   timezoneSchema,
 } from '../../common/validation/schemas.js';
+import { phoneSchema, verificationCodeSchema } from './phone.js';
 import type { UserResponse } from '../users/users.schemas.js';
 
 export const signUpSchema = z.object({
@@ -20,6 +21,27 @@ export const signInSchema = z.object({
   password: z.string().min(1).max(128),
 });
 export type SignInDto = z.infer<typeof signInSchema>;
+
+export const startPhoneSchema = z.object({ phone: phoneSchema });
+export type StartPhoneDto = z.infer<typeof startPhoneSchema>;
+
+export const verifyPhoneSchema = z.object({
+  phone: phoneSchema,
+  code: verificationCodeSchema,
+  /** Language of a new account: the one the person signed in with. */
+  locale: localeSchema.optional(),
+});
+export type VerifyPhoneDto = z.infer<typeof verifyPhoneSchema>;
+
+/**
+ * The same for every number, known or not: a code is on its way if the
+ * number can receive one.
+ */
+export interface PhoneStartResponse {
+  status: 'sent';
+  /** Seconds to wait before asking for another code. */
+  resendAfterSeconds: number;
+}
 
 export const refreshSchema = z.object({
   refreshToken: z.string().min(1).max(512),

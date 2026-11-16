@@ -36,5 +36,8 @@
   "locale": "{path} must be one of the supported languages.",
   "localDate": "{path} must be a date in the format YYYY-MM-DD.",
   "slug": "{path} may only contain lowercase letters, digits and hyphens.",
-  "timeRange": "{path} must end after it starts."
+  "timeRange": "{path} must end after it starts.",
+  "phone": "{path} must be a valid phone number with area code.",
+  "verificationCode": "{path} must be the code sent by SMS, digits only.",
+  "birthDate": "{path} must be a real date of birth, in the past."
 }

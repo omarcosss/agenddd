@@ -14,7 +14,12 @@
   "auth": {
     "invalidCredentials": "Invalid e-mail or password.",
     "emailTaken": "This e-mail is already registered.",
-    "invalidRefreshToken": "Your session has expired. Sign in again."
+    "invalidRefreshToken": "Your session has expired. Sign in again.",
+    "invalidCode": "This code is wrong or has expired. Ask for a new one.",
+    "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
+    "phoneInvalid": "This number cannot receive SMS codes. Check it and try again.",
+    "phoneUnavailable": "Sign-in by phone is unavailable right now. Try again later.",
+    "phoneInUse": "This phone number already belongs to another account."
   },
   "tenant": {
     "notFound": "Business not found.",

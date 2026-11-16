@@ -16,6 +16,7 @@ import { Membership } from '../modules/tenants/membership.entity.js';
 import { Tenant } from '../modules/tenants/tenant.entity.js';
 import { User } from '../modules/users/user.entity.js';
 import { InitialSchema1790000000000 } from './migrations/1790000000000-initial-schema.js';
+import { PhoneSignIn1790000002000 } from './migrations/1790000002000-phone-sign-in.js';
 import { ToneOfVoiceAndTemplates1790000001000 } from './migrations/1790000001000-tone-of-voice-and-templates.js';
 
 export const entities = [
@@ -36,6 +37,7 @@ export const entities = [
 export const migrations = [
   InitialSchema1790000000000,
   ToneOfVoiceAndTemplates1790000001000,
+  PhoneSignIn1790000002000,
 ];
 
 /**

@@ -25,6 +25,19 @@ export const api = {
         body,
         authenticated: false,
       }),
+    /** The number goes as typed; the API normalizes it to E.164. */
+    phoneStart: (body: { phone: string }) =>
+      apiRequest<Api.PhoneStartResponse>('/auth/phone/start', {
+        method: 'POST',
+        body,
+        authenticated: false,
+      }),
+    phoneVerify: (body: { phone: string; code: string; locale?: string }) =>
+      apiRequest<Api.SessionResponse>('/auth/phone/verify', {
+        method: 'POST',
+        body,
+        authenticated: false,
+      }),
     signOut: (body: Api.RefreshDto) =>
       apiRequest<void>('/auth/sign-out', {
         method: 'POST',
@@ -36,6 +49,17 @@ export const api = {
     get: () => apiRequest<Api.MeResponse>('/me'),
     update: (body: Api.UpdateProfileDto) =>
       apiRequest<Api.UserResponse>('/me', { method: 'PATCH', body }),
+    /** Adds a phone number to the signed-in account, in two steps. */
+    phoneStart: (body: { phone: string }) =>
+      apiRequest<Api.PhoneStartResponse>('/me/phone/start', {
+        method: 'POST',
+        body,
+      }),
+    phoneVerify: (body: { phone: string; code: string }) =>
+      apiRequest<Api.UserResponse>('/me/phone/verify', {
+        method: 'POST',
+        body,
+      }),
   },
   tenants: {
     create: (body: Api.CreateTenantDto) =>

@@ -11,6 +11,10 @@ import {
   AI_TEXT_PROVIDER,
   type AiTextProvider,
 } from '../../src/modules/ai/ai-text-provider.js';
+import {
+  PHONE_VERIFIER,
+  type PhoneVerifier,
+} from '../../src/modules/auth/phone-verifier.js';
 import type { SessionResponse } from '../../src/modules/auth/auth.schemas.js';
 import type { ResourceResponse } from '../../src/modules/resources/resources.schemas.js';
 import type { ServiceResponse } from '../../src/modules/services/services.schemas.js';
@@ -38,7 +42,7 @@ export interface Api {
 
 /** The whole application, configured as in `main.ts`, with mail kept in memory and no real model. */
 export async function createTestApp(
-  options: { aiProvider?: AiTextProvider } = {},
+  options: { aiProvider?: AiTextProvider; phoneVerifier?: PhoneVerifier } = {},
 ): Promise<TestApp> {
   const mail = new InMemoryMailTransport();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -47,6 +51,9 @@ export async function createTestApp(
     // No test ever reaches a real model: none, or the one the suite supplies.
     .overrideProvider(AI_TEXT_PROVIDER)
     .useValue(options.aiProvider ?? null)
+    // Nor Twilio: no SMS provider, or the fake the suite supplies.
+    .overrideProvider(PHONE_VERIFIER)
+    .useValue(options.phoneVerifier ?? null)
     .compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>({
     logger: false,

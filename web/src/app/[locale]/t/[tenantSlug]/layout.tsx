@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { TenantNav } from '@/components/layout/TenantNav';
+import { requireCompleteProfile } from '@/lib/auth/profile';
 import { getTenant } from '@/lib/api/loaders';
 
 interface TenantLayoutProps {
@@ -13,6 +14,7 @@ export default async function TenantLayout({
   params,
 }: TenantLayoutProps) {
   const { tenantSlug } = await params;
+  await requireCompleteProfile();
   const tenant = await getTenant(tenantSlug);
   return (
     <>

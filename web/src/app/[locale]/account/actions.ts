@@ -13,6 +13,7 @@ export async function updateProfileAction(
     const locale = text(formData, 'locale');
     await api.me.update({
       name: text(formData, 'name'),
+      birthDate: text(formData, 'birthDate'),
       locale: routing.locales.find((candidate) => candidate === locale) ?? null,
       timezone: text(formData, 'timezone') || null,
     });

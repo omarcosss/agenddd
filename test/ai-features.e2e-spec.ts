@@ -66,6 +66,8 @@ describe('AI-assisted features, with the provider mocked', () => {
 
   describe('migration', () => {
     it('gives existing tenants the neutro tone and leaves custom messages off', async () => {
+      // Back to before the tone of voice existed: two migrations.
+      await test.dataSource.undoLastMigration();
       await test.dataSource.undoLastMigration();
       await test.dataSource.query(
         `INSERT INTO "tenant" ("name", "slug", "timezone", "currency", "default_locale")
@@ -227,8 +229,8 @@ describe('AI-assisted features, with the provider mocked', () => {
             mail.to.some((recipient) => recipient.address === email),
           );
         return {
-          toClient: to(client.user.email)!,
-          toOwner: to(salon.owner.user.email)!,
+          toClient: to(client.user.email!)!,
+          toOwner: to(salon.owner.user.email!)!,
         };
       };
 

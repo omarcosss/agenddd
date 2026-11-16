@@ -43,7 +43,7 @@ interface PendingRow {
   currency: string;
   client_name: string;
   recipient_name: string;
-  recipient_email: string;
+  recipient_email: string | null;
   recipient_locale: string | null;
   template_body: string | null;
 }
@@ -229,8 +229,20 @@ export class NotificationsService {
         await this.dataSource.manager.delete(Notification, { id: row.id });
         continue;
       }
+      const { recipient_email: email } = row;
+      if (email === null) {
+        // Signed in by phone only: nothing to deliver by e-mail. Kept in the trail.
+        await this.dataSource.manager.update(
+          Notification,
+          { id: row.id },
+          { status: 'failed', lastError: 'recipient has no e-mail address' },
+        );
+        continue;
+      }
       try {
-        await this.channelFor(row.channel).send(toBookingNotification(row));
+        await this.channelFor(row.channel).send(
+          toBookingNotification(row, email),
+        );
         await this.dataSource.manager.update(
           Notification,
           { id: row.id },
@@ -289,7 +301,10 @@ function isObsoleteReminder(row: PendingRow): boolean {
   );
 }
 
-function toBookingNotification(row: PendingRow): BookingNotification {
+function toBookingNotification(
+  row: PendingRow,
+  email: string,
+): BookingNotification {
   const preferred = row.recipient_locale ?? row.tenant_locale;
   return {
     kind: row.kind,
@@ -297,7 +312,7 @@ function toBookingNotification(row: PendingRow): BookingNotification {
       ? preferred
       : row.tenant_locale,
     timeZone: row.resource_timezone ?? row.tenant_timezone,
-    recipient: { name: row.recipient_name, email: row.recipient_email },
+    recipient: { name: row.recipient_name, email },
     tenant: { name: row.tenant_name },
     service: {
       name: row.service_name,

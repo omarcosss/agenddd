@@ -69,7 +69,30 @@
     "submitSignIn": "Sign in",
     "submitSignUp": "Create account",
     "noAccount": "No account yet?",
-    "hasAccount": "Already have an account?"
+    "hasAccount": "Already have an account?",
+    "emailSignInTitle": "Sign in with e-mail",
+    "phone": "Phone",
+    "phoneHint": "With area code, such as (82) 99999-9999. We will send a code by SMS.",
+    "sendCode": "Send code",
+    "useEmail": "Sign in with e-mail and password",
+    "usePhone": "Sign in with phone",
+    "codeTitle": "Enter the code",
+    "codeSentTo": "If the number {phone} can receive SMS, a code will arrive shortly.",
+    "code": "Code",
+    "verify": "Confirm",
+    "resend": "Send another code",
+    "resendIn": "You can ask for another code in {seconds} s.",
+    "resent": "We sent a new code.",
+    "changePhone": "Use another number",
+    "codeExpired": "Enter your phone number again.",
+    "profileTitle": "Complete your profile",
+    "profileIntro": "We only need this once.",
+    "fullName": "Full name",
+    "birthDate": "Date of birth",
+    "continue": "Continue",
+    "linkPhoneTitle": "Add your phone",
+    "linkPhoneIntro": "Your phone becomes the main way to sign in. Your e-mail and password keep working.",
+    "skip": "Not now"
   },
   "home": {
     "title": "Online scheduling",
@@ -89,7 +112,10 @@
     "locale": "Language of e-mails",
     "localeDefault": "Use the language of each business",
     "timezone": "Time zone",
-    "timezoneHint": "IANA name, such as America/Sao_Paulo. Leave empty to use the time zone of each business."
+    "timezoneHint": "IANA name, such as America/Sao_Paulo. Leave empty to use the time zone of each business.",
+    "phone": "Phone",
+    "noPhone": "No verified phone.",
+    "addPhone": "Add a phone"
   },
   "tenant": {
     "newTitle": "Create a business",

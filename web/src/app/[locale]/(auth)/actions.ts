@@ -1,8 +1,14 @@
 'use server';
 
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
-import { api } from '@/lib/api';
+import { api, type UserResponse } from '@/lib/api';
+import {
+  clearPendingPhone,
+  getPendingPhone,
+  setPendingPhone,
+  type PendingPhone,
+} from '@/lib/auth/pending-phone';
 import { endSession, startSession } from '@/lib/auth/session';
 import { runAction, text, type FormState } from '@/lib/forms';
 
@@ -22,7 +28,104 @@ export async function signInAction(
       password: password(formData),
     });
     await startSession(session);
-    redirect({ href: '/', locale: await getLocale() });
+    redirect({ href: afterSignIn(session.user), locale: await getLocale() });
+  });
+}
+
+/** Where someone goes once signed in: whatever their account still lacks, then home. */
+function afterSignIn(user: UserResponse): string {
+  if (!user.profileComplete) {
+    return '/complete-profile';
+  }
+  // Accounts created by e-mail are asked, once per sign-in, to add a phone.
+  return user.phone ? '/' : '/link-phone';
+}
+
+/** Sends a code to the typed number and moves on to the code screen. */
+export async function startPhoneAction(
+  mode: PendingPhone['mode'],
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const phone = text(formData, 'phone');
+    const { resendAfterSeconds } =
+      mode === 'link'
+        ? await api.me.phoneStart({ phone })
+        : await api.auth.phoneStart({ phone });
+    await setPendingPhone({
+      phone,
+      mode,
+      resendAt: Date.now() + resendAfterSeconds * 1000,
+    });
+    redirect({ href: '/sign-in/code', locale: await getLocale() });
+  });
+}
+
+export async function resendCodeAction(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const pending = await getPendingPhone();
+    const t = await getTranslations('auth');
+    if (!pending) {
+      return { status: 'error', message: t('codeExpired') };
+    }
+    const { phone, mode } = pending;
+    const { resendAfterSeconds } =
+      mode === 'link'
+        ? await api.me.phoneStart({ phone })
+        : await api.auth.phoneStart({ phone });
+    await setPendingPhone({
+      phone,
+      mode,
+      resendAt: Date.now() + resendAfterSeconds * 1000,
+    });
+    return { status: 'success', message: t('resent') };
+  });
+}
+
+/** Checks the code: opens the session, or adds the number to the account already signed in. */
+export async function verifyCodeAction(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const pending = await getPendingPhone();
+    const locale = await getLocale();
+    if (!pending) {
+      return redirect({ href: '/sign-in', locale });
+    }
+    const code = text(formData, 'code').replaceAll(/\s/g, '');
+    let user: UserResponse;
+    if (pending.mode === 'link') {
+      user = await api.me.phoneVerify({ phone: pending.phone, code });
+    } else {
+      const session = await api.auth.phoneVerify({
+        phone: pending.phone,
+        code,
+        locale,
+      });
+      await startSession(session);
+      ({ user } = session);
+    }
+    await clearPendingPhone();
+    redirect({ href: afterSignIn(user), locale });
+  });
+}
+
+/** Name and date of birth, asked once after the first sign-in. */
+export async function completeProfileAction(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const user = await api.me.update({
+      name: text(formData, 'name'),
+      birthDate: text(formData, 'birthDate'),
+    });
+    redirect({ href: afterSignIn(user), locale: await getLocale() });
   });
 }
 
@@ -40,7 +143,7 @@ export async function signUpAction(
       locale,
     });
     await startSession(session);
-    redirect({ href: '/', locale });
+    redirect({ href: afterSignIn(session.user), locale });
   });
 }
 

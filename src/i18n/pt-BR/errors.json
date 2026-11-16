@@ -14,7 +14,12 @@
   "auth": {
     "invalidCredentials": "E-mail ou senha inválidos.",
     "emailTaken": "Este e-mail já está cadastrado.",
-    "invalidRefreshToken": "Sua sessão expirou. Entre novamente."
+    "invalidRefreshToken": "Sua sessão expirou. Entre novamente.",
+    "invalidCode": "Este código está incorreto ou expirou. Peça um novo.",
+    "tooManyAttempts": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+    "phoneInvalid": "Este número não pode receber códigos por SMS. Confira e tente de novo.",
+    "phoneUnavailable": "O acesso por telefone está indisponível no momento. Tente mais tarde.",
+    "phoneInUse": "Este telefone já pertence a outra conta."
   },
   "tenant": {
     "notFound": "Estabelecimento não encontrado.",

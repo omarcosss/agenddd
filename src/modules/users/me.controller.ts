@@ -35,7 +35,8 @@ export class MeController {
 
   @Patch()
   @ApiOperation({
-    summary: 'Update the name, language and time zone of the signed-in user',
+    summary:
+      'Update the name, date of birth, language and time zone of the signed-in user',
   })
   async update(
     @CurrentUser() user: AuthUser,

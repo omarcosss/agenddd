@@ -48,5 +48,5 @@ export interface BookingResponse {
     currency: string;
   };
   resource: { id: string; name: string };
-  client: { id: string; name: string; email: string };
+  client: { id: string; name: string; email: string | null };
 }

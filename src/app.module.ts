@@ -13,6 +13,7 @@ import {
 } from '@nestjs/i18n';
 import { FileTemplateEngine, MailModule } from '@nestjs/mail';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'node:path';
 import { AllExceptionsFilter } from './common/errors/all-exceptions.filter.js';
@@ -22,6 +23,7 @@ import { dataSourceOptions } from './database/data-source.js';
 import './i18n/translations.js';
 import { AiModule } from './modules/ai/ai.module.js';
 import { AgendaModule } from './modules/agenda/agenda.module.js';
+import { phoneThrottlerOptions } from './modules/auth/phone-throttle.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { AvailabilityModule } from './modules/availability/availability.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
@@ -106,6 +108,8 @@ type Config = ConfigService<Env, true>;
     // In memory, per instance: holds generated texts that are cheap to lose.
     CacheModule.register({ isGlobal: true }),
     AiModule,
+    // Used by the phone sign-in routes only: no guard is registered globally.
+    ThrottlerModule.forRoot(phoneThrottlerOptions),
 
     HealthModule,
     UsersModule,

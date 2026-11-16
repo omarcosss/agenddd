@@ -26,3 +26,6 @@ export async function orNotFound<T>(promise: Promise<T>): Promise<T> {
 export const getTenant = cache((slug: string) =>
   orNotFound(api.tenants.get(slug)),
 );
+
+/** The signed-in user and their memberships, fetched once per request. */
+export const getMe = cache(() => api.me.get());

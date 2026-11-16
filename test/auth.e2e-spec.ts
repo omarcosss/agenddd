@@ -18,7 +18,10 @@ describe('Authentication (RF07, RNF03)', () => {
     expect(session.user).toEqual({
       id: expect.any(String),
       email: expect.stringContaining('@example.test'),
+      phone: null,
       name: 'Ana',
+      birthDate: null,
+      profileComplete: false,
       locale: null,
       timezone: null,
     });
@@ -39,7 +42,7 @@ describe('Authentication (RF07, RNF03)', () => {
       .api()
       .post('/auth/sign-up', {
         name: 'Copy',
-        email: session.user.email.toUpperCase(),
+        email: session.user.email!.toUpperCase(),
         password: session.password,
       })
       .expect(409);

@@ -1,6 +1,6 @@
 import 'server-only';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { cookies } from 'next/headers';
+import { cookies, headers as requestHeaders } from 'next/headers';
 import { redirect } from '@/i18n/navigation';
 import { ACCESS_COOKIE, API_URL } from '@/lib/auth/cookies';
 import type { ErrorResponse } from './types';
@@ -52,6 +52,12 @@ export async function apiRequest<T>(
   }
   if (body !== undefined) {
     headers['content-type'] = 'application/json';
+  }
+  // The API limits some routes per client address: pass on the one the
+  // proxy in front of this server reported (the API must trust this server).
+  const forwardedFor = (await requestHeaders()).get('x-forwarded-for');
+  if (forwardedFor) {
+    headers['x-forwarded-for'] = forwardedFor;
   }
 
   const url = new URL(path, API_URL);
