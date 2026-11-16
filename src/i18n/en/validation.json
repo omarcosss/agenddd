@@ -43,5 +43,7 @@
   "dateRange": "{path} must end on or after the start, at most 62 days later.",
   "priceRequired": "{path} is required for a fixed price.",
   "durationRequired": "{path} is required for a service booked at a time.",
-  "resourceRequired": "{path} needs at least one resource for a service booked at a time."
+  "resourceRequired": "{path} needs at least one resource for a service booked at a time.",
+  "destinationAddress": "{path} must be a valid e-mail address, or a phone number with area code for SMS and WhatsApp.",
+  "channelsUnique": "{path} must list each channel at most once."
 }

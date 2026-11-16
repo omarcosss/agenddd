@@ -26,7 +26,8 @@
     "resource": "With",
     "client": "Client",
     "when": "When",
-    "price": "Price"
+    "price": "Price",
+    "validUntil": "Valid until"
   },
   "footer": "This message was sent by {business} through agenddd."
 }

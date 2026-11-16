@@ -46,8 +46,6 @@ export const envSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   SENDGRID_API_KEY: z.string().optional(),
 
-  /** Reminders go out this many minutes before a booking starts. */
-  REMINDER_LEAD_MINUTES: z.coerce.number().int().min(5).default(1440),
   /** Whether this instance sends queued notifications and schedules reminders. */
   NOTIFICATIONS_WORKER_ENABLED: booleanFromString.default(true),
 
@@ -71,6 +69,11 @@ export const envSchema = z.object({
    * (e.g. `loopback`, or an address range). Needed for rate limits per IP
    * when the API sits behind Nginx or is called by the web app's server.
    */
+  /** `log` writes SMS to the log (development); `twilio` sends them. */
+  SMS_TRANSPORT: z.enum(['log', 'twilio']).default('log'),
+  /** Sender of the SMS: a Twilio phone number in E.164, or a Messaging Service SID (MG...). */
+  TWILIO_SMS_FROM: emptyAsUndefined(z.string().min(1).optional()),
+
   TRUST_PROXY: emptyAsUndefined(z.string().min(1).optional()),
 
   SWAGGER_ENABLED: booleanFromString.default(true),
@@ -122,6 +125,21 @@ export function validateEnv(raw: Record<string, unknown>): Env {
         )
         .join('\n')}`,
     );
+  }
+  if (env.SMS_TRANSPORT === 'twilio') {
+    const needed = [
+      'TWILIO_ACCOUNT_SID',
+      'TWILIO_AUTH_TOKEN',
+      'TWILIO_SMS_FROM',
+    ] as const;
+    const absent = needed.filter((name) => !env[name]);
+    if (absent.length > 0) {
+      throw new Error(
+        `Invalid environment variables:\n${absent
+          .map((name) => `  - ${name}: required when SMS_TRANSPORT=twilio`)
+          .join('\n')}`,
+      );
+    }
   }
   if (env.GEMINI_API_KEY && !env.GEMINI_MODEL) {
     throw new Error(

@@ -8,6 +8,10 @@ export const templateKindSchema = z.enum([
   'booking_rescheduled',
   'booking_cancelled',
   'booking_reminder',
+  'booking_quote_requested',
+  'booking_quote_sent',
+  'booking_quote_declined',
+  'booking_quote_expired',
 ]);
 export type TemplateKind = z.infer<typeof templateKindSchema>;
 

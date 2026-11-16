@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, Repository, type EntityManager } from 'typeorm';
 import { AppError } from '../../common/errors/app-error.js';
 import { tenantScope } from '../../common/tenancy/tenant-scope.js';
+import { NotificationDestination } from '../notifications/notification-destination.entity.js';
+import { ReminderRule } from '../notifications/reminder-rule.entity.js';
 import { NotificationTemplatesService } from '../messaging/notification-templates.service.js';
 import { User } from '../users/user.entity.js';
 import type { MembershipSummary } from '../users/users.schemas.js';
@@ -19,6 +21,8 @@ import type {
 } from './tenants.schemas.js';
 
 const UNIQUE_VIOLATION = '23505';
+/** The reminder every new tenant starts with: one day before. */
+const DEFAULT_REMINDER_MINUTES = 1440;
 const FOREIGN_KEY_VIOLATION = '23503';
 
 export const toTenantResponse = (tenant: Tenant): TenantResponse => ({
@@ -77,6 +81,7 @@ export class TenantsService {
           userId: ownerId,
           role: 'owner',
         });
+        await this.createNotificationDefaults(manager, created.id, ownerId);
         // Read back for the columns the database filled in.
         return manager.findOneByOrFail(Tenant, { id: created.id });
       });
@@ -89,6 +94,33 @@ export class TenantsService {
       }
       throw error;
     }
+  }
+
+  /**
+   * A new tenant starts with the owner as the destination of its notices
+   * (by e-mail, or by SMS when the owner signed up by phone only) and a
+   * reminder one day before each booking.
+   */
+  private async createNotificationDefaults(
+    manager: EntityManager,
+    tenantId: string,
+    ownerId: string,
+  ): Promise<void> {
+    const owner = await manager.findOneBy(User, { id: ownerId });
+    const contact = owner?.email
+      ? { channel: 'email' as const, address: owner.email }
+      : owner?.phone
+        ? { channel: 'sms' as const, address: owner.phone }
+        : null;
+    if (contact) {
+      await tenantScope(manager, NotificationDestination, tenantId).create({
+        ...contact,
+        label: owner?.name || null,
+      });
+    }
+    await tenantScope(manager, ReminderRule, tenantId).create({
+      offsetMinutes: DEFAULT_REMINDER_MINUTES,
+    });
   }
 
   async update(

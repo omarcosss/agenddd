@@ -251,7 +251,11 @@
       "booking_confirmed": "Confirmação",
       "booking_reminder": "Lembrete",
       "booking_cancelled": "Cancelamento",
-      "booking_rescheduled": "Remarcação"
+      "booking_rescheduled": "Remarcação",
+      "booking_quote_requested": "Orçamento pedido",
+      "booking_quote_sent": "Orçamento enviado",
+      "booking_quote_declined": "Orçamento recusado",
+      "booking_quote_expired": "Orçamento vencido"
     },
     "sources": {
       "ai": "Escrita a partir do tom de voz.",

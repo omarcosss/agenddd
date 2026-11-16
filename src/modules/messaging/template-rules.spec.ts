@@ -2,12 +2,14 @@ import {
   BLOCKED_TERMS,
   TEMPLATED_KINDS,
   INCLUSIVE_RULES,
+  KIND_VARIABLES,
   TEMPLATE_VARIABLES,
   blockedTermsIn,
   buildTemplatePrompt,
   isAcceptableGenerated,
   missingVariables,
   renderTemplate,
+  unexpectedVariables,
 } from './template-rules.js';
 import { TONE_INSTRUCTIONS, TONES_OF_VOICE } from './tone.js';
 
@@ -77,7 +79,7 @@ describe('blocked terms', () => {
   it.each(BLOCKED_TERMS)('rejects a template that says "%s"', (term) => {
     const body = `${VALID} Até logo, ${term}!`;
     expect(blockedTermsIn(body, null)).toContain(term);
-    expect(isAcceptableGenerated(body, null)).toBe(false);
+    expect(isAcceptableGenerated('booking_confirmed', body, null)).toBe(false);
   });
 
   it.each(BLOCKED_TERMS)(
@@ -91,7 +93,7 @@ describe('blocked terms', () => {
 
   it('accepts a template without any of them', () => {
     expect(blockedTermsIn(VALID, null)).toEqual([]);
-    expect(isAcceptableGenerated(VALID, null)).toBe(true);
+    expect(isAcceptableGenerated('booking_confirmed', VALID, null)).toBe(true);
   });
 
   it('ignores case and accents, and matches whole words only', () => {
@@ -112,15 +114,65 @@ describe('blocked terms', () => {
 });
 
 describe('template variables', () => {
-  it.each(TEMPLATE_VARIABLES)('rejects a template without {%s}', (name) => {
-    const body = VALID.replace(`{${name}}`, 'x');
-    expect(missingVariables(body)).toEqual([name]);
-    expect(isAcceptableGenerated(body, null)).toBe(false);
+  it.each(['cliente', 'servico', 'data', 'hora'] as const)(
+    'rejects a confirmation without {%s}',
+    (name) => {
+      const body = VALID.replace(`{${name}}`, 'x');
+      expect(missingVariables('booking_confirmed', body)).toEqual([name]);
+      expect(isAcceptableGenerated('booking_confirmed', body, null)).toBe(
+        false,
+      );
+    },
+  );
+
+  it('lets {recurso} out, since an order may have no resource', () => {
+    const body = VALID.replace(' com {recurso}', '');
+    expect(isAcceptableGenerated('booking_confirmed', body, null)).toBe(true);
+  });
+
+  it('asks a sent quote for its price and validity, and allows them nowhere they would be empty', () => {
+    const quote =
+      '{cliente}, o orçamento de {servico} ficou em {preco}, válido até {validade}.';
+    expect(missingVariables('booking_quote_sent', quote)).toEqual([]);
+    expect(
+      missingVariables(
+        'booking_quote_sent',
+        '{cliente}, {servico} custa {preco}.',
+      ),
+    ).toEqual(['validade']);
+    expect(isAcceptableGenerated('booking_quote_sent', quote, null)).toBe(true);
+    expect(
+      unexpectedVariables('booking_reminder', `${VALID} Até {validade}.`),
+    ).toEqual(['validade']);
+    expect(
+      unexpectedVariables('booking_confirmed', `${VALID} {outro}`),
+    ).toEqual(['outro']);
+    expect(
+      isAcceptableGenerated('booking_confirmed', `${VALID} {outro}`, null),
+    ).toBe(false);
+  });
+
+  it('defines the variables of every kind, with the four base ones somewhere', () => {
+    for (const kind of TEMPLATED_KINDS) {
+      const { required, optional } = KIND_VARIABLES[kind];
+      expect(required).toContain('cliente');
+      expect(required).toContain('servico');
+      expect(new Set([...required, ...optional]).size).toBe(
+        required.length + optional.length,
+      );
+      expect(
+        [...required, ...optional].every((name) =>
+          TEMPLATE_VARIABLES.includes(name),
+        ),
+      ).toBe(true);
+    }
   });
 
   it('rejects an empty or oversized template', () => {
-    expect(isAcceptableGenerated('   ', null)).toBe(false);
-    expect(isAcceptableGenerated(VALID + 'x'.repeat(600), null)).toBe(false);
+    expect(isAcceptableGenerated('booking_confirmed', '   ', null)).toBe(false);
+    expect(
+      isAcceptableGenerated('booking_confirmed', VALID + 'x'.repeat(600), null),
+    ).toBe(false);
   });
 
   it('fills the placeholders and leaves unknown ones alone', () => {
@@ -133,6 +185,8 @@ describe('template variables', () => {
           recurso: 'Sala 1',
           data: '15/11',
           hora: '14:00',
+          preco: 'R$ 10,00',
+          validade: '20/11',
         },
       ),
     ).toBe('Clara: Corte com Sala 1, 15/11 14:00 {outro}');

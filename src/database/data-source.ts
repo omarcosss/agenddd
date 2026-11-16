@@ -22,6 +22,7 @@ import { InitialSchema1790000000000 } from './migrations/1790000000000-initial-s
 import { BusinessHours1790000003000 } from './migrations/1790000003000-business-hours.js';
 import { ServiceCatalog1790000004000 } from './migrations/1790000004000-service-catalog.js';
 import { BookingModes1790000005000 } from './migrations/1790000005000-booking-modes.js';
+import { BookingScheduledAt1790000007000 } from './migrations/1790000007000-booking-scheduled-at.js';
 import { NotificationRouting1790000006000 } from './migrations/1790000006000-notification-routing.js';
 import { PhoneSignIn1790000002000 } from './migrations/1790000002000-phone-sign-in.js';
 import { ToneOfVoiceAndTemplates1790000001000 } from './migrations/1790000001000-tone-of-voice-and-templates.js';
@@ -52,6 +53,7 @@ export const migrations = [
   ServiceCatalog1790000004000,
   BookingModes1790000005000,
   NotificationRouting1790000006000,
+  BookingScheduledAt1790000007000,
 ];
 
 /**

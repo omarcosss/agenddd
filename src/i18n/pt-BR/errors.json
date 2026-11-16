@@ -46,7 +46,8 @@
     "resourceRequired": "Um serviço com horário marcado precisa de pelo menos um recurso."
   },
   "template": {
-    "missingVariables": "A mensagem precisa conter {variables}."
+    "missingVariables": "A mensagem precisa conter {variables}.",
+    "unexpectedVariables": "Uma mensagem deste tipo não pode usar {variables}."
   },
   "agenda": {
     "overlappingHours": "Horários de funcionamento do mesmo dia não podem se sobrepor.",
@@ -78,5 +79,14 @@
     "notFound": "Categoria não encontrada.",
     "nameTaken": "Já existe uma categoria com este nome.",
     "incompleteOrder": "Envie todas as categorias do estabelecimento, cada uma uma vez."
+  },
+  "destination": {
+    "notFound": "Destino não encontrado.",
+    "taken": "Este destino já está cadastrado."
+  },
+  "reminder": {
+    "notFound": "Lembrete não encontrado.",
+    "taken": "Já existe um lembrete com esta antecedência.",
+    "tooMany": "No máximo {max} lembretes podem estar ativos ao mesmo tempo."
   }
 }

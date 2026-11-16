@@ -1,27 +1,84 @@
 import { z } from 'zod';
 import type { SupportedLocale } from '../../config/env.js';
 import { UNTRUSTED_DATA_RULE, untrusted } from '../ai/prompt.js';
-import type { NotificationKind } from '../notifications/notification.entity.js';
-
-/** The kinds a tenant can write or generate its own text for. */
-export const TEMPLATED_KINDS = [
-  'booking_confirmed',
-  'booking_rescheduled',
-  'booking_cancelled',
-  'booking_reminder',
-] as const satisfies readonly NotificationKind[];
-export type TemplatedKind = (typeof TEMPLATED_KINDS)[number];
+import {
+  NOTIFICATION_KINDS,
+  type NotificationKind,
+} from '../notifications/notification.entity.js';
 import { TONE_INSTRUCTIONS, type ToneOfVoice } from './tone.js';
 
-/** Every template must use all of these, written as `{cliente}`. Same names in every language. */
+/** Every kind of message to the client can have the tenant's own text. */
+export const TEMPLATED_KINDS = NOTIFICATION_KINDS;
+export type TemplatedKind = NotificationKind;
+
+/** Placeholders a template may use, written as `{cliente}`. Same names in every language. */
 export const TEMPLATE_VARIABLES = [
   'cliente',
   'servico',
   'data',
   'hora',
   'recurso',
+  'preco',
+  'validade',
 ] as const;
 export type TemplateVariable = (typeof TEMPLATE_VARIABLES)[number];
+
+const VARIABLE_MEANINGS: Record<TemplateVariable, string> = {
+  cliente: "the client's name",
+  servico: 'the service',
+  data: 'the date',
+  hora: 'the time',
+  recurso:
+    'who or what provides the service (empty for an order without one, so never make a sentence depend on it)',
+  preco: 'the price, already formatted with its currency',
+  validade: 'the last day the quote can be accepted',
+};
+
+/**
+ * What each kind must say, and what else it may use. `recurso` is never
+ * required: an order may have no resource. The price and validity of a
+ * quote only exist once it was sent.
+ */
+export const KIND_VARIABLES: Record<
+  TemplatedKind,
+  {
+    required: readonly TemplateVariable[];
+    optional: readonly TemplateVariable[];
+  }
+> = {
+  booking_confirmed: {
+    required: ['cliente', 'servico', 'data', 'hora'],
+    optional: ['recurso', 'preco'],
+  },
+  booking_rescheduled: {
+    required: ['cliente', 'servico', 'data', 'hora'],
+    optional: ['recurso'],
+  },
+  booking_cancelled: {
+    required: ['cliente', 'servico', 'data', 'hora'],
+    optional: ['recurso'],
+  },
+  booking_reminder: {
+    required: ['cliente', 'servico', 'data', 'hora'],
+    optional: ['recurso'],
+  },
+  booking_quote_requested: {
+    required: ['cliente', 'servico', 'data'],
+    optional: ['hora', 'recurso'],
+  },
+  booking_quote_sent: {
+    required: ['cliente', 'servico', 'preco', 'validade'],
+    optional: ['data', 'hora', 'recurso'],
+  },
+  booking_quote_declined: {
+    required: ['cliente', 'servico'],
+    optional: ['data', 'hora', 'recurso'],
+  },
+  booking_quote_expired: {
+    required: ['cliente', 'servico'],
+    optional: ['data', 'hora', 'recurso'],
+  },
+};
 
 export const TEMPLATE_MAX_LENGTH = 600;
 
@@ -35,6 +92,14 @@ const KIND_PURPOSES: Record<TemplatedKind, string> = {
   booking_reminder: 'reminds the person of an upcoming booking',
   booking_cancelled: 'tells the person their booking was cancelled',
   booking_rescheduled: 'tells the person their booking moved to a new time',
+  booking_quote_requested:
+    'confirms that their request for a quote was received and will be answered',
+  booking_quote_sent:
+    'tells the person the price of their quote and until when they can accept it',
+  booking_quote_declined:
+    'tells the person their request for a quote was not accepted',
+  booking_quote_expired:
+    'tells the person their quote expired without an answer',
 };
 
 /** Valid for every tone. Checked again, deterministically, after generation. */
@@ -65,7 +130,7 @@ export interface TemplatePromptInput {
 }
 
 /**
- * The prompt that asks for the four message bodies of one language. It
+ * The prompt that asks for every message body of one language. It
  * holds nothing about any client: only the tone the owner picked and the
  * description the owner wrote.
  */
@@ -73,7 +138,8 @@ export function buildTemplatePrompt(input: TemplatePromptInput): {
   system: string;
   prompt: string;
 } {
-  const variables = TEMPLATE_VARIABLES.map((name) => `{${name}}`).join(', ');
+  const braces = (names: readonly TemplateVariable[]) =>
+    names.map((name) => `{${name}}`).join(', ') || 'none';
   const system = [
     'You write short notification messages that a service business sends to a client about a booking.',
     `Write in ${LANGUAGE_NAMES[input.locale]}.`,
@@ -81,11 +147,17 @@ export function buildTemplatePrompt(input: TemplatePromptInput): {
     'Inclusive language rules, valid for every tone:',
     ...INCLUSIVE_RULES.map((rule) => `- ${rule}`),
     'Format rules:',
-    `- Every message must contain each of these placeholders exactly as written, braces included: ${variables}. They stand for the client's name, the service, the date, the time and who or what provides the service. Never translate, rename or invent placeholders.`,
+    '- Placeholders are written exactly as below, braces included. Never translate, rename or invent placeholders, and never use one a message does not list.',
+    ...TEMPLATE_VARIABLES.map(
+      (name) => `  {${name}}: ${VARIABLE_MEANINGS[name]}.`,
+    ),
     `- Plain text only, at most ${TEMPLATE_MAX_LENGTH} characters and 3 sentences per message. No subject line, no signature, no links, no markdown.`,
     UNTRUSTED_DATA_RULE,
     'Answer with a JSON object that has one string per key:',
-    ...TEMPLATED_KINDS.map((kind) => `- ${kind}: ${KIND_PURPOSES[kind]}.`),
+    ...TEMPLATED_KINDS.map(
+      (kind) =>
+        `- ${kind}: ${KIND_PURPOSES[kind]}. Must contain ${braces(KIND_VARIABLES[kind].required)}; may also use ${braces(KIND_VARIABLES[kind].optional)}.`,
+    ),
   ].join('\n');
 
   const prompt = input.description
@@ -193,19 +265,38 @@ export function blockedTermsIn(
 }
 
 /** The mandatory placeholders a body lacks. */
-export function missingVariables(body: string): TemplateVariable[] {
-  return TEMPLATE_VARIABLES.filter((name) => !body.includes(`{${name}}`));
+export function missingVariables(
+  kind: TemplatedKind,
+  body: string,
+): TemplateVariable[] {
+  return KIND_VARIABLES[kind].required.filter(
+    (name) => !body.includes(`{${name}}`),
+  );
+}
+
+/** Placeholders in a body that its kind does not allow: they would be left empty or unfilled. */
+export function unexpectedVariables(
+  kind: TemplatedKind,
+  body: string,
+): string[] {
+  const { required, optional } = KIND_VARIABLES[kind];
+  const allowed = new Set<string>([...required, ...optional]);
+  return [...body.matchAll(/\{(\w+)\}/g)]
+    .map((match) => match[1]!)
+    .filter((name) => !allowed.has(name));
 }
 
 /** Whether a generated body may be stored. Otherwise the system default stays in place. */
 export function isAcceptableGenerated(
+  kind: TemplatedKind,
   body: string,
   description: string | null,
 ): boolean {
   return (
     body.trim().length > 0 &&
     body.length <= TEMPLATE_MAX_LENGTH &&
-    missingVariables(body).length === 0 &&
+    missingVariables(kind, body).length === 0 &&
+    unexpectedVariables(kind, body).length === 0 &&
     blockedTermsIn(body, description).length === 0
   );
 }

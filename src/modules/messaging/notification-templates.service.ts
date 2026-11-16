@@ -15,6 +15,7 @@ import {
   isAcceptableGenerated,
   TEMPLATED_KINDS,
   missingVariables,
+  unexpectedVariables,
 } from './template-rules.js';
 
 /** The part of a tenant that decides what its generated messages say. */
@@ -64,10 +65,16 @@ export class NotificationTemplatesService {
     locale: SupportedLocale,
     body: string,
   ): Promise<void> {
-    const missing = missingVariables(body);
+    const missing = missingVariables(kind, body);
     if (missing.length > 0) {
       throw AppError.unprocessable('template.missingVariables', {
         variables: missing.map((name) => `{${name}}`).join(', '),
+      });
+    }
+    const unexpected = unexpectedVariables(kind, body);
+    if (unexpected.length > 0) {
+      throw AppError.unprocessable('template.unexpectedVariables', {
+        variables: unexpected.map((name) => `{${name}}`).join(', '),
       });
     }
     const scope = this.scope(tenantId);
@@ -163,7 +170,7 @@ export class NotificationTemplatesService {
           }
           if (
             body === undefined ||
-            !isAcceptableGenerated(body, settings.businessDescription)
+            !isAcceptableGenerated(kind, body, settings.businessDescription)
           ) {
             // Rejected or missing: the system default, not an older generation.
             await scope.delete({ kind, locale, source: 'ai' });

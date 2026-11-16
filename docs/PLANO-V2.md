@@ -84,6 +84,25 @@ Ao fim de cada etapa: `pnpm check` e `pnpm test:e2e` verdes e um commit.
   recusar orçamento é só do cliente do agendamento, mesmo para a equipe; o motivo de uma
   recusa da equipe fica em `quote_message`. Os eventos de orçamento ainda vão para o
   cliente e para a equipe toda; a matriz de destinatários entra na etapa 5.
+- **Etapa 5, notificações, destinos e lembretes:** CRUD de `notification-destinations` e
+  `reminder-rules` (máximo de 3 ativas, com o tenant travado na checagem),
+  `notification-settings` para a ordem de canais, e tenant novo nasce com o owner como
+  destino e lembrete de 1440 minutos. A notificação do cliente segue a ordem do tenant e
+  cai para o próximo canal em qualquer falha; sem contato vira `skipped` com
+  `no_contact`; o estabelecimento recebe em cada destino ativo, sempre com o texto padrão
+  e no idioma do tenant. `SmsChannel` com Twilio Programmable Messaging
+  (`SMS_TRANSPORT=twilio` e `TWILIO_SMS_FROM`) ou log; `WhatsAppChannel` falha com
+  `ChannelUnavailableError`. Lembretes procuram quem precisa, por tenant até o maior
+  intervalo ativo, com a chave `reminder:{booking}:{offset}:{epoch}`. Decisões: nova
+  migration `BookingScheduledAt` (`booking.scheduled_at`, o momento em que o horário
+  ficou firme: criação, remarcação ou aceite), que é o que "não enviar atrasado" compara;
+  a tarefa de lembretes passou de 5 minutos para 1 minuto; `REMINDER_LEAD_MINUTES` saiu
+  da configuração (só a migration de backfill ainda a lê); as variáveis dos templates
+  agora são por tipo, `{recurso}` virou opcional (encomenda pode não ter recurso) e
+  `{preco}` e `{validade}` existem só no orçamento enviado; SMS leva o mesmo texto do
+  e-mail em texto puro, até 450 caracteres, cortado por grafema; a chave de deduplicação
+  dos eventos inclui o momento do evento, para que um orçamento reenviado notifique de
+  novo.
 
 ## Para depois
 

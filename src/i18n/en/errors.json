@@ -46,7 +46,8 @@
     "resourceRequired": "A service booked at a time needs at least one resource."
   },
   "template": {
-    "missingVariables": "A message must contain {variables}."
+    "missingVariables": "A message must contain {variables}.",
+    "unexpectedVariables": "A message of this kind cannot use {variables}."
   },
   "agenda": {
     "overlappingHours": "Working hours of the same day cannot overlap.",
@@ -78,5 +79,14 @@
     "notFound": "Category not found.",
     "nameTaken": "There is already a category with this name.",
     "incompleteOrder": "Send every category of the business, each once."
+  },
+  "destination": {
+    "notFound": "Destination not found.",
+    "taken": "This destination is already registered."
+  },
+  "reminder": {
+    "notFound": "Reminder not found.",
+    "taken": "There is already a reminder this long before the booking.",
+    "tooMany": "At most {max} reminders can be active at once."
   }
 }

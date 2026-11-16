@@ -154,6 +154,7 @@ export class BookingsService {
         serviceId: service.id,
         clientId,
         status: quote ? 'quote_requested' : 'confirmed',
+        scheduledAt: new Date(),
         // Copied, so later changes to the service do not rewrite history.
         priceCents: quote ? null : service.priceCents,
         currency: service.currency,
@@ -197,7 +198,7 @@ export class BookingsService {
       });
       await tenantScope(manager, Booking, context.tenant.id).update(
         { id: booking.id },
-        placement,
+        { ...placement, scheduledAt: new Date() },
       );
       await this.notify(
         manager,
@@ -309,7 +310,7 @@ export class BookingsService {
       });
       await tenantScope(manager, Booking, context.tenant.id).update(
         { id: booking.id },
-        { status: 'confirmed' },
+        { status: 'confirmed', scheduledAt: new Date() },
       );
       await this.notify(manager, booking, 'booking_confirmed');
       changed.days.push(booking.startsAt);
@@ -325,7 +326,7 @@ export class BookingsService {
     await this.commit(context, async (manager, changed) => {
       const booking = await this.lock(manager, context, id, { ownOnly: true });
       this.assertOpenQuote(booking);
-      await this.decline(manager, context, booking, {});
+      await this.decline(manager, context, booking, 'client');
       changed.days.push(booking.startsAt);
     });
     return this.get(context, id);
@@ -342,7 +343,7 @@ export class BookingsService {
       if (booking.status !== 'quote_requested') {
         throw AppError.conflict('booking.notAwaitingQuote');
       }
-      await this.decline(manager, context, booking, {
+      await this.decline(manager, context, booking, 'staff', {
         quoteMessage: input.message || null,
       });
       changed.days.push(booking.startsAt);
@@ -734,17 +735,24 @@ export class BookingsService {
     }
   }
 
+  /** The client hears when the staff declined; the establishment when the client did. */
   private async decline(
     manager: EntityManager,
     context: TenantContext,
     booking: Booking,
-    extra: Partial<Pick<Booking, 'quoteMessage'>>,
+    by: 'client' | 'staff',
+    extra: Partial<Pick<Booking, 'quoteMessage'>> = {},
   ): Promise<void> {
     await tenantScope(manager, Booking, context.tenant.id).update(
       { id: booking.id },
       { ...extra, status: 'declined' },
     );
-    await this.notify(manager, booking, 'booking_quote_declined');
+    await this.notificationsService.enqueue(
+      manager,
+      notifiable(booking),
+      'booking_quote_declined',
+      { audiences: [by === 'staff' ? 'client' : 'establishment'] },
+    );
   }
 
   // --- Plumbing --------------------------------------------------------------

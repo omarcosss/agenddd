@@ -78,6 +78,10 @@ export class Booking {
   @Column({ type: 'timestamptz', name: 'cancelled_at', nullable: true })
   cancelledAt: Date | null;
 
+  /** When the current time became firm: confirmed, moved, or its quote accepted. */
+  @Column({ type: 'timestamptz', name: 'scheduled_at', default: () => 'now()' })
+  scheduledAt: Date;
+
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt: Date;
 

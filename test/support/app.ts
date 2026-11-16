@@ -15,6 +15,10 @@ import {
   PHONE_VERIFIER,
   type PhoneVerifier,
 } from '../../src/modules/auth/phone-verifier.js';
+import {
+  InMemorySmsTransport,
+  SMS_TRANSPORT,
+} from '../../src/modules/notifications/sms-transport.js';
 import type { SessionResponse } from '../../src/modules/auth/auth.schemas.js';
 import type { ResourceResponse } from '../../src/modules/resources/resources.schemas.js';
 import type { ServiceResponse } from '../../src/modules/services/services.schemas.js';
@@ -27,6 +31,8 @@ export interface TestApp {
   app: INestApplication<App>;
   dataSource: DataSource;
   mail: InMemoryMailTransport;
+  /** SMS kept in memory instead of going to Twilio. */
+  sms: InMemorySmsTransport;
   /** A supertest request, authenticated when a token is given. */
   api: (token?: string, locale?: string) => Api;
   close: () => Promise<void>;
@@ -45,9 +51,12 @@ export async function createTestApp(
   options: { aiProvider?: AiTextProvider; phoneVerifier?: PhoneVerifier } = {},
 ): Promise<TestApp> {
   const mail = new InMemoryMailTransport();
+  const sms = new InMemorySmsTransport();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(MailTransport)
     .useValue(mail)
+    .overrideProvider(SMS_TRANSPORT)
+    .useValue(sms)
     // No test ever reaches a real model: none, or the one the suite supplies.
     .overrideProvider(AI_TEXT_PROVIDER)
     .useValue(options.aiProvider ?? null)
@@ -81,7 +90,7 @@ export async function createTestApp(
     };
   };
 
-  return { app, dataSource, mail, api, close: () => app.close() };
+  return { app, dataSource, mail, sms, api, close: () => app.close() };
 }
 
 let counter = 0;

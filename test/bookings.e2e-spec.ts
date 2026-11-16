@@ -526,7 +526,7 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
       test.mail.clear();
     };
 
-    it('e-mails the client and the staff, each in their own language', async () => {
+    it("e-mails the client in their language, and the establishment's destination in the tenant's", async () => {
       await drain();
       const day = freshDay();
       const booking = (await book(asClient(), at(day, '10:00')).expect(201))
@@ -548,8 +548,9 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
       expect(toClient.html).toContain('Olá, Clara Client.');
       expect(toClient.html).toContain('R$');
       expect(toClient.html).toContain('10:00');
-      expect(toOwner.subject).toContain('Booking confirmed');
-      expect(toOwner.html).toContain('Hello, Owner of salon.');
+      // The owner is the tenant's first destination, named after them.
+      expect(toOwner.subject).toContain('Agendamento confirmado');
+      expect(toOwner.html).toContain('Olá, Owner of salon.');
 
       const trail = await test.dataSource.query<
         { status: string; attempts: number; sent_at: Date | null }[]
@@ -607,6 +608,7 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
       // Both were made long ago and start within the reminder lead time (24 h).
       await test.dataSource.query(
         `UPDATE "booking" SET created_at = now() - interval '30 days',
+                              scheduled_at = now() - interval '30 days',
                               starts_at = now() + (interval '1 hour' * (CASE WHEN id = $1 THEN 3 ELSE 5 END)),
                               ends_at = now() + (interval '1 hour' * (CASE WHEN id = $1 THEN 4 ELSE 6 END))
           WHERE id IN ($1, $2)`,
@@ -619,7 +621,8 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
         `SELECT 1 FROM "notification" WHERE kind = 'booking_reminder' AND booking_id IN ($1, $2)`,
         [due.id, cancelled.id],
       );
-      expect(queued).toHaveLength(4);
+      // The client only, once per booking: the tenant's one rule, 24 hours before.
+      expect(queued).toHaveLength(2);
 
       await asOwner()
         .post(`${salon.path}/bookings/${cancelled.id}/cancel`)

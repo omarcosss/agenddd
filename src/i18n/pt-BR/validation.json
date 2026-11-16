@@ -43,5 +43,7 @@
   "dateRange": "{path} deve terminar no mesmo dia ou depois do início, em até 62 dias.",
   "priceRequired": "{path} é obrigatório para preço fixo.",
   "durationRequired": "{path} é obrigatório para serviço com horário marcado.",
-  "resourceRequired": "{path} precisa de pelo menos um recurso para serviço com horário marcado."
+  "resourceRequired": "{path} precisa de pelo menos um recurso para serviço com horário marcado.",
+  "destinationAddress": "{path} deve ser um e-mail válido, ou um telefone com DDD para SMS e WhatsApp.",
+  "channelsUnique": "{path} deve listar cada canal no máximo uma vez."
 }

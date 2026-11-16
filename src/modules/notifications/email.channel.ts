@@ -17,7 +17,7 @@ export class EmailChannel implements NotificationChannel {
     await this.mailer.send(BookingMail, {
       to: {
         name: notification.recipient.name,
-        address: notification.recipient.email,
+        address: notification.recipient.address,
       },
       data: notification,
       locale: notification.locale,

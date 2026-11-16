@@ -13,7 +13,7 @@ import {
 import { lastMigration, revertThrough } from './support/migrations.js';
 
 const FIRST_V2 = 'BusinessHours1790000003000';
-const LAST_V2 = 'NotificationRouting1790000006000';
+const LAST_V2 = 'BookingScheduledAt1790000007000';
 
 type Row = Record<string, unknown>;
 
@@ -29,6 +29,7 @@ describe('Migrations of the v2 remodel (RNF14)', () => {
   let inheriting: ResourceResponse;
   let booking: BookingResponse;
   let staffEmail: string;
+  let staffId: string;
 
   const query = (sql: string, params: unknown[] = []) =>
     test.dataSource.query<Row[]>(sql, params);
@@ -53,6 +54,7 @@ describe('Migrations of the v2 remodel (RNF14)', () => {
     ).body as ResourceResponse;
     const staff = await signUp(test, { name: 'Sam Staff' });
     staffEmail = staff.user.email!;
+    staffId = staff.user.id;
     await api
       .post(`${clinic.path}/members`, { email: staffEmail, role: 'staff' })
       .expect(201);
@@ -87,12 +89,20 @@ describe('Migrations of the v2 remodel (RNF14)', () => {
       [booking.id],
     );
     expect(bookings).toEqual([{ status: 'confirmed', has_period: true }]);
+    // Sent to a destination, which v1 cannot describe: only the client's remains.
     const notifications = await query(
-      `SELECT count(*)::int AS "count" FROM "notification" WHERE "booking_id" = $1`,
+      `SELECT "recipient_id" FROM "notification" WHERE "booking_id" = $1`,
       [booking.id],
     );
-    // The client, the owner and the staff member.
-    expect(notifications).toEqual([{ count: 3 }]);
+    expect(notifications).toEqual([{ recipient_id: booking.client.id }]);
+    // As v1 did: one notification per member of the team.
+    for (const recipient of [clinic.owner.user.id, staffId]) {
+      await query(
+        `INSERT INTO "notification" ("tenant_id", "booking_id", "recipient_id", "channel", "kind", "dedupe_key")
+         VALUES ($1, $2, $3, 'email', 'booking_confirmed', $4)`,
+        [clinic.tenant.id, booking.id, recipient, `v1:${recipient}`],
+      );
+    }
   });
 
   it('comes back up preserving the behaviour of the existing tenant', async () => {

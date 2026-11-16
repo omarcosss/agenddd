@@ -17,8 +17,10 @@ import {
 } from './support/app.js';
 import { revertThrough } from './support/migrations.js';
 
-const template = (tag: string) =>
-  `${tag}: {cliente}, {servico} com {recurso} em {data} às {hora}.`;
+const template = (tag: string, kind: string = 'booking_confirmed') =>
+  kind === 'booking_quote_sent'
+    ? `${tag}: {cliente}, {servico} por {preco}, válido até {validade}.`
+    : `${tag}: {cliente}, {servico} com {recurso} em {data} às {hora}.`;
 
 describe('AI-assisted features, with the provider mocked', () => {
   let test: TestApp;
@@ -40,7 +42,7 @@ describe('AI-assisted features, with the provider mocked', () => {
   const templates = (tag: string) =>
     JSON.stringify(
       Object.fromEntries(
-        NOTIFICATION_KINDS.map((kind) => [kind, template(tag)]),
+        NOTIFICATION_KINDS.map((kind) => [kind, template(tag, kind)]),
       ),
     );
   const asOwner = () => test.api(salon.owner.accessToken);
@@ -105,7 +107,7 @@ describe('AI-assisted features, with the provider mocked', () => {
       });
       expect(generateJson).not.toHaveBeenCalled();
       const listed = await listTemplates();
-      expect(listed).toHaveLength(8);
+      expect(listed).toHaveLength(NOTIFICATION_KINDS.length * 2);
       expect(listed.every((entry) => entry.source === 'default')).toBe(true);
     });
 
@@ -142,9 +144,9 @@ describe('AI-assisted features, with the provider mocked', () => {
       await asOwner().patch(salon.path, { toneOfVoice: 'formal' }).expect(200);
       expect(generateJson).toHaveBeenCalledTimes(2);
       const listed = await listTemplates();
-      expect(listed.every((entry) => entry.body === template('formal'))).toBe(
-        true,
-      );
+      expect(
+        listed.every((entry) => entry.body === template('formal', entry.kind)),
+      ).toBe(true);
     });
 
     it('a failing model never fails the save, and leaks nothing', async () => {

@@ -251,7 +251,11 @@
       "booking_confirmed": "Confirmation",
       "booking_reminder": "Reminder",
       "booking_cancelled": "Cancellation",
-      "booking_rescheduled": "Rescheduling"
+      "booking_rescheduled": "Rescheduling",
+      "booking_quote_requested": "Quote requested",
+      "booking_quote_sent": "Quote sent",
+      "booking_quote_declined": "Quote declined",
+      "booking_quote_expired": "Quote expired"
     },
     "sources": {
       "ai": "Written from the tone of voice.",

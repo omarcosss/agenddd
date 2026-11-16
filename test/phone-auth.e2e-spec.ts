@@ -275,7 +275,7 @@ describe('Sign-in by phone, with the Twilio client mocked', () => {
   });
 
   describe('a client without an e-mail', () => {
-    it('books, and the notification is recorded as not deliverable by e-mail', async () => {
+    it('books, and is told by SMS', async () => {
       const salon = await createTenant(test, 'phone-salon');
       const client = await signInByPhone(freshPhone());
       await test
@@ -299,17 +299,23 @@ describe('Sign-in by phone, with the Twilio client mocked', () => {
         email: null,
       });
 
+      test.sms.clear();
       await test.app.get(NotificationsService).dispatchPending();
+      // The establishment by e-mail, the client by SMS: e-mail comes first, but there is none.
       expect(test.mail.mails).toHaveLength(1);
       expect(test.mail.mails[0]!.to[0]!.address).toBe(salon.owner.user.email);
-      const trail: { status: string; last_error: string | null }[] =
+      expect(test.sms.sent).toEqual([
+        {
+          to: client.user.phone,
+          body: expect.stringContaining('Tina Telefone'),
+        },
+      ]);
+      const trail: { status: string; channel: string }[] =
         await test.dataSource.query(
-          'SELECT "status", "last_error" FROM "notification" WHERE "booking_id" = $1 AND "recipient_id" = $2',
+          'SELECT "status", "channel" FROM "notification" WHERE "booking_id" = $1 AND "recipient_id" = $2',
           [booking.id, client.user.id],
         );
-      expect(trail).toEqual([
-        { status: 'failed', last_error: 'recipient has no e-mail address' },
-      ]);
+      expect(trail).toEqual([{ status: 'sent', channel: 'sms' }]);
     });
   });
 

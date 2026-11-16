@@ -11,8 +11,12 @@ import {
 import { TEMPLATED_KINDS } from './template-rules.js';
 import { TONE_INSTRUCTIONS } from './tone.js';
 
-const body = (tag: string) =>
-  `${tag}: {cliente}, {servico} com {recurso} em {data} às {hora}.`;
+const body = (tag: string, kind: string = 'booking_confirmed') =>
+  kind === 'booking_quote_sent'
+    ? `${tag}: {cliente}, {servico} por {preco}, válido até {validade}.`
+    : `${tag}: {cliente}, {servico} com {recurso} em {data} às {hora}.`;
+/** Every kind, in both languages. */
+const ALL = TEMPLATED_KINDS.length * 2;
 
 const snapshot = (tenant: Tenant): MessagingSettings => ({
   id: tenant.id,
@@ -30,7 +34,7 @@ function answering(overrides: Record<string, string> = {}) {
     return Promise.resolve(
       JSON.stringify({
         ...Object.fromEntries(
-          TEMPLATED_KINDS.map((kind) => [kind, body(tone)]),
+          TEMPLATED_KINDS.map((kind) => [kind, body(tone, kind)]),
         ),
         ...overrides,
       }),
@@ -65,9 +69,9 @@ describe('NotificationTemplatesService', () => {
     const generateJson = answering();
     const { service, tenant, templates } = setup(generateJson);
 
-    expect(await service.generate(tenant)).toBe(8);
+    expect(await service.generate(tenant)).toBe(ALL);
     expect(generateJson).toHaveBeenCalledTimes(2);
-    expect(templates()).toHaveLength(8);
+    expect(templates()).toHaveLength(ALL);
     expect(
       templates().every(
         (template) =>
@@ -77,7 +81,7 @@ describe('NotificationTemplatesService', () => {
       ),
     ).toBe(true);
     const listed = await service.list(tenant.id);
-    expect(listed).toHaveLength(8);
+    expect(listed).toHaveLength(ALL);
     expect(listed.every((template) => template.source === 'ai')).toBe(true);
   });
 
@@ -92,7 +96,7 @@ describe('NotificationTemplatesService', () => {
     await change({ toneOfVoice: 'formal' });
 
     expect(generateJson).toHaveBeenCalledTimes(2);
-    expect(templates()).toHaveLength(8);
+    expect(templates()).toHaveLength(ALL);
     expect(templates().every((t) => t.body.startsWith('formal'))).toBe(true);
     expect(templates().some((t) => firstIds.includes(t.id))).toBe(false);
   });
@@ -134,7 +138,7 @@ describe('NotificationTemplatesService', () => {
 
     await change({ customMessagesEnabled: true });
     expect(generateJson).toHaveBeenCalledTimes(2);
-    expect(templates()).toHaveLength(8);
+    expect(templates()).toHaveLength(ALL);
   });
 
   it('discards a template with a blocked term or a missing variable, keeping the others', async () => {
@@ -144,11 +148,11 @@ describe('NotificationTemplatesService', () => {
         booking_reminder: 'Lembrete de {servico} em {data} às {hora}.',
       }),
     );
-    expect(await service.generate(tenant)).toBe(4);
+    expect(await service.generate(tenant)).toBe(ALL - 4);
     const kinds = new Set(templates().map((template) => template.kind));
-    expect(kinds).toEqual(
-      new Set(['booking_cancelled', 'booking_rescheduled']),
-    );
+    expect(kinds.has('booking_confirmed')).toBe(false);
+    expect(kinds.has('booking_reminder')).toBe(false);
+    expect(kinds.size).toBe(TEMPLATED_KINDS.length - 2);
   });
 
   it('keeps a blocked term the owner wrote in the description', async () => {
@@ -156,8 +160,8 @@ describe('NotificationTemplatesService', () => {
       answering({ booking_confirmed: `${body('x')} Até logo, rapaz!` }),
     );
     tenant.businessDescription = 'Barbearia do rapaz';
-    expect(await service.generate(tenant)).toBe(8);
-    expect(templates()).toHaveLength(8);
+    expect(await service.generate(tenant)).toBe(ALL);
+    expect(templates()).toHaveLength(ALL);
   });
 
   it('falls back to defaults when the answer is invalid or no provider is configured', async () => {
@@ -193,7 +197,7 @@ describe('NotificationTemplatesService', () => {
       body: body('meu'),
       generatedAt: null,
     });
-    expect(templates()).toHaveLength(8);
+    expect(templates()).toHaveLength(ALL);
   });
 
   it('refuses a hand-written template that lacks a variable', async () => {
@@ -214,7 +218,7 @@ describe('NotificationTemplatesService', () => {
       listed.find((t) => t.kind === 'booking_reminder' && t.locale === 'en')
         ?.source,
     ).toBe('default');
-    expect(listed.filter((t) => t.source === 'ai')).toHaveLength(7);
+    expect(listed.filter((t) => t.source === 'ai')).toHaveLength(ALL - 1);
   });
 
   it('drops an answer that arrives after the settings changed again', async () => {
