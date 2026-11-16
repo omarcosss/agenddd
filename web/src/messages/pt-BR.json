@@ -27,7 +27,8 @@
       "notFoundTitle": "Página não encontrada",
       "notFoundBody": "A página que você procura não existe ou você não tem acesso a ela.",
       "backHome": "Voltar ao início"
-    }
+    },
+    "range": "<start></start> até <end></end>"
   },
   "nav": {
     "main": "Principal",
@@ -42,7 +43,8 @@
     "newBooking": "Novo agendamento",
     "resources": "Recursos",
     "services": "Serviços",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "quotes": "Orçamentos"
   },
   "roles": {
     "owner": "Proprietário",
@@ -147,7 +149,14 @@
     "businessDescription": "Descrição do negócio",
     "businessDescriptionHint": "Opcional, até 300 caracteres. Ajusta o vocabulário das mensagens.",
     "customMessages": "Usar mensagens personalizadas",
-    "customMessagesHint": "Desligado, todos os avisos usam o texto padrão do sistema."
+    "customMessagesHint": "Desligado, todos os avisos usam o texto padrão do sistema.",
+    "settingsSections": "Seções das configurações",
+    "businessHoursLink": "Horário de funcionamento",
+    "notificationsLink": "Notificações e lembretes",
+    "orderDailyCapacity": "Encomendas por dia",
+    "orderDailyCapacityHint": "Quantas encomendas confirmadas o estabelecimento aceita por dia. Deixe vazio para não limitar.",
+    "quoteValidityDays": "Validade dos orçamentos (dias)",
+    "quoteValidityDaysHint": "Usada quando a equipe não informa outra."
   },
   "members": {
     "title": "Membros",
@@ -169,23 +178,15 @@
     "timezoneHint": "Deixe vazio para usar o fuso do estabelecimento.",
     "active": "Disponível para agendamento",
     "workingHours": "Horários de funcionamento",
-    "workingHoursHint": "Horário local do recurso. Até dois períodos por dia; deixe um período vazio para removê-lo.",
-    "period": "Período {number}",
-    "start": "Início",
-    "end": "Fim",
+    "workingHoursHint": "Horário local do recurso, no lugar do horário do estabelecimento. Até três períodos por dia; deixe um período vazio para removê-lo.",
     "exceptions": "Exceções",
-    "noExceptions": "Não há exceções futuras.",
-    "addException": "Adicionar uma exceção",
-    "exceptionType": "Tipo",
-    "exceptionTypes": {
-      "block": "Bloqueio (feriado, folga)",
-      "extra": "Horário extra"
-    },
-    "startsAt": "Começa",
-    "endsAt": "Termina",
-    "reason": "Motivo",
     "deleteTitle": "Excluir recurso",
-    "deleteHint": "Um recurso com agendamentos não pode ser excluído; desative-o."
+    "deleteHint": "Um recurso com agendamentos não pode ser excluído; desative-o.",
+    "hoursSource": "Horário",
+    "useBusinessHours": "Usar o horário do estabelecimento",
+    "useOwnHours": "Horário próprio",
+    "workingHoursInherited": "Este recurso usa o horário do estabelecimento. O horário abaixo só vale se você escolher \"Horário próprio\". Salvar um horário aqui faz essa troca.",
+    "exceptionsHint": "Valem só para este recurso. Uma abertura extra do recurso vale mesmo em dias que o estabelecimento bloqueou."
   },
   "services": {
     "title": "Serviços",
@@ -202,7 +203,35 @@
     "noResources": "Crie um recurso primeiro e depois vincule-o a este serviço.",
     "deleteTitle": "Excluir serviço",
     "deleteHint": "Um serviço com agendamentos não pode ser excluído; desative-o.",
-    "dismissHint": "Ignorar"
+    "dismissHint": "Ignorar",
+    "category": "Categoria",
+    "noCategory": "Sem categoria",
+    "mode": "Modo",
+    "modes": {
+      "slot": "Horário marcado",
+      "order": "Encomenda por data"
+    },
+    "pricing": "Preço",
+    "pricingTypes": {
+      "fixed": "Preço fixo",
+      "quote": "Sob orçamento"
+    },
+    "productionTime": "Tempo de produção",
+    "productionAmount": "Quanto tempo",
+    "productionHint": "Antecedência mínima entre o pedido e a retirada.",
+    "productionUnit": "Em",
+    "units": {
+      "hours": "Horas",
+      "days": "Dias"
+    },
+    "resourcesHint": "Horário marcado precisa de pelo menos um recurso. Para encomendas, os recursos são opcionais.",
+    "productionDays": "{days} dias de produção",
+    "productionHours": "{hours} h de produção",
+    "onQuote": "Sob orçamento",
+    "from": "A partir de",
+    "uncategorized": "Sem categoria",
+    "manageCategories": "Categorias",
+    "time": "Tempo"
   },
   "bookings": {
     "title": "Agendamentos",
@@ -238,7 +267,29 @@
     "cancelTitle": "Cancelar agendamento",
     "cancelHint": "Cancelar libera este horário para outra pessoa. Não é possível desfazer.",
     "cancel": "Cancelar agendamento",
-    "cancelledAt": "Cancelado em"
+    "cancelledAt": "Cancelado em",
+    "noOrderDates": "Não há datas de retirada disponíveis a partir deste dia. Tente outra data.",
+    "dayFull": "{day}: sem vagas para encomendas.",
+    "dayRemaining": "{day} ({count} vagas)",
+    "clientNotes": "Observações",
+    "clientNotesHint": "O que você quer, sabores, tamanhos, como entregar.",
+    "clientHint": "Para agendar em nome de um membro do estabelecimento.",
+    "forMyself": "Para mim",
+    "requestQuote": "Pedir orçamento",
+    "serviceOnQuote": "{service} (sob orçamento)",
+    "pickupTitle": "Datas de retirada",
+    "quoteHint": "Este serviço é sob orçamento: o pedido não reserva o horário. Você recebe o preço e decide se aceita.",
+    "mode": "Modo",
+    "modes": {
+      "slot": "Horário marcado",
+      "order": "Encomenda"
+    },
+    "pickup": "Retirada",
+    "priceToQuote": "A definir pelo orçamento",
+    "internalNotes": "Notas internas",
+    "withdrawTitle": "Desistir do pedido",
+    "withdrawHint": "O pedido de orçamento é encerrado. Não é possível desfazer.",
+    "withdraw": "Desistir"
   },
   "templates": {
     "title": "Mensagens",
@@ -263,7 +314,7 @@
       "default": "Usando o padrão do sistema."
     },
     "body": "Mensagem",
-    "bodyHint": "Precisa conter {variables}.",
+    "bodyHint": "Precisa conter {required}. Pode usar também {optional}.",
     "useDefault": "Voltar ao padrão"
   },
   "dashboard": {
@@ -277,6 +328,94 @@
     "resource": "Recurso",
     "freeWindows": "Janelas livres",
     "noFreeWindows": "Nenhuma",
-    "noResources": "Não há recursos ativos."
+    "noResources": "Não há recursos ativos.",
+    "ordersDue": "Encomendas do dia",
+    "pendingQuotes": "Orçamentos pendentes"
+  },
+  "schedule": {
+    "period": "Período {number}",
+    "start": "Início",
+    "end": "Fim",
+    "noExceptions": "Não há exceções futuras.",
+    "addException": "Adicionar uma exceção",
+    "exceptionType": "Tipo",
+    "exceptionTypes": {
+      "block": "Bloqueio (feriado, folga, recesso)",
+      "extra": "Abertura extra"
+    },
+    "startsAt": "Começa",
+    "endsAt": "Termina",
+    "reason": "Motivo"
+  },
+  "businessHours": {
+    "title": "Horário de funcionamento",
+    "intro": "Horário local do estabelecimento ({timezone}). Recursos que usam o horário do estabelecimento abrem nestes períodos.",
+    "weekly": "Horário semanal",
+    "exceptions": "Exceções do estabelecimento",
+    "exceptionsHint": "Um bloqueio fecha todos os recursos. Uma abertura extra abre só os recursos que usam o horário do estabelecimento."
+  },
+  "notificationSettings": {
+    "title": "Notificações",
+    "destinations": "Avisos do estabelecimento",
+    "destinationsHint": "Quem recebe as confirmações, remarcações, cancelamentos e pedidos de orçamento. Recebem sempre o texto padrão, no idioma do estabelecimento.",
+    "noDestinations": "Nenhum destino cadastrado: o estabelecimento não recebe avisos.",
+    "label": "Nome",
+    "channel": "Canal",
+    "address": "E-mail ou telefone",
+    "addressHint": "Para SMS e WhatsApp, o telefone com DDD.",
+    "labelHint": "Opcional, para você reconhecer o destino, como Recepção.",
+    "turnOff": "Desligar",
+    "turnOn": "Ligar",
+    "addDestination": "Adicionar um destino",
+    "channelOrder": "Canais para o cliente",
+    "channelOrderHint": "O aviso vai pelo primeiro canal para o qual o cliente tem contato e, se falhar, pelo próximo. O WhatsApp ainda não envia mensagens: quando estiver primeiro, o aviso segue para o canal seguinte.",
+    "position": "{number}ª opção",
+    "none": "Nenhum",
+    "reminders": "Lembretes",
+    "remindersHint": "Enviados ao cliente antes do horário ou da retirada. De 1 a 168 horas antes, até três ativos.",
+    "noReminders": "Nenhum lembrete cadastrado.",
+    "hoursBefore": "{hours} h antes",
+    "addReminder": "Adicionar um lembrete",
+    "hours": "Horas antes",
+    "hoursHint": "Por exemplo, 24 para um dia antes ou 2 para duas horas antes.",
+    "channels": {
+      "email": "E-mail",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp"
+    }
+  },
+  "categories": {
+    "title": "Categorias de serviço",
+    "intro": "Opcionais. Os serviços aparecem agrupados nesta ordem, e os sem categoria por último.",
+    "empty": "Ainda não há categorias.",
+    "name": "Nome",
+    "active": "Visível para clientes",
+    "moveUp": "Subir",
+    "moveDown": "Descer",
+    "removeHint": "Excluir uma categoria não exclui os serviços dela: eles ficam sem categoria.",
+    "addTitle": "Nova categoria"
+  },
+  "quotes": {
+    "title": "Orçamentos",
+    "intro": "Pedidos aguardando preço e orçamentos aguardando a resposta do cliente.",
+    "empty": "Não há orçamentos pendentes.",
+    "heading": "{service} para {client}",
+    "send": "Enviar orçamento",
+    "resend": "Reenviar orçamento",
+    "price": "Preço",
+    "priceHint": "Em {currency}. Use ponto para os centavos.",
+    "message": "Mensagem",
+    "newDate": "Nova data",
+    "newDateHint": "Opcional. Preencha só se a data pedida não servir.",
+    "validityDays": "Validade (dias)",
+    "validityDaysHint": "Deixe vazio para usar a validade padrão do estabelecimento.",
+    "decline": "Recusar pedido",
+    "declineReason": "Motivo",
+    "validUntil": "Válido até",
+    "answerTitle": "Seu orçamento",
+    "answerHint": "Ao aceitar, o horário é reservado se ainda estiver livre.",
+    "accept": "Aceitar",
+    "refuse": "Recusar",
+    "formTitle": "Responder ao pedido"
   }
 }

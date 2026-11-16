@@ -21,6 +21,7 @@ import {
   type FormState,
 } from '@/lib/forms';
 import { zonedDateTimeToIso } from '@/lib/time';
+import type { ChannelName, PricingType, SchedulingMode } from '@/lib/api/types';
 
 /** Every tenant page is rendered per request; this refreshes the one the form is on. */
 const refresh = () => revalidatePath('/[locale]/t/[tenantSlug]', 'layout');
@@ -39,6 +40,37 @@ const all = (formData: FormData, name: string) =>
     .filter((value): value is string => typeof value === 'string');
 const toCents = (value: string) =>
   Math.round(Number(value.replace(',', '.')) * 100);
+/** A number field that may be left empty. */
+const optionalInteger = (formData: FormData, name: string) => {
+  const value = text(formData, name);
+  return value === '' ? null : Number.parseInt(value, 10);
+};
+
+/** Periods a day can have in the weekly hours forms. */
+const PERIODS_PER_DAY = 3;
+
+/** Field names of the weekly hours forms: `start-<weekday>-<period>` and `end-...`. */
+function windowsFrom(formData: FormData) {
+  return [0, 1, 2, 3, 4, 5, 6].flatMap((weekday) =>
+    Array.from({ length: PERIODS_PER_DAY }, (_, period) => period).flatMap(
+      (period) => {
+        const start = text(formData, `start-${weekday}-${period}`);
+        const end = text(formData, `end-${weekday}-${period}`);
+        return start && end ? [{ weekday, start, end }] : [];
+      },
+    ),
+  );
+}
+
+/** The exception fields, typed as wall-clock time in `timeZone`. */
+function exceptionBody(formData: FormData, timeZone: string) {
+  return {
+    type: text(formData, 'type') as ExceptionType,
+    startsAt: zonedDateTimeToIso(text(formData, 'startsAt'), timeZone),
+    endsAt: zonedDateTimeToIso(text(formData, 'endsAt'), timeZone),
+    reason: optionalText(formData, 'reason'),
+  };
+}
 
 // --- Settings and members ---------------------------------------------------
 
@@ -57,6 +89,8 @@ export async function updateTenantAction(
       slotIntervalMinutes: integer(formData, 'slotIntervalMinutes'),
       minBookingNoticeMinutes: integer(formData, 'minBookingNoticeMinutes'),
       maxBookingAdvanceDays: integer(formData, 'maxBookingAdvanceDays'),
+      orderDailyCapacity: optionalInteger(formData, 'orderDailyCapacity'),
+      quoteValidityDays: integer(formData, 'quoteValidityDays'),
       ...messagingBody(formData),
     });
     return saved();
@@ -165,6 +199,7 @@ export async function updateResourceAction(
     await api.resources.update(slug, resourceId, {
       ...resourceBody(formData),
       active: checked(formData, 'active'),
+      usesBusinessHours: text(formData, 'hours') === 'business',
     });
     return saved();
   });
@@ -190,14 +225,9 @@ export async function replaceWorkingHoursAction(
   formData: FormData,
 ): Promise<FormState> {
   return runAction(formData, async () => {
-    const windows = [0, 1, 2, 3, 4, 5, 6].flatMap((weekday) =>
-      [0, 1].flatMap((period) => {
-        const start = text(formData, `start-${weekday}-${period}`);
-        const end = text(formData, `end-${weekday}-${period}`);
-        return start && end ? [{ weekday, start, end }] : [];
-      }),
-    );
-    await api.agenda.replaceWorkingHours(slug, resourceId, { windows });
+    await api.agenda.replaceWorkingHours(slug, resourceId, {
+      windows: windowsFrom(formData),
+    });
     return saved();
   });
 }
@@ -210,13 +240,12 @@ export async function createExceptionAction(
   formData: FormData,
 ): Promise<FormState> {
   return runAction(formData, async () => {
-    await api.agenda.createException(slug, resourceId, {
-      type: text(formData, 'type') as ExceptionType,
-      // Typed as wall-clock time of the resource; the API stores instants.
-      startsAt: zonedDateTimeToIso(text(formData, 'startsAt'), timeZone),
-      endsAt: zonedDateTimeToIso(text(formData, 'endsAt'), timeZone),
-      reason: optionalText(formData, 'reason'),
-    });
+    // Typed as wall-clock time of the resource; the API stores instants.
+    await api.agenda.createException(
+      slug,
+      resourceId,
+      exceptionBody(formData, timeZone),
+    );
     refresh();
     return { status: 'success' };
   });
@@ -238,11 +267,33 @@ export async function removeExceptionAction(
 
 // --- Services ---------------------------------------------------------------
 
+/**
+ * The service form sends every field; only those that fit the chosen mode
+ * and price type reach the API: a slot has a duration, an order a
+ * production time (typed in hours or days), a fixed price a price, and a
+ * quote at most a reference price.
+ */
 function serviceBody(formData: FormData) {
+  const schedulingMode: SchedulingMode =
+    text(formData, 'schedulingMode') === 'order' ? 'order' : 'slot';
+  const pricingType: PricingType =
+    text(formData, 'pricingType') === 'quote' ? 'quote' : 'fixed';
+  const price = text(formData, 'price');
+  const production = Number(text(formData, 'productionTime').replace(',', '.'));
+  const productionUnit =
+    text(formData, 'productionUnit') === 'days' ? 1440 : 60;
   return {
     name: text(formData, 'name'),
-    durationMinutes: integer(formData, 'durationMinutes'),
-    priceCents: toCents(text(formData, 'price')),
+    schedulingMode,
+    pricingType,
+    categoryId: optionalText(formData, 'categoryId') ?? null,
+    priceCents: price === '' && pricingType === 'quote' ? null : toCents(price),
+    durationMinutes:
+      schedulingMode === 'slot' ? integer(formData, 'durationMinutes') : null,
+    productionTimeMinutes:
+      schedulingMode === 'order' && Number.isFinite(production)
+        ? Math.round(production * productionUnit)
+        : 0,
     resourceIds: all(formData, 'resourceIds'),
   };
 }
@@ -255,6 +306,8 @@ export async function serviceHintsAction(
   slug: string,
   draft: {
     serviceId?: string;
+    schedulingMode: string;
+    pricingType: string;
     name: string;
     durationMinutes: string;
     price: string;
@@ -266,6 +319,8 @@ export async function serviceHintsAction(
   try {
     const { hints } = await api.services.hints(slug, {
       serviceId: draft.serviceId,
+      schedulingMode: draft.schedulingMode === 'order' ? 'order' : 'slot',
+      pricingType: draft.pricingType === 'quote' ? 'quote' : 'fixed',
       name: draft.name.trim() || undefined,
       durationMinutes:
         Number.isInteger(duration) && duration >= 0 ? duration : undefined,
@@ -322,16 +377,19 @@ export async function deleteServiceAction(
 
 // --- Bookings ---------------------------------------------------------------
 
-/** The slot radio buttons carry `<resourceId>|<startsAt>`. */
+/**
+ * The slot radio buttons carry `<resourceId>|<startsAt>`; an order's pickup
+ * times carry `|<startsAt>`, with no resource.
+ */
 async function chosenSlot(formData: FormData) {
   const [resourceId, startsAt] = text(formData, 'slot').split('|');
-  if (!resourceId || !startsAt) {
+  if (!startsAt) {
     const t = await getTranslations('bookings');
     return {
       error: { status: 'error', message: t('chooseSlot') } satisfies FormState,
     };
   }
-  return { resourceId, startsAt };
+  return { resourceId: resourceId || undefined, startsAt };
 }
 
 export async function createBookingAction(
@@ -345,7 +403,13 @@ export async function createBookingAction(
     if ('error' in slot) {
       return slot.error;
     }
-    const booking = await api.bookings.create(slug, { serviceId, ...slot });
+    const booking = await api.bookings.create(slug, {
+      serviceId,
+      ...slot,
+      clientNotes: optionalText(formData, 'clientNotes'),
+      // Staff may book for a member; the API ignores it for everyone else.
+      clientId: optionalText(formData, 'clientId'),
+    });
     redirect({
       href: `/t/${slug}/bookings/${booking.id}`,
       locale: await getLocale(),
@@ -380,6 +444,282 @@ export async function cancelBookingAction(
 ): Promise<FormState> {
   return runAction(formData, async () => {
     await api.bookings.cancel(slug, bookingId);
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+// --- Quotes -------------------------------------------------------------------
+
+/** Staff: the price, message, validity and, optionally, a new time of a quote. */
+export async function sendQuoteAction(
+  slug: string,
+  bookingId: string,
+  timeZone: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const startsAt = text(formData, 'startsAt');
+    const validity = optionalInteger(formData, 'validityDays');
+    await api.bookings.sendQuote(slug, bookingId, {
+      priceCents: toCents(text(formData, 'price')),
+      message: optionalText(formData, 'message'),
+      startsAt: startsAt ? zonedDateTimeToIso(startsAt, timeZone) : undefined,
+      validityDays: validity ?? undefined,
+    });
+    return saved();
+  });
+}
+
+export async function acceptQuoteAction(
+  slug: string,
+  bookingId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.bookings.acceptQuote(slug, bookingId);
+    return saved();
+  });
+}
+
+export async function declineQuoteAction(
+  slug: string,
+  bookingId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.bookings.declineQuote(slug, bookingId);
+    return saved();
+  });
+}
+
+/** Staff: turn down a request for a quote. */
+export async function declineRequestAction(
+  slug: string,
+  bookingId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.bookings.declineRequest(slug, bookingId, {
+      message: optionalText(formData, 'message'),
+    });
+    return saved();
+  });
+}
+
+// --- Establishment hours ------------------------------------------------------
+
+export async function replaceBusinessHoursAction(
+  slug: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.businessHours.replace(slug, { windows: windowsFrom(formData) });
+    return saved();
+  });
+}
+
+export async function createBusinessExceptionAction(
+  slug: string,
+  timeZone: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.businessHours.createException(
+      slug,
+      exceptionBody(formData, timeZone),
+    );
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+export async function removeBusinessExceptionAction(
+  slug: string,
+  exceptionId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.businessHours.removeException(slug, exceptionId);
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+// --- Categories -----------------------------------------------------------------
+
+export async function createCategoryAction(
+  slug: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.categories.create(slug, { name: text(formData, 'name') });
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+export async function updateCategoryAction(
+  slug: string,
+  categoryId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.categories.update(slug, categoryId, {
+      name: text(formData, 'name'),
+      active: checked(formData, 'active'),
+    });
+    return saved();
+  });
+}
+
+/** Moves one category up or down: the whole order is sent, as the API expects. */
+export async function moveCategoryAction(
+  slug: string,
+  order: string[],
+  index: number,
+  offset: -1 | 1,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const target = index + offset;
+    const ids = [...order];
+    if (target >= 0 && target < ids.length) {
+      [ids[index], ids[target]] = [ids[target]!, ids[index]!];
+      await api.categories.reorder(slug, ids);
+    }
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+export async function removeCategoryAction(
+  slug: string,
+  categoryId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.categories.remove(slug, categoryId);
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+// --- Notifications ----------------------------------------------------------------
+
+export async function createDestinationAction(
+  slug: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const channel = text(formData, 'channel');
+    await api.notifications.createDestination(slug, {
+      channel: channel === 'sms' || channel === 'whatsapp' ? channel : 'email',
+      address: text(formData, 'address'),
+      label: optionalText(formData, 'label'),
+    });
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+export async function setDestinationActiveAction(
+  slug: string,
+  destinationId: string,
+  active: boolean,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.notifications.updateDestination(slug, destinationId, { active });
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+export async function removeDestinationAction(
+  slug: string,
+  destinationId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.notifications.removeDestination(slug, destinationId);
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+/** The order of channels for clients: `channel-0`, `channel-1`... left empty are skipped. */
+export async function updateChannelOrderAction(
+  slug: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const channels = [0, 1, 2]
+      .map((position) => text(formData, `channel-${position}`))
+      .filter(
+        (channel): channel is ChannelName =>
+          channel === 'email' || channel === 'sms' || channel === 'whatsapp',
+      );
+    await api.notifications.updateSettings(slug, {
+      clientChannelPriority: channels,
+    });
+    return saved();
+  });
+}
+
+/** Reminders are typed in hours before the booking; the API counts minutes. */
+export async function createReminderAction(
+  slug: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const hours = Number(text(formData, 'hours').replace(',', '.'));
+    await api.notifications.createRule(slug, {
+      offsetMinutes: Math.round(hours * 60),
+    });
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+export async function setReminderActiveAction(
+  slug: string,
+  ruleId: string,
+  active: boolean,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.notifications.updateRule(slug, ruleId, { active });
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+export async function removeReminderAction(
+  slug: string,
+  ruleId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.notifications.removeRule(slug, ruleId);
     refresh();
     return { status: 'success' };
   });

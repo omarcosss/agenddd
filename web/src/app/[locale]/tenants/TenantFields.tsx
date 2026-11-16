@@ -79,6 +79,24 @@ export async function TenantFields({ tenant }: { tenant?: TenantResponse }) {
         min={1}
         required
       />
+      <Field
+        name="orderDailyCapacity"
+        type="number"
+        label={t('orderDailyCapacity')}
+        hint={t('orderDailyCapacityHint')}
+        defaultValue={tenant?.orderDailyCapacity ?? ''}
+        min={1}
+      />
+      <Field
+        name="quoteValidityDays"
+        type="number"
+        label={t('quoteValidityDays')}
+        hint={t('quoteValidityDaysHint')}
+        defaultValue={tenant?.quoteValidityDays ?? 7}
+        min={1}
+        max={90}
+        required
+      />
       <fieldset>
         <legend>{t('messagesLegend')}</legend>
         <SelectField

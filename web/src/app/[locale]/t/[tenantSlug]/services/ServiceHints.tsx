@@ -46,7 +46,7 @@ interface ServiceHintsProps {
 /**
  * Asks for hints about the service being typed when a field loses focus,
  * 800 ms after the last one did, and only once it has a name and a
- * duration. Hints are advice: they never stop the form from being saved and
+ * duration (a price, for an order, which has no duration). Hints are advice: they never stop the form from being saved and
  * never change a field. Dismissed hints are forgotten when the page is left.
  */
 export function ServiceHints({
@@ -77,6 +77,8 @@ export function ServiceHints({
       };
       const draft = {
         serviceId,
+        schedulingMode: value('schedulingMode'),
+        pricingType: value('pricingType'),
         name: value('name'),
         durationMinutes: value('durationMinutes'),
         price: value('price'),
@@ -84,7 +86,10 @@ export function ServiceHints({
           .getAll('resourceIds')
           .filter((entry): entry is string => typeof entry === 'string'),
       };
-      if (!draft.name || !draft.durationMinutes) {
+      // Name and duration, as before; an order has no duration, so its price stands in.
+      const measure =
+        draft.schedulingMode === 'order' ? draft.price : draft.durationMinutes;
+      if (!draft.name || !measure) {
         return;
       }
       const request = (latest.current += 1);

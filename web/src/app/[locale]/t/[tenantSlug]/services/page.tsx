@@ -3,13 +3,14 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { ActionForm } from '@/components/form/ActionForm';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
-import { Money } from '@/components/Money';
 import { Link } from '@/i18n/navigation';
-import { api } from '@/lib/api';
+import { api, type ServiceResponse } from '@/lib/api';
 import { getTenant } from '@/lib/api/loaders';
 import { createServiceAction } from '../actions';
 import { ServiceFields } from './ServiceFields';
+import { ServicePrice, ServiceTime } from './ServiceSummary';
 
+/** Services grouped by category, in the categories' order; those without one last. */
 export default async function ServicesPage({
   params,
 }: {
@@ -19,59 +20,77 @@ export default async function ServicesPage({
   const t = await getTranslations('services');
   const tCommon = await getTranslations('common');
   const tenant = await getTenant(tenantSlug);
-  const [services, resources] = await Promise.all([
-    api.services.list(tenant.slug),
-    api.resources.list(tenant.slug),
-  ]);
   const staff = tenant.role === 'owner' || tenant.role === 'staff';
+  const [services, resources, categories] = await Promise.all([
+    api.services.list(tenant.slug),
+    staff ? api.resources.list(tenant.slug) : Promise.resolve([]),
+    api.categories.list(tenant.slug),
+  ]);
+  const groups = [
+    ...categories.map((category) => ({
+      key: category.id,
+      title: category.name,
+      services: services.filter((s) => s.category?.id === category.id),
+    })),
+    {
+      key: 'none',
+      title: t('uncategorized'),
+      services: services.filter((s) => s.category === null),
+    },
+  ].filter((group) => group.services.length > 0);
+
+  const row = (service: ServiceResponse) => (
+    <tr key={service.id} data-mode={service.schedulingMode}>
+      <th scope="row">
+        {staff ? (
+          <Link href={`/t/${tenant.slug}/services/${service.id}`}>
+            {service.name}
+          </Link>
+        ) : (
+          service.name
+        )}
+      </th>
+      <td>{t(`modes.${service.schedulingMode}`)}</td>
+      <td>
+        <ServiceTime service={service} />
+      </td>
+      <td>
+        <ServicePrice service={service} />
+      </td>
+      <td>{service.active ? tCommon('active') : tCommon('inactive')}</td>
+    </tr>
+  );
 
   return (
     <>
-      <PageHeader title={t('title')} />
-      {services.length === 0 ? (
+      <PageHeader
+        title={t('title')}
+        actions={
+          staff ? (
+            <Link href={`/t/${tenant.slug}/services/categories`}>
+              {t('manageCategories')}
+            </Link>
+          ) : null
+        }
+      />
+      {groups.length === 0 ? (
         <EmptyState>{t('empty')}</EmptyState>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{t('name')}</th>
-              <th scope="col">{t('duration')}</th>
-              <th scope="col">{t('price')}</th>
-              <th scope="col">{tCommon('status')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {services.map((service) => (
-              <tr key={service.id}>
-                <th scope="row">
-                  {staff ? (
-                    <Link href={`/t/${tenant.slug}/services/${service.id}`}>
-                      {service.name}
-                    </Link>
-                  ) : (
-                    service.name
-                  )}
-                </th>
-                <td>
-                  {service.durationMinutes === null
-                    ? null
-                    : t('durationValue', { minutes: service.durationMinutes })}
-                </td>
-                <td>
-                  {service.priceCents === null ? null : (
-                    <Money
-                      cents={service.priceCents}
-                      currency={service.currency}
-                    />
-                  )}
-                </td>
-                <td>
-                  {service.active ? tCommon('active') : tCommon('inactive')}
-                </td>
+        groups.map((group) => (
+          <table key={group.key} data-category={group.key}>
+            <caption>{group.title}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('name')}</th>
+                <th scope="col">{t('mode')}</th>
+                <th scope="col">{t('time')}</th>
+                <th scope="col">{t('price')}</th>
+                <th scope="col">{tCommon('status')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>{group.services.map(row)}</tbody>
+          </table>
+        ))
       )}
       {staff ? (
         <Section title={t('newTitle')}>
@@ -83,6 +102,7 @@ export default async function ServicesPage({
               slug={tenant.slug}
               currency={tenant.currency}
               resources={resources}
+              categories={categories}
             />
           </ActionForm>
         </Section>

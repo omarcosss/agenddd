@@ -18,6 +18,7 @@ export async function TenantNav({ slug, role, className }: TenantNavProps) {
     { href: base, label: t('overview'), show: true },
     { href: `${base}/bookings`, label: t('bookings'), show: true },
     { href: `${base}/bookings/new`, label: t('newBooking'), show: true },
+    { href: `${base}/quotes`, label: t('quotes'), show: staff },
     { href: `${base}/resources`, label: t('resources'), show: staff },
     { href: `${base}/services`, label: t('services'), show: staff },
     { href: `${base}/settings`, label: t('settings'), show: role === 'owner' },

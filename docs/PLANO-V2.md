@@ -103,6 +103,19 @@ Ao fim de cada etapa: `pnpm check` e `pnpm test:e2e` verdes e um commit.
   e-mail em texto puro, até 450 caracteres, cortado por grafema; a chave de deduplicação
   dos eventos inclui o momento do evento, para que um orçamento reenviado notifique de
   novo.
+- **Etapa 6, web:** configurações com páginas de horário de funcionamento (até três
+  períodos por dia e exceções) e de notificações (destinos, ordem de canais, lembretes em
+  horas); capacidade diária e validade do orçamento no formulário do estabelecimento;
+  recurso escolhe entre horário do estabelecimento e próprio; página de categorias com
+  subir e descer; serviços agrupados por categoria; formulário de serviço com modo, tipo
+  de preço, duração ou tempo de produção (horas ou dias) e campos que aparecem conforme o
+  modo (`ModeFields`, sem JavaScript tudo fica visível); novo agendamento escolhe
+  `SlotPicker` ou `OrderPicker` pelo serviço, com observações e, para a equipe, o cliente;
+  detalhe com aceitar e recusar para o cliente e formulário de orçamento para a equipe;
+  caixa de orçamentos em `/t/:slug/quotes`; modo na tabela de agendamentos; encomendas do
+  dia e orçamentos pendentes no resumo. O travessão entre horários virou o texto
+  traduzido `common.range`. A dica de variáveis de cada tipo de mensagem espelha
+  `KIND_VARIABLES` da API, porque o web só importa tipos dela.
 
 ## Para depois
 

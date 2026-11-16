@@ -2,11 +2,14 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ActionForm } from '@/components/form/ActionForm';
 import { ChoiceGroup } from '@/components/form/Field';
+import type { ReactNode } from 'react';
 import type { AvailabilityResponse } from '@/lib/api';
 import type { FormAction } from '@/lib/form-state';
 
 interface SlotPickerProps {
   availability: AvailabilityResponse;
+  /** More fields, shown before the button: notes, the client. */
+  children?: ReactNode;
   /** Receives the chosen slot as the `slot` field: `<resourceId>|<startsAt>`. */
   action: FormAction;
   submitLabel: string;
@@ -16,6 +19,7 @@ interface SlotPickerProps {
 /** The free slots of a day, one group of radio buttons per resource. */
 export async function SlotPicker({
   availability,
+  children,
   action,
   submitLabel,
   className,
@@ -47,6 +51,7 @@ export async function SlotPicker({
           }))}
         />
       ))}
+      {children}
     </ActionForm>
   );
 }

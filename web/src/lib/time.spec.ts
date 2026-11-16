@@ -1,4 +1,4 @@
-import { todayIn, zonedDateTimeToIso } from './time';
+import { todayIn, zonedDateTimeToIso, addDays } from './time';
 
 describe('time helpers', () => {
   it('reads a datetime-local value in the given zone', () => {
@@ -22,5 +22,11 @@ describe('time helpers', () => {
     const instant = new Date('2026-11-17T01:00:00Z');
     expect(todayIn('America/Sao_Paulo', instant)).toBe('2026-11-16');
     expect(todayIn('Asia/Tokyo', instant)).toBe('2026-11-17');
+  });
+
+  it('adds calendar days across months and years', () => {
+    expect(addDays('2026-11-30', 1)).toBe('2026-12-01');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-11-16', 13)).toBe('2026-11-29');
   });
 });

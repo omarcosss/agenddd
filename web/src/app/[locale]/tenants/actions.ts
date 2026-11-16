@@ -29,6 +29,10 @@ export async function createTenantAction(
       slotIntervalMinutes: integer(formData, 'slotIntervalMinutes'),
       minBookingNoticeMinutes: integer(formData, 'minBookingNoticeMinutes'),
       maxBookingAdvanceDays: integer(formData, 'maxBookingAdvanceDays'),
+      orderDailyCapacity: text(formData, 'orderDailyCapacity')
+        ? integer(formData, 'orderDailyCapacity')
+        : null,
+      quoteValidityDays: integer(formData, 'quoteValidityDays'),
       ...messagingBody(formData),
     });
     redirect({ href: `/t/${tenant.slug}`, locale: await getLocale() });

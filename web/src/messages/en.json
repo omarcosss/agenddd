@@ -27,7 +27,8 @@
       "notFoundTitle": "Page not found",
       "notFoundBody": "The page you are looking for does not exist or you do not have access to it.",
       "backHome": "Back to start"
-    }
+    },
+    "range": "<start></start> to <end></end>"
   },
   "nav": {
     "main": "Main",
@@ -42,7 +43,8 @@
     "newBooking": "New booking",
     "resources": "Resources",
     "services": "Services",
-    "settings": "Settings"
+    "settings": "Settings",
+    "quotes": "Quotes"
   },
   "roles": {
     "owner": "Owner",
@@ -147,7 +149,14 @@
     "businessDescription": "Business description",
     "businessDescriptionHint": "Optional, up to 300 characters. Adjusts the vocabulary of the messages.",
     "customMessages": "Use custom messages",
-    "customMessagesHint": "When off, every notice uses the system default text."
+    "customMessagesHint": "When off, every notice uses the system default text.",
+    "settingsSections": "Settings sections",
+    "businessHoursLink": "Opening hours",
+    "notificationsLink": "Notifications and reminders",
+    "orderDailyCapacity": "Orders per day",
+    "orderDailyCapacityHint": "How many confirmed orders the establishment takes per day. Leave empty for no limit.",
+    "quoteValidityDays": "Quote validity (days)",
+    "quoteValidityDaysHint": "Used when the staff do not set another."
   },
   "members": {
     "title": "Members",
@@ -169,23 +178,15 @@
     "timezoneHint": "Leave empty to use the time zone of the business.",
     "active": "Available for booking",
     "workingHours": "Working hours",
-    "workingHoursHint": "Local time of the resource. Up to two periods per day; leave a period empty to remove it.",
-    "period": "Period {number}",
-    "start": "Start",
-    "end": "End",
+    "workingHoursHint": "Local time of the resource, instead of the establishment hours. Up to three periods per day; leave a period empty to remove it.",
     "exceptions": "Exceptions",
-    "noExceptions": "There are no upcoming exceptions.",
-    "addException": "Add an exception",
-    "exceptionType": "Type",
-    "exceptionTypes": {
-      "block": "Block (holiday, time off)",
-      "extra": "Extra hours"
-    },
-    "startsAt": "Starts",
-    "endsAt": "Ends",
-    "reason": "Reason",
     "deleteTitle": "Delete resource",
-    "deleteHint": "A resource with bookings cannot be deleted; deactivate it instead."
+    "deleteHint": "A resource with bookings cannot be deleted; deactivate it instead.",
+    "hoursSource": "Hours",
+    "useBusinessHours": "Use the establishment hours",
+    "useOwnHours": "Hours of its own",
+    "workingHoursInherited": "This resource uses the establishment hours. The hours below only apply if you choose \"Hours of its own\". Saving hours here makes that switch.",
+    "exceptionsHint": "They apply to this resource only. An extra opening of the resource applies even on days the establishment blocked."
   },
   "services": {
     "title": "Services",
@@ -202,7 +203,35 @@
     "noResources": "Create a resource first, then link it to this service.",
     "deleteTitle": "Delete service",
     "deleteHint": "A service with bookings cannot be deleted; deactivate it instead.",
-    "dismissHint": "Dismiss"
+    "dismissHint": "Dismiss",
+    "category": "Category",
+    "noCategory": "No category",
+    "mode": "Mode",
+    "modes": {
+      "slot": "Booked at a time",
+      "order": "Ordered for a date"
+    },
+    "pricing": "Price",
+    "pricingTypes": {
+      "fixed": "Fixed price",
+      "quote": "On a quote"
+    },
+    "productionTime": "Production time",
+    "productionAmount": "How long",
+    "productionHint": "Minimum time between the order and the pickup.",
+    "productionUnit": "In",
+    "units": {
+      "hours": "Hours",
+      "days": "Days"
+    },
+    "resourcesHint": "A service booked at a time needs at least one resource. For orders, resources are optional.",
+    "productionDays": "{days} days of production",
+    "productionHours": "{hours} hours of production",
+    "onQuote": "On a quote",
+    "from": "From",
+    "uncategorized": "No category",
+    "manageCategories": "Categories",
+    "time": "Time"
   },
   "bookings": {
     "title": "Bookings",
@@ -238,7 +267,29 @@
     "cancelTitle": "Cancel booking",
     "cancelHint": "Cancelling frees this time for someone else. It cannot be undone.",
     "cancel": "Cancel booking",
-    "cancelledAt": "Cancelled on"
+    "cancelledAt": "Cancelled on",
+    "noOrderDates": "There are no pickup dates from this day on. Try another date.",
+    "dayFull": "{day}: no room for orders.",
+    "dayRemaining": "{day} ({count} left)",
+    "clientNotes": "Notes",
+    "clientNotesHint": "What you want: flavours, sizes, how to deliver it.",
+    "clientHint": "To book on behalf of a member of the establishment.",
+    "forMyself": "For myself",
+    "requestQuote": "Ask for a quote",
+    "serviceOnQuote": "{service} (on a quote)",
+    "pickupTitle": "Pickup dates",
+    "quoteHint": "This service is on a quote: the request does not hold the time. You get the price and decide whether to accept it.",
+    "mode": "Mode",
+    "modes": {
+      "slot": "Booked at a time",
+      "order": "Order"
+    },
+    "pickup": "Pickup",
+    "priceToQuote": "Set by the quote",
+    "internalNotes": "Internal notes",
+    "withdrawTitle": "Withdraw the request",
+    "withdrawHint": "The request for a quote is closed. This cannot be undone.",
+    "withdraw": "Withdraw"
   },
   "templates": {
     "title": "Messages",
@@ -263,7 +314,7 @@
       "default": "Using the system default."
     },
     "body": "Message",
-    "bodyHint": "Must contain {variables}.",
+    "bodyHint": "Must contain {required}. May also use {optional}.",
     "useDefault": "Back to default"
   },
   "dashboard": {
@@ -277,6 +328,94 @@
     "resource": "Resource",
     "freeWindows": "Free windows",
     "noFreeWindows": "None",
-    "noResources": "There are no active resources."
+    "noResources": "There are no active resources.",
+    "ordersDue": "Orders due",
+    "pendingQuotes": "Pending quotes"
+  },
+  "schedule": {
+    "period": "Period {number}",
+    "start": "Start",
+    "end": "End",
+    "noExceptions": "There are no upcoming exceptions.",
+    "addException": "Add an exception",
+    "exceptionType": "Type",
+    "exceptionTypes": {
+      "block": "Block (holiday, time off, recess)",
+      "extra": "Extra opening"
+    },
+    "startsAt": "Starts",
+    "endsAt": "Ends",
+    "reason": "Reason"
+  },
+  "businessHours": {
+    "title": "Opening hours",
+    "intro": "Local time of the establishment ({timezone}). Resources that use the establishment hours open in these periods.",
+    "weekly": "Weekly hours",
+    "exceptions": "Exceptions of the establishment",
+    "exceptionsHint": "A block closes every resource. An extra opening opens only the resources that use the establishment hours."
+  },
+  "notificationSettings": {
+    "title": "Notifications",
+    "destinations": "Notices to the establishment",
+    "destinationsHint": "Who receives confirmations, changes, cancellations and quote requests. They always get the default text, in the establishment language.",
+    "noDestinations": "No destination yet: the establishment receives no notices.",
+    "label": "Name",
+    "channel": "Channel",
+    "address": "E-mail or phone",
+    "addressHint": "For SMS and WhatsApp, the phone number with area code.",
+    "labelHint": "Optional, to help you recognize it, such as Front desk.",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "addDestination": "Add a destination",
+    "channelOrder": "Channels for clients",
+    "channelOrderHint": "The notice goes through the first channel the client has a contact for and, if it fails, through the next one. WhatsApp does not send messages yet: when it comes first, the notice moves on to the next channel.",
+    "position": "Choice {number}",
+    "none": "None",
+    "reminders": "Reminders",
+    "remindersHint": "Sent to the client before the booking or the pickup. From 1 to 168 hours before, up to three active.",
+    "noReminders": "No reminder yet.",
+    "hoursBefore": "{hours} hours before",
+    "addReminder": "Add a reminder",
+    "hours": "Hours before",
+    "hoursHint": "For example, 24 for one day before or 2 for two hours before.",
+    "channels": {
+      "email": "E-mail",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp"
+    }
+  },
+  "categories": {
+    "title": "Service categories",
+    "intro": "Optional. Services are grouped in this order, those without a category last.",
+    "empty": "There are no categories yet.",
+    "name": "Name",
+    "active": "Visible to clients",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "removeHint": "Deleting a category does not delete its services: they are left without a category.",
+    "addTitle": "New category"
+  },
+  "quotes": {
+    "title": "Quotes",
+    "intro": "Requests waiting for a price, and quotes waiting for the client.",
+    "empty": "There are no pending quotes.",
+    "heading": "{service} for {client}",
+    "send": "Send quote",
+    "resend": "Send quote again",
+    "price": "Price",
+    "priceHint": "In {currency}. Use a dot for the cents.",
+    "message": "Message",
+    "newDate": "New date",
+    "newDateHint": "Optional. Fill it in only if the requested date does not suit.",
+    "validityDays": "Validity (days)",
+    "validityDaysHint": "Leave empty to use the default validity of the establishment.",
+    "decline": "Decline request",
+    "declineReason": "Reason",
+    "validUntil": "Valid until",
+    "answerTitle": "Your quote",
+    "answerHint": "Accepting holds the time if it is still free.",
+    "accept": "Accept",
+    "refuse": "Decline",
+    "formTitle": "Answer the request"
   }
 }

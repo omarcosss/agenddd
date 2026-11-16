@@ -6,7 +6,13 @@ export { ApiError } from './client';
 export type * from './types';
 
 /** JSON bodies carry instants as ISO strings, where the API's parsed DTOs have `Date`s. */
-type Json<T> = { [K in keyof T]: T[K] extends Date ? string : T[K] };
+type Json<T> = {
+  [K in keyof T]: T[K] extends Date
+    ? string
+    : T[K] extends Date | undefined
+      ? string | undefined
+      : T[K];
+};
 
 const tenant = (slug: string) => `/tenants/${encodeURIComponent(slug)}`;
 
@@ -182,6 +188,112 @@ export const api = {
         },
       ),
   },
+  businessHours: {
+    get: (slug: string) =>
+      apiRequest<Api.WorkingWindowResponse[]>(`${tenant(slug)}/business-hours`),
+    replace: (slug: string, body: Api.ReplaceWorkingHoursDto) =>
+      apiRequest<Api.WorkingWindowResponse[]>(
+        `${tenant(slug)}/business-hours`,
+        {
+          method: 'PUT',
+          body,
+        },
+      ),
+    exceptions: (slug: string) =>
+      apiRequest<Api.ExceptionResponse[]>(
+        `${tenant(slug)}/business-hours/exceptions`,
+      ),
+    createException: (slug: string, body: Json<Api.CreateExceptionDto>) =>
+      apiRequest<Api.ExceptionResponse>(
+        `${tenant(slug)}/business-hours/exceptions`,
+        { method: 'POST', body },
+      ),
+    removeException: (slug: string, id: string) =>
+      apiRequest<void>(`${tenant(slug)}/business-hours/exceptions/${id}`, {
+        method: 'DELETE',
+      }),
+  },
+  categories: {
+    list: (slug: string) =>
+      apiRequest<Api.ServiceCategoryResponse[]>(
+        `${tenant(slug)}/service-categories`,
+      ),
+    create: (slug: string, body: Api.CreateCategoryDto) =>
+      apiRequest<Api.ServiceCategoryResponse>(
+        `${tenant(slug)}/service-categories`,
+        { method: 'POST', body },
+      ),
+    update: (slug: string, id: string, body: Partial<Api.CreateCategoryDto>) =>
+      apiRequest<Api.ServiceCategoryResponse>(
+        `${tenant(slug)}/service-categories/${id}`,
+        { method: 'PATCH', body },
+      ),
+    reorder: (slug: string, ids: string[]) =>
+      apiRequest<Api.ServiceCategoryResponse[]>(
+        `${tenant(slug)}/service-categories/order`,
+        { method: 'PUT', body: { ids } },
+      ),
+    remove: (slug: string, id: string) =>
+      apiRequest<void>(`${tenant(slug)}/service-categories/${id}`, {
+        method: 'DELETE',
+      }),
+  },
+  notifications: {
+    destinations: (slug: string) =>
+      apiRequest<Api.DestinationResponse[]>(
+        `${tenant(slug)}/notification-destinations`,
+      ),
+    createDestination: (
+      slug: string,
+      body: { channel: Api.ChannelName; address: string; label?: string },
+    ) =>
+      apiRequest<Api.DestinationResponse>(
+        `${tenant(slug)}/notification-destinations`,
+        { method: 'POST', body },
+      ),
+    updateDestination: (
+      slug: string,
+      id: string,
+      body: { label?: string | null; active?: boolean },
+    ) =>
+      apiRequest<Api.DestinationResponse>(
+        `${tenant(slug)}/notification-destinations/${id}`,
+        { method: 'PATCH', body },
+      ),
+    removeDestination: (slug: string, id: string) =>
+      apiRequest<void>(`${tenant(slug)}/notification-destinations/${id}`, {
+        method: 'DELETE',
+      }),
+    rules: (slug: string) =>
+      apiRequest<Api.ReminderRuleResponse[]>(`${tenant(slug)}/reminder-rules`),
+    createRule: (slug: string, body: { offsetMinutes: number }) =>
+      apiRequest<Api.ReminderRuleResponse>(`${tenant(slug)}/reminder-rules`, {
+        method: 'POST',
+        body,
+      }),
+    updateRule: (
+      slug: string,
+      id: string,
+      body: { offsetMinutes?: number; active?: boolean },
+    ) =>
+      apiRequest<Api.ReminderRuleResponse>(
+        `${tenant(slug)}/reminder-rules/${id}`,
+        { method: 'PATCH', body },
+      ),
+    removeRule: (slug: string, id: string) =>
+      apiRequest<void>(`${tenant(slug)}/reminder-rules/${id}`, {
+        method: 'DELETE',
+      }),
+    settings: (slug: string) =>
+      apiRequest<Api.NotificationSettingsResponse>(
+        `${tenant(slug)}/notification-settings`,
+      ),
+    updateSettings: (slug: string, body: Api.NotificationSettingsResponse) =>
+      apiRequest<Api.NotificationSettingsResponse>(
+        `${tenant(slug)}/notification-settings`,
+        { method: 'PUT', body },
+      ),
+  },
   services: {
     list: (slug: string) =>
       apiRequest<Api.ServiceResponse[]>(`${tenant(slug)}/services`),
@@ -220,6 +332,13 @@ export const api = {
         query,
       }),
   },
+  orderDates: (
+    slug: string,
+    query: { serviceId: string; from: string; to: string },
+  ) =>
+    apiRequest<Api.OrderDatesResponse>(`${tenant(slug)}/order-dates`, {
+      query,
+    }),
   bookings: {
     list: (
       slug: string,
@@ -249,5 +368,25 @@ export const api = {
       apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/${id}/cancel`, {
         method: 'POST',
       }),
+    sendQuote: (slug: string, id: string, body: Json<Api.SendQuoteDto>) =>
+      apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/${id}/quote`, {
+        method: 'POST',
+        body,
+      }),
+    acceptQuote: (slug: string, id: string) =>
+      apiRequest<Api.BookingResponse>(
+        `${tenant(slug)}/bookings/${id}/quote/accept`,
+        { method: 'POST' },
+      ),
+    declineQuote: (slug: string, id: string) =>
+      apiRequest<Api.BookingResponse>(
+        `${tenant(slug)}/bookings/${id}/quote/decline`,
+        { method: 'POST' },
+      ),
+    declineRequest: (slug: string, id: string, body: Api.DeclineDto) =>
+      apiRequest<Api.BookingResponse>(
+        `${tenant(slug)}/bookings/${id}/decline`,
+        { method: 'POST', body },
+      ),
   },
 };

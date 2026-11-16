@@ -1,10 +1,10 @@
 import { getTranslations } from 'next-intl/server';
-import { DateTime } from '@/components/DateTime';
-import { EmptyState } from '@/components/feedback/EmptyState';
 import { ActionForm } from '@/components/form/ActionForm';
-import { CheckboxField, Field, SelectField } from '@/components/form/Field';
+import { CheckboxField, ChoiceGroup, Field } from '@/components/form/Field';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
+import { ExceptionsSection } from '@/components/schedule/ExceptionsSection';
+import { WeeklyHoursFields } from '@/components/schedule/WeeklyHoursFields';
 import { api } from '@/lib/api';
 import { getTenant, orNotFound } from '@/lib/api/loaders';
 import {
@@ -15,9 +15,6 @@ import {
   updateResourceAction,
 } from '../../actions';
 
-const WEEKDAYS = ['0', '1', '2', '3', '4', '5', '6'] as const;
-const PERIODS = [0, 1] as const;
-
 export default async function ResourcePage({
   params,
 }: {
@@ -25,7 +22,6 @@ export default async function ResourcePage({
 }) {
   const { tenantSlug, resourceId } = await params;
   const t = await getTranslations('resources');
-  const tWeekdays = await getTranslations('weekdays');
   const tCommon = await getTranslations('common');
   const tenant = await getTenant(tenantSlug);
   const resource = await orNotFound(api.resources.get(tenant.slug, resourceId));
@@ -66,6 +62,17 @@ export default async function ResourcePage({
             hint={t('timezoneHint')}
             defaultValue={resource.timezone ?? ''}
           />
+          <ChoiceGroup
+            type="radio"
+            name="hours"
+            legend={t('hoursSource')}
+            required
+            defaultValues={[resource.usesBusinessHours ? 'business' : 'own']}
+            options={[
+              { value: 'business', label: t('useBusinessHours') },
+              { value: 'own', label: t('useOwnHours') },
+            ]}
+          />
           <CheckboxField
             name="active"
             label={t('active')}
@@ -75,92 +82,29 @@ export default async function ResourcePage({
       </Section>
 
       <Section title={t('workingHours')}>
-        <p>{t('workingHoursHint')}</p>
+        <p>
+          {resource.usesBusinessHours
+            ? t('workingHoursInherited')
+            : t('workingHoursHint')}
+        </p>
         <ActionForm
           action={replaceWorkingHoursAction.bind(null, ...bound)}
           submitLabel={tCommon('save')}
         >
-          {WEEKDAYS.map((weekday) => {
-            const windows = hours.filter(
-              (window) => String(window.weekday) === weekday,
-            );
-            return (
-              <fieldset key={weekday}>
-                <legend>{tWeekdays(weekday)}</legend>
-                {PERIODS.map((period) => (
-                  <fieldset key={period}>
-                    <legend>{t('period', { number: period + 1 })}</legend>
-                    <Field
-                      name={`start-${weekday}-${period}`}
-                      type="time"
-                      label={t('start')}
-                      defaultValue={windows[period]?.start ?? ''}
-                    />
-                    <Field
-                      name={`end-${weekday}-${period}`}
-                      type="time"
-                      label={t('end')}
-                      defaultValue={windows[period]?.end ?? ''}
-                    />
-                  </fieldset>
-                ))}
-              </fieldset>
-            );
-          })}
+          <WeeklyHoursFields hours={hours} />
         </ActionForm>
       </Section>
 
-      <Section title={t('exceptions')}>
-        {exceptions.length === 0 ? (
-          <EmptyState>{t('noExceptions')}</EmptyState>
-        ) : (
-          <ul>
-            {exceptions.map((exception) => (
-              <li key={exception.id}>
-                {t(`exceptionTypes.${exception.type}`)}:{' '}
-                <DateTime value={exception.startsAt} timeZone={timeZone} /> –{' '}
-                <DateTime value={exception.endsAt} timeZone={timeZone} />
-                {exception.reason ? ` (${exception.reason})` : null}
-                <ActionForm
-                  action={removeExceptionAction.bind(
-                    null,
-                    ...bound,
-                    exception.id,
-                  )}
-                  submitLabel={tCommon('remove')}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-        <h3>{t('addException')}</h3>
-        <ActionForm
-          action={createExceptionAction.bind(null, ...bound, timeZone)}
-          submitLabel={tCommon('add')}
-        >
-          <SelectField
-            name="type"
-            label={t('exceptionType')}
-            options={[
-              { value: 'block', label: t('exceptionTypes.block') },
-              { value: 'extra', label: t('exceptionTypes.extra') },
-            ]}
-          />
-          <Field
-            name="startsAt"
-            type="datetime-local"
-            label={t('startsAt')}
-            required
-          />
-          <Field
-            name="endsAt"
-            type="datetime-local"
-            label={t('endsAt')}
-            required
-          />
-          <Field name="reason" label={t('reason')} maxLength={200} />
-        </ActionForm>
-      </Section>
+      <ExceptionsSection
+        title={t('exceptions')}
+        hint={t('exceptionsHint')}
+        exceptions={exceptions}
+        timeZone={timeZone}
+        removeAction={(exceptionId) =>
+          removeExceptionAction.bind(null, ...bound, exceptionId)
+        }
+        addAction={createExceptionAction.bind(null, ...bound, timeZone)}
+      />
 
       <Section title={t('deleteTitle')}>
         <p>{t('deleteHint')}</p>

@@ -33,7 +33,9 @@ export type {
   UpdateResourceDto,
 } from '@api/modules/resources/resources.schemas.js';
 export type {
+  CreateCategoryDto,
   CreateServiceDto,
+  ServiceCategoryResponse,
   ServiceHintResponse,
   ServiceHintsDto,
   ServiceHintsResponse,
@@ -60,12 +62,28 @@ export type {
 } from '@api/modules/agenda/agenda.schemas.js';
 export type {
   AvailabilityResponse,
+  OrderDateResponse,
+  OrderDatesResponse,
   ResourceAvailabilityResponse,
   SlotResponse,
 } from '@api/modules/availability/availability.schemas.js';
 export type {
+  PricingType,
+  SchedulingMode,
+} from '@api/modules/services/service-modes.js';
+export type {
+  ChannelName,
+  CreateDestinationDto,
+  DestinationResponse,
+  NotificationSettingsResponse,
+  ReminderRuleResponse,
+} from '@api/modules/notifications/notification-settings.schemas.js';
+export type {
   BookingResponse,
   BookingStatus,
   CreateBookingDto,
+  DeclineDto,
+  QuoteResponse,
   RescheduleBookingDto,
+  SendQuoteDto,
 } from '@api/modules/bookings/bookings.schemas.js';

@@ -17,10 +17,11 @@ export default async function ServicePage({
   const t = await getTranslations('services');
   const tCommon = await getTranslations('common');
   const tenant = await getTenant(tenantSlug);
-  const [service, resources] = await orNotFound(
+  const [service, resources, categories] = await orNotFound(
     Promise.all([
       api.services.get(tenant.slug, serviceId),
       api.resources.list(tenant.slug),
+      api.categories.list(tenant.slug),
     ]),
   );
   const bound = [tenant.slug, service.id] as const;
@@ -37,6 +38,7 @@ export default async function ServicePage({
             slug={tenant.slug}
             currency={tenant.currency}
             resources={resources}
+            categories={categories}
             service={service}
           />
           <CheckboxField

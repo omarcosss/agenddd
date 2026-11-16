@@ -1,0 +1,62 @@
+import { getTranslations } from 'next-intl/server';
+import { ActionForm } from '@/components/form/ActionForm';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { Section } from '@/components/layout/Section';
+import { ExceptionsSection } from '@/components/schedule/ExceptionsSection';
+import { WeeklyHoursFields } from '@/components/schedule/WeeklyHoursFields';
+import { api } from '@/lib/api';
+import { getTenant, orNotFound } from '@/lib/api/loaders';
+import {
+  createBusinessExceptionAction,
+  removeBusinessExceptionAction,
+  replaceBusinessHoursAction,
+} from '../../actions';
+
+/** The establishment's opening hours (RF16), followed by every resource that uses them. */
+export default async function BusinessHoursPage({
+  params,
+}: {
+  params: Promise<{ tenantSlug: string }>;
+}) {
+  const { tenantSlug } = await params;
+  const t = await getTranslations('businessHours');
+  const tCommon = await getTranslations('common');
+  const tenant = await getTenant(tenantSlug);
+  const [hours, exceptions] = await orNotFound(
+    Promise.all([
+      api.businessHours.get(tenant.slug),
+      api.businessHours.exceptions(tenant.slug),
+    ]),
+  );
+
+  return (
+    <>
+      <PageHeader
+        title={t('title')}
+        description={t('intro', { timezone: tenant.timezone })}
+      />
+      <Section title={t('weekly')}>
+        <ActionForm
+          action={replaceBusinessHoursAction.bind(null, tenant.slug)}
+          submitLabel={tCommon('save')}
+        >
+          <WeeklyHoursFields hours={hours} />
+        </ActionForm>
+      </Section>
+      <ExceptionsSection
+        title={t('exceptions')}
+        hint={t('exceptionsHint')}
+        exceptions={exceptions}
+        timeZone={tenant.timezone}
+        removeAction={(exceptionId) =>
+          removeBusinessExceptionAction.bind(null, tenant.slug, exceptionId)
+        }
+        addAction={createBusinessExceptionAction.bind(
+          null,
+          tenant.slug,
+          tenant.timezone,
+        )}
+      />
+    </>
+  );
+}

@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { Field, SelectField } from '@/components/form/Field';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Link } from '@/i18n/navigation';
 import { Section } from '@/components/layout/Section';
 import { api } from '@/lib/api';
 import { getTenant, orNotFound } from '@/lib/api/loaders';
@@ -32,6 +33,22 @@ export default async function SettingsPage({
   return (
     <>
       <PageHeader title={t('settingsTitle')} />
+      {owner ? (
+        <nav aria-label={t('settingsSections')} data-settings-nav>
+          <ul>
+            <li>
+              <Link href={`/t/${tenant.slug}/settings/hours`}>
+                {t('businessHoursLink')}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/t/${tenant.slug}/settings/notifications`}>
+                {t('notificationsLink')}
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      ) : null}
       {owner ? (
         <ActionForm
           action={updateTenantAction.bind(null, tenant.slug)}

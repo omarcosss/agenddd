@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { DateTime } from '@/components/DateTime';
+import { TimeRange } from '@/components/TimeRange';
 import { Section } from '@/components/layout/Section';
 import { api, ApiError } from '@/lib/api';
 
@@ -44,6 +44,14 @@ export async function DaySummary({ slug }: { slug: string }) {
           <dd>{stats.cancellations}</dd>
         </div>
         <div>
+          <dt>{t('ordersDue')}</dt>
+          <dd>{stats.ordersDue}</dd>
+        </div>
+        <div>
+          <dt>{t('pendingQuotes')}</dt>
+          <dd>{stats.pendingQuotes}</dd>
+        </div>
+        <div>
           <dt>{t('occupancy')}</dt>
           <dd>{t('percent', { value: stats.occupancyPercent })}</dd>
         </div>
@@ -74,14 +82,9 @@ export async function DaySummary({ slug }: { slug: string }) {
                     <ul>
                       {resource.freeWindows.map((window) => (
                         <li key={window.startsAt}>
-                          <DateTime
-                            value={window.startsAt}
-                            timeZone={timezone}
-                            mode="time"
-                          />
-                          {' – '}
-                          <DateTime
-                            value={window.endsAt}
+                          <TimeRange
+                            start={window.startsAt}
+                            end={window.endsAt}
                             timeZone={timezone}
                             mode="time"
                           />
