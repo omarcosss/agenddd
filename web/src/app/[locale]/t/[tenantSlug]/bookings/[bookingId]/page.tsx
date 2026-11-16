@@ -124,7 +124,7 @@ export default async function BookingPage({
             <dd>{booking.quote.message}</dd>
           </>
         ) : null}
-        {booking.quote?.expiresAt ? (
+        {booking.status === 'quote_sent' && booking.quote?.expiresAt ? (
           <>
             <dt>{tQuotes('validUntil')}</dt>
             <dd>

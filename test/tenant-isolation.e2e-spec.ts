@@ -279,6 +279,90 @@ describe('Tenant isolation (RNF02)', () => {
     });
   });
 
+  describe('v2 tables, through the API', () => {
+    const asAlpha = () => test.api(alpha.owner.accessToken);
+    const asBeta = () => test.api(beta.owner.accessToken);
+
+    it("cannot read or change another tenant's settings", async () => {
+      const category = (
+        await asBeta()
+          .post(`${beta.path}/service-categories`, { name: 'Secreta' })
+          .expect(201)
+      ).body as { id: string };
+      const [rule] = (
+        await asBeta().get(`${beta.path}/reminder-rules`).expect(200)
+      ).body as { id: string }[];
+      const [destination] = (
+        await asBeta().get(`${beta.path}/notification-destinations`).expect(200)
+      ).body as { id: string }[];
+      const exception = (
+        await asBeta()
+          .post(`${beta.path}/business-hours/exceptions`, {
+            type: 'block',
+            startsAt: at(day, '00:00'),
+            endsAt: at(day, '12:00'),
+          })
+          .expect(201)
+      ).body as { id: string };
+
+      // Through the other tenant's URL: not a member, so not allowed.
+      for (const path of [
+        'notification-destinations',
+        'reminder-rules',
+        'notification-settings',
+        'business-hours/exceptions',
+      ]) {
+        await asAlpha().get(`${beta.path}/${path}`).expect(403);
+      }
+      await asAlpha()
+        .put(`${beta.path}/business-hours`, { windows: [] })
+        .expect(403);
+      // Through its own URL, with the other tenant's ids: not found.
+      await asAlpha()
+        .patch(`${alpha.path}/service-categories/${category.id}`, { name: 'x' })
+        .expect(404);
+      await asAlpha()
+        .patch(`${alpha.path}/reminder-rules/${rule!.id}`, { active: false })
+        .expect(404);
+      await asAlpha()
+        .delete(`${alpha.path}/notification-destinations/${destination!.id}`)
+        .expect(404);
+      await asAlpha()
+        .delete(`${alpha.path}/business-hours/exceptions/${exception.id}`)
+        .expect(404);
+      const categories = (
+        await asAlpha().get(`${alpha.path}/service-categories`).expect(200)
+      ).body as { id: string }[];
+      expect(categories.map((c) => c.id)).not.toContain(category.id);
+      await asBeta()
+        .delete(`${beta.path}/business-hours/exceptions/${exception.id}`)
+        .expect(204);
+    });
+
+    it("cannot quote, accept or decline another tenant's booking", async () => {
+      for (const route of ['quote', 'decline']) {
+        await asAlpha()
+          .post(`${alpha.path}/bookings/${betaBooking.id}/${route}`, {
+            priceCents: 1,
+          })
+          .expect(404);
+      }
+      for (const route of ['quote/accept', 'quote/decline']) {
+        await asAlpha()
+          .post(`${beta.path}/bookings/${betaBooking.id}/${route}`)
+          .expect(404);
+      }
+    });
+
+    it("never lists another tenant's service in its order dates", async () => {
+      await asAlpha()
+        .get(
+          `${alpha.path}/order-dates?serviceId=${beta.service.id}&from=${day}&to=${day}`,
+        )
+        .expect(404);
+    });
+  });
+
   describe('data layer, in the database itself', () => {
     const FOREIGN_KEY_VIOLATION = '23503';
     const expectForeignKeyViolation = async (
@@ -334,6 +418,27 @@ describe('Tenant isolation (RNF02)', () => {
       await expectForeignKeyViolation(
         `INSERT INTO "notification" (tenant_id, booking_id, recipient_id, audience, channel, kind, dedupe_key) VALUES ($1, $2, $3, 'client', 'email', 'booking_confirmed', 'x')`,
         [alpha.tenant.id, betaBooking.id, alpha.owner.user.id],
+      );
+    });
+
+    it('refuses a category or a reminder rule of another tenant', async () => {
+      const [category] = await test.dataSource.query<{ id: string }[]>(
+        `INSERT INTO "service_category" ("tenant_id", "name") VALUES ($1, 'Outra') RETURNING "id"`,
+        [beta.tenant.id],
+      );
+      await expectForeignKeyViolation(
+        `UPDATE "service" SET "category_id" = $2 WHERE "id" = $1`,
+        [alpha.service.id, category!.id],
+      );
+      // A notification of beta's booking cannot point at alpha's rule.
+      const [rule] = await test.dataSource.query<{ id: string }[]>(
+        `SELECT "id" FROM "reminder_rule" WHERE "tenant_id" = $1 LIMIT 1`,
+        [alpha.tenant.id],
+      );
+      await expectForeignKeyViolation(
+        `INSERT INTO "notification" (tenant_id, booking_id, recipient_id, audience, channel, kind, dedupe_key, reminder_rule_id)
+         VALUES ($1, $2, $3, 'client', 'email', 'booking_reminder', 'cross-rule', $4)`,
+        [beta.tenant.id, betaBooking.id, betaBooking.client.id, rule!.id],
       );
     });
 

@@ -116,8 +116,25 @@ Ao fim de cada etapa: `pnpm check` e `pnpm test:e2e` verdes e um commit.
   dia e orçamentos pendentes no resumo. O travessão entre horários virou o texto
   traduzido `common.range`. A dica de variáveis de cada tipo de mensagem espelha
   `KIND_VARIABLES` da API, porque o web só importa tipos dela.
+- **Etapa 7, seeds, testes e documentação:** seed com a clínica `demo` (horário padrão de
+  segunda a sexta das 8h às 18h, Dra. Ana herdando e Dr. Paulo com horário próprio, duas
+  categorias e um serviço sem categoria, lembretes de 24 h e 2 h, destino de e-mail) e a
+  doceria `doceria` (terça a sábado das 9h às 17h, sem recursos, capacidade 6, cento de
+  brigadeiro e bolo decorado sob orçamento, lembrete de 48 h, destinos de SMS e e-mail);
+  idempotente por tenant, e o cliente ganha telefone. Testes de isolamento das tabelas e
+  rotas novas. `SETUP.md` atualizado. Números finais: 335 testes unitários da API, 8 do
+  web, 151 e2e em 10 suítes, 100% de cobertura no motor e nas datas de encomenda.
 
 ## Para depois
 
-- Até a etapa 5, tenants novos nascem sem regra de lembrete e sem destino (os lembretes
-  ainda usam `REMINDER_LEAD_MINUTES` e a equipe inteira recebe os avisos).
+- Adaptador de WhatsApp (RF13): o canal existe e falha com erro claro, caindo para o
+  próximo da ordem.
+- Envio real pela Twilio (SMS de aviso) não foi testado; precisa de `TWILIO_SMS_FROM` e de
+  um número ou Messaging Service habilitado.
+- Política de cancelamento própria (RF09), incluindo cancelar encomenda pelo início da
+  produção, decisão em aberto nos requisitos.
+- Aprovação manual de encomendas de preço fixo, sinal via Pix, capacidade por serviço,
+  agendamento como convidado, endereço de entrega e anexos no orçamento: fora do escopo.
+- Playwright nas telas críticas, que os requisitos preveem e o projeto ainda não tem.
+- Um banco de desenvolvimento que já tinha o `demo` antigo continua com o salão; a clínica
+  só aparece num banco novo.
