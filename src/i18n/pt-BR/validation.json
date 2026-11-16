@@ -39,5 +39,6 @@
   "timeRange": "{path} deve terminar depois de começar.",
   "phone": "{path} deve ser um telefone válido, com DDD.",
   "verificationCode": "{path} deve ser o código enviado por SMS, só com dígitos.",
-  "birthDate": "{path} deve ser uma data de nascimento real, no passado."
+  "birthDate": "{path} deve ser uma data de nascimento real, no passado.",
+  "dateRange": "{path} deve terminar no mesmo dia ou depois do início, em até 62 dias."
 }

@@ -38,7 +38,8 @@
   "service": {
     "notFound": "Service not found.",
     "resourceNotFound": "One of the selected resources does not exist.",
-    "hasBookings": "This service has bookings and cannot be deleted. Deactivate it instead."
+    "hasBookings": "This service has bookings and cannot be deleted. Deactivate it instead.",
+    "notOrder": "This service is not ordered by date."
   },
   "template": {
     "missingVariables": "A message must contain {variables}."

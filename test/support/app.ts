@@ -114,8 +114,9 @@ export interface TenantFixture {
 }
 
 /**
- * A tenant with an owner, one resource open every day from 08:00 to 18:00
- * (São Paulo time) and one 60-minute service that the resource offers.
+ * A tenant with an owner, one resource with hours of its own, open every
+ * day from 08:00 to 18:00 (São Paulo time), and one 60-minute service that
+ * the resource offers. The establishment itself has no hours.
  */
 export async function createTenant(
   test: TestApp,
@@ -138,13 +139,13 @@ export async function createTenant(
   ).body as TenantWithRoleResponse;
   const path = `/tenants/${slug}`;
 
-  const resource = (
+  const created = (
     await api
       .post(`${path}/resources`, { type: 'professional', name: `Pro ${slug}` })
       .expect(201)
   ).body as ResourceResponse;
   await api
-    .put(`${path}/resources/${resource.id}/working-hours`, {
+    .put(`${path}/resources/${created.id}/working-hours`, {
       windows: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
         weekday,
         start: '08:00',
@@ -152,6 +153,10 @@ export async function createTenant(
       })),
     })
     .expect(200);
+  // Hours of its own: it no longer follows the establishment's.
+  const resource = (
+    await api.get(`${path}/resources/${created.id}`).expect(200)
+  ).body as ResourceResponse;
   const service = (
     await api
       .post(`${path}/services`, {

@@ -39,5 +39,6 @@
   "timeRange": "{path} must end after it starts.",
   "phone": "{path} must be a valid phone number with area code.",
   "verificationCode": "{path} must be the code sent by SMS, digits only.",
-  "birthDate": "{path} must be a real date of birth, in the past."
+  "birthDate": "{path} must be a real date of birth, in the past.",
+  "dateRange": "{path} must end on or after the start, at most 62 days later."
 }

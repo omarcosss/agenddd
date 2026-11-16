@@ -8,6 +8,7 @@ import {
   subtractIntervals,
   type AvailabilityInput,
   type Interval,
+  type Schedule,
 } from './availability.engine.js';
 
 const TZ = 'America/Sao_Paulo'; // UTC-3, no daylight saving time
@@ -140,7 +141,7 @@ describe('openWindows', () => {
     });
   });
 
-  it('adds extra hours, clipped to the requested days, and removes blocks', () => {
+  it('adds extra hours, clipped to the requested days, after removing blocks', () => {
     const windows = openWindows(
       input({
         from: '2026-11-15', // Sunday: closed
@@ -151,18 +152,17 @@ describe('openWindows', () => {
             end: sp('2026-11-15', '02:00'),
           },
           { type: 'extra', ...interval('10:00', '14:00', '2026-11-15') },
-          { type: 'block', ...interval('11:00', '12:00', '2026-11-15') },
+          { type: 'block', ...interval('09:00', '11:00', '2026-11-15') },
         ],
       }),
     );
     expect(windows).toEqual([
       interval('00:00', '02:00', '2026-11-15'),
-      interval('10:00', '11:00', '2026-11-15'),
-      interval('12:00', '14:00', '2026-11-15'),
+      interval('10:00', '14:00', '2026-11-15'),
     ]);
   });
 
-  it('lets a block win over extra hours', () => {
+  it("lets the resource's extra hours open time its own block closed", () => {
     const windows = openWindows(
       input({
         exceptions: [
@@ -171,7 +171,129 @@ describe('openWindows', () => {
         ],
       }),
     );
-    expect(windows).toEqual([]);
+    expect(windows).toEqual([interval('12:00', '14:00')]);
+  });
+});
+
+describe('openWindows with the establishment hours (RF04, RF16)', () => {
+  const business = (overrides: Partial<Schedule> = {}): Schedule => ({
+    timeZone: TZ,
+    // Monday 08:00 to 18:00.
+    workingHours: [{ weekday: 1, startMinute: 8 * 60, endMinute: 18 * 60 }],
+    exceptions: [],
+    ...overrides,
+  });
+
+  it('a resource that inherits opens when the establishment does', () => {
+    expect(
+      openWindows(input({ business: business(), usesBusinessHours: true })),
+    ).toEqual([interval('08:00', '18:00')]);
+  });
+
+  it('a resource with hours of its own uses them instead, without crossing them', () => {
+    expect(
+      openWindows(
+        input({
+          business: business(),
+          usesBusinessHours: false,
+          // 07:00 to 09:00: earlier than the establishment opens.
+          workingHours: [
+            { weekday: 1, startMinute: 7 * 60, endMinute: 9 * 60 },
+          ],
+        }),
+      ),
+    ).toEqual([interval('07:00', '09:00')]);
+  });
+
+  it("the establishment's blocks close every resource, inheriting or not", () => {
+    const holiday = business({
+      exceptions: [{ type: 'block', ...interval('12:00', '14:00') }],
+    });
+    expect(
+      openWindows(input({ business: holiday, usesBusinessHours: true })),
+    ).toEqual([interval('08:00', '12:00'), interval('14:00', '18:00')]);
+    expect(
+      openWindows(
+        input({
+          business: holiday,
+          usesBusinessHours: false,
+          workingHours: [
+            { weekday: 1, startMinute: 9 * 60, endMinute: 13 * 60 },
+          ],
+        }),
+      ),
+    ).toEqual([interval('09:00', '12:00')]);
+  });
+
+  it("the establishment's extra hours open only the resources that inherit", () => {
+    const extra = business({
+      exceptions: [{ type: 'extra', ...interval('18:00', '20:00') }],
+    });
+    expect(
+      openWindows(input({ business: extra, usesBusinessHours: true })),
+    ).toEqual([interval('08:00', '20:00')]);
+    expect(
+      openWindows(input({ business: extra, usesBusinessHours: false })),
+    ).toEqual([interval('09:00', '12:00')]);
+  });
+
+  it("the resource's blocks and extra hours come after the establishment's", () => {
+    const windows = openWindows(
+      input({
+        business: business({
+          exceptions: [{ type: 'block', ...interval('10:00', '16:00') }],
+        }),
+        usesBusinessHours: true,
+        exceptions: [
+          { type: 'block', ...interval('08:00', '09:00') },
+          // Works through the establishment's block.
+          { type: 'extra', ...interval('11:00', '12:00') },
+        ],
+      }),
+    );
+    expect(windows).toEqual([
+      interval('09:00', '10:00'),
+      interval('11:00', '12:00'),
+      interval('16:00', '18:00'),
+    ]);
+  });
+
+  it("reads the establishment's hours in the tenant's zone when the resource has another", () => {
+    // Open 22:00 to midnight in São Paulo every day: 01:00 to 03:00 UTC the next day.
+    const late = business({
+      workingHours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+        weekday,
+        startMinute: 22 * 60,
+        endMinute: 24 * 60,
+      })),
+    });
+    const windows = openWindows(
+      input({
+        timeZone: 'UTC',
+        from: MONDAY,
+        business: late,
+        usesBusinessHours: true,
+      }),
+    );
+    // Monday in UTC holds Sunday night in São Paulo, and Monday night's
+    // window starts on Tuesday in UTC.
+    expect(windows).toEqual([
+      {
+        start: Date.parse(`${MONDAY}T01:00:00Z`),
+        end: Date.parse(`${MONDAY}T03:00:00Z`),
+      },
+    ]);
+  });
+
+  it('a resource that inherits from an establishment with no hours is closed', () => {
+    expect(
+      openWindows(
+        input({
+          business: business({ workingHours: [] }),
+          usesBusinessHours: true,
+        }),
+      ),
+    ).toEqual([]);
   });
 });
 

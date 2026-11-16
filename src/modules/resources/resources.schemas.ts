@@ -8,6 +8,8 @@ export const createResourceSchema = z.object({
   /** `null` inherits the tenant's time zone. */
   timezone: timezoneSchema.nullable().optional(),
   active: z.boolean().optional(),
+  /** `true` (the default): open when the establishment is. `false`: own working hours. */
+  usesBusinessHours: z.boolean().optional(),
 });
 export type CreateResourceDto = z.infer<typeof createResourceSchema>;
 
@@ -21,4 +23,6 @@ export interface ResourceResponse {
   /** The resource's own zone, or `null` when it follows the tenant's. */
   timezone: string | null;
   active: boolean;
+  /** Whether it opens with the establishment instead of on hours of its own. */
+  usesBusinessHours: boolean;
 }

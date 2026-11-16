@@ -52,6 +52,16 @@ Ao fim de cada etapa: `pnpm check` e `pnpm test:e2e` verdes e um commit.
   encomendas são apagadas, orçamentos viram cancelados, serviços sem preço ou duração
   ganham 0 e 60 minutos, e o horário do estabelecimento é copiado para os recursos que o
   herdavam.
+- **Etapa 2, horário padrão e motor:** rotas `business-hours` e
+  `business-hours/exceptions`, `usesBusinessHours` no recurso, motor com as cinco regras
+  de precedência, `computeOrderDates` e `GET order-dates`. Cobertura de 100% no motor e
+  nas datas de encomenda (limite de 90% também para `order-dates.ts`). Decisões: definir
+  horário próprio (pelo menos um intervalo) passa o recurso para "horário próprio"; a
+  data mais cedo de encomenda para clientes é o maior entre tempo de produção e
+  antecedência mínima; encomendas usam sempre o horário do estabelecimento, mesmo com
+  recurso; um dia lotado aparece com `remaining: 0` e sem horários. Mudança de
+  comportamento: abertura extra do próprio recurso agora vence o bloqueio do próprio
+  recurso (regra 5 dos requisitos).
 
 ## Para depois
 

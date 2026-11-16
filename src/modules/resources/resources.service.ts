@@ -19,12 +19,14 @@ export const toResourceResponse = ({
   name,
   timezone,
   active,
+  usesBusinessHours,
 }: Resource): ResourceResponse => ({
   id,
   type,
   name,
   timezone,
   active,
+  usesBusinessHours,
 });
 
 @Injectable()

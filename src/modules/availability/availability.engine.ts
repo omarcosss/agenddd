@@ -32,15 +32,28 @@ export interface ExceptionWindow extends Interval {
   type: 'block' | 'extra';
 }
 
+/** Weekly hours and one-off exceptions, written in the local time of `timeZone`. */
+export interface Schedule {
+  timeZone: string;
+  workingHours: readonly WorkingWindow[];
+  exceptions: readonly ExceptionWindow[];
+}
+
 export interface AvailabilityInput {
-  /** IANA zone the working hours are written in. */
+  /** IANA zone of the resource: its own hours are written in it, and the days are counted in it. */
   timeZone: string;
   /** First local day to compute. */
   from: LocalDate;
   /** Number of local days, starting at `from`. */
   days: number;
+  /** The resource's own weekly hours. Ignored when it uses the establishment's. */
   workingHours: readonly WorkingWindow[];
+  /** The resource's own exceptions. */
   exceptions: readonly ExceptionWindow[];
+  /** The establishment's hours and exceptions, in the tenant's zone. */
+  business?: Schedule;
+  /** Whether the resource opens when the establishment does, instead of on its own hours. */
+  usesBusinessHours?: boolean;
   /** Time already taken, typically confirmed bookings. */
   busy: readonly Interval[];
   durationMinutes: number;
@@ -112,45 +125,102 @@ export function rangeOf(
   };
 }
 
-/**
- * When the resource is open: its weekly hours on each requested day, plus
- * `extra` exceptions, minus `block` exceptions. Bookings are not considered.
- */
-export function openWindows(
-  input: Pick<
-    AvailabilityInput,
-    'timeZone' | 'from' | 'days' | 'workingHours' | 'exceptions'
-  >,
+/** The weekly hours of a schedule on the given local days, as instants. */
+function weeklyWindows(
+  hours: readonly WorkingWindow[],
+  timeZone: string,
+  from: LocalDate,
+  days: number,
 ): Interval[] {
-  const range = rangeOf(input);
-  const open: Interval[] = [];
-
-  for (let offset = 0; offset < input.days; offset += 1) {
-    const date = addDays(input.from, offset);
+  const windows: Interval[] = [];
+  for (let offset = 0; offset < days; offset += 1) {
+    const date = addDays(from, offset);
     const weekday = weekdayOf(date);
-    for (const window of input.workingHours) {
+    for (const window of hours) {
       if (window.weekday === weekday) {
-        open.push({
-          start: zonedTimeToInstant(date, window.startMinute, input.timeZone),
-          end: zonedTimeToInstant(date, window.endMinute, input.timeZone),
+        windows.push({
+          start: zonedTimeToInstant(date, window.startMinute, timeZone),
+          end: zonedTimeToInstant(date, window.endMinute, timeZone),
         });
       }
     }
   }
+  return windows;
+}
 
-  for (const exception of input.exceptions) {
-    if (exception.type === 'extra') {
-      open.push({
-        start: Math.max(exception.start, range.start),
-        end: Math.min(exception.end, range.end),
-      });
+const ofType = (
+  exceptions: readonly ExceptionWindow[],
+  type: ExceptionWindow['type'],
+): Interval[] =>
+  mergeIntervals(exceptions.filter((exception) => exception.type === type));
+
+const clip = (intervals: readonly Interval[], range: Interval): Interval[] =>
+  mergeIntervals(
+    intervals.map((interval) => ({
+      start: Math.max(interval.start, range.start),
+      end: Math.min(interval.end, range.end),
+    })),
+  );
+
+const add = (open: readonly Interval[], extra: readonly Interval[]) =>
+  mergeIntervals([...open, ...extra]);
+
+/**
+ * When the resource is open on the requested days, before bookings:
+ *
+ * 1. the base is the establishment's weekly hours when the resource uses
+ *    them, and otherwise its own, which replace them;
+ * 2. the establishment's blocks are removed, for every resource;
+ * 3. the establishment's extra hours are added, for resources that use its
+ *    hours;
+ * 4. the resource's blocks are removed;
+ * 5. the resource's extra hours are added.
+ *
+ * Each step works on the result of the previous one, so a resource's extra
+ * hours open time that one of its own blocks or the establishment closed.
+ */
+export function openWindows(
+  input: Pick<
+    AvailabilityInput,
+    | 'timeZone'
+    | 'from'
+    | 'days'
+    | 'workingHours'
+    | 'exceptions'
+    | 'business'
+    | 'usesBusinessHours'
+  >,
+): Interval[] {
+  const range = rangeOf(input);
+  const business = input.business;
+  const inherits = Boolean(input.usesBusinessHours && business);
+
+  // The establishment's days may start earlier or later than the resource's:
+  // its hours are taken a day on each side, then clipped to the range.
+  const base =
+    inherits && business
+      ? weeklyWindows(
+          business.workingHours,
+          business.timeZone,
+          addDays(input.from, -1),
+          input.days + 2,
+        )
+      : weeklyWindows(
+          input.workingHours,
+          input.timeZone,
+          input.from,
+          input.days,
+        );
+
+  let open = clip(base, range);
+  if (business) {
+    open = subtractIntervals(open, ofType(business.exceptions, 'block'));
+    if (inherits) {
+      open = add(open, clip(ofType(business.exceptions, 'extra'), range));
     }
   }
-
-  const blocks = input.exceptions.filter(
-    (exception) => exception.type === 'block',
-  );
-  return subtractIntervals(mergeIntervals(open), mergeIntervals(blocks));
+  open = subtractIntervals(open, ofType(input.exceptions, 'block'));
+  return add(open, clip(ofType(input.exceptions, 'extra'), range));
 }
 
 /**

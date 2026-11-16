@@ -38,7 +38,8 @@
   "service": {
     "notFound": "Serviço não encontrado.",
     "resourceNotFound": "Um dos recursos selecionados não existe.",
-    "hasBookings": "Este serviço tem agendamentos e não pode ser excluído. Desative-o."
+    "hasBookings": "Este serviço tem agendamentos e não pode ser excluído. Desative-o.",
+    "notOrder": "Este serviço não é encomendado por data."
   },
   "template": {
     "missingVariables": "A mensagem precisa conter {variables}."
