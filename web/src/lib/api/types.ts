@@ -33,9 +33,23 @@ export type {
 } from '@api/modules/resources/resources.schemas.js';
 export type {
   CreateServiceDto,
+  ServiceHintResponse,
+  ServiceHintsDto,
+  ServiceHintsResponse,
   ServiceResponse,
   UpdateServiceDto,
 } from '@api/modules/services/services.schemas.js';
+export type { ToneOfVoice } from '@api/modules/messaging/tone.js';
+export type {
+  NotificationTemplateResponse,
+  SaveTemplateDto,
+  TemplateKind,
+} from '@api/modules/messaging/notification-templates.schemas.js';
+export type {
+  DashboardStats,
+  DashboardSummaryResponse,
+  ResourceDayResponse,
+} from '@api/modules/dashboard/dashboard.schemas.js';
 export type {
   CreateExceptionDto,
   ExceptionResponse,

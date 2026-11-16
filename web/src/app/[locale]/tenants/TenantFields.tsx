@@ -1,7 +1,19 @@
 import { getTranslations } from 'next-intl/server';
-import { Field, SelectField } from '@/components/form/Field';
+import {
+  CheckboxField,
+  Field,
+  SelectField,
+  TextAreaField,
+} from '@/components/form/Field';
 import { routing } from '@/i18n/routing';
-import type { TenantResponse } from '@/lib/api';
+import type { TenantResponse, ToneOfVoice } from '@/lib/api';
+
+const TONES = [
+  'formal',
+  'neutro',
+  'descontraido_direto',
+  'descontraido_acolhedor',
+] as const satisfies readonly ToneOfVoice[];
 
 /** The settings fields shared by the create and edit forms of a tenant. */
 export async function TenantFields({ tenant }: { tenant?: TenantResponse }) {
@@ -67,6 +79,33 @@ export async function TenantFields({ tenant }: { tenant?: TenantResponse }) {
         min={1}
         required
       />
+      <fieldset>
+        <legend>{t('messagesLegend')}</legend>
+        <SelectField
+          name="toneOfVoice"
+          label={t('toneOfVoice')}
+          hint={t('toneHint')}
+          defaultValue={tenant?.toneOfVoice ?? 'neutro'}
+          options={TONES.map((tone) => ({
+            value: tone,
+            label: t(`tones.${tone}`),
+          }))}
+        />
+        <TextAreaField
+          name="businessDescription"
+          label={t('businessDescription')}
+          hint={t('businessDescriptionHint')}
+          defaultValue={tenant?.businessDescription ?? ''}
+          maxLength={300}
+          rows={3}
+        />
+        <CheckboxField
+          name="customMessagesEnabled"
+          label={t('customMessages')}
+          hint={t('customMessagesHint')}
+          defaultChecked={tenant?.customMessagesEnabled ?? false}
+        />
+      </fieldset>
     </>
   );
 }

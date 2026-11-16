@@ -108,7 +108,20 @@
     "maxAdvance": "How far ahead clients may book (days)",
     "yourRole": "Your role: {role}",
     "upcoming": "Upcoming bookings",
-    "allBookings": "All bookings"
+    "allBookings": "All bookings",
+    "messagesLegend": "Messages to clients (optional)",
+    "toneOfVoice": "Tone of voice",
+    "toneHint": "Sets how confirmation, reminder, cancellation and rescheduling notices are written. The examples are only suggestions.",
+    "tones": {
+      "formal": "Formal (e.g. clinic, medical office, law firm)",
+      "neutro": "Neutral (e.g. repair shop, technical support, general services)",
+      "descontraido_direto": "Casual and direct (e.g. barbershop, sports court, pet shop)",
+      "descontraido_acolhedor": "Casual and warm (e.g. beauty salon, pilates studio, spa)"
+    },
+    "businessDescription": "Business description",
+    "businessDescriptionHint": "Optional, up to 300 characters. Adjusts the vocabulary of the messages.",
+    "customMessages": "Use custom messages",
+    "customMessagesHint": "When off, every notice uses the system default text."
   },
   "members": {
     "title": "Members",
@@ -162,7 +175,8 @@
     "resources": "Resources that offer it",
     "noResources": "Create a resource first, then link it to this service.",
     "deleteTitle": "Delete service",
-    "deleteHint": "A service with bookings cannot be deleted; deactivate it instead."
+    "deleteHint": "A service with bookings cannot be deleted; deactivate it instead.",
+    "dismissHint": "Dismiss"
   },
   "bookings": {
     "title": "Bookings",
@@ -195,5 +209,40 @@
     "cancelHint": "Cancelling frees this time for someone else. It cannot be undone.",
     "cancel": "Cancel booking",
     "cancelledAt": "Cancelled on"
+  },
+  "templates": {
+    "title": "Messages",
+    "intro": "The text sent to the client for each kind of notice, per language. Where there is no text of your own, the system default is used.",
+    "disabled": "Custom messages are off: every notice uses the system default text.",
+    "regenerate": "Regenerate",
+    "regenerateHint": "Writes the messages again from the tone of voice. The ones you edited are kept.",
+    "heading": "{kind} · {language}",
+    "kinds": {
+      "booking_confirmed": "Confirmation",
+      "booking_reminder": "Reminder",
+      "booking_cancelled": "Cancellation",
+      "booking_rescheduled": "Rescheduling"
+    },
+    "sources": {
+      "ai": "Written from the tone of voice.",
+      "manual": "Edited by you.",
+      "default": "Using the system default."
+    },
+    "body": "Message",
+    "bodyHint": "Must contain {variables}.",
+    "useDefault": "Back to default"
+  },
+  "dashboard": {
+    "title": "Today's summary",
+    "narrativeLoading": "Preparing the summary…",
+    "bookings": "Bookings",
+    "cancellations": "Cancellations",
+    "occupancy": "Occupancy",
+    "percent": "{value}%",
+    "byResource": "By resource",
+    "resource": "Resource",
+    "freeWindows": "Free windows",
+    "noFreeWindows": "None",
+    "noResources": "There are no active resources."
   }
 }

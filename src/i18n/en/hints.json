@@ -1,0 +1,6 @@
+{
+  "price_outlier": "This price is more than 10 times the median of your other services. Check the amount.",
+  "duration_too_short": "Less than 5 minutes is unusually short for a service. Check the duration.",
+  "duration_too_long": "More than 480 minutes is unusually long for a service. Check the duration.",
+  "duration_typical": "{label} usually take between {min} and {max} min. You entered {duration} min, want to adjust?"
+}

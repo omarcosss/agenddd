@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="{{ locale }}">
   <body>
-    <p>{{ greeting }}</p>
-    <p>{{ intro }}</p>
+    {{#each paragraphs}}
+    <p>{{ text }}</p>
+    {{/each}}
     <table role="presentation">
       {{#each rows}}
       <tr>

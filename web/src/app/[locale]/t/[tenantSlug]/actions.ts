@@ -4,9 +4,17 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { api, type ExceptionType, type Role } from '@/lib/api';
+import {
+  api,
+  ApiError,
+  type ExceptionType,
+  type Role,
+  type ServiceHintResponse,
+  type TemplateKind,
+} from '@/lib/api';
 import {
   integer,
+  messagingBody,
   optionalText,
   runAction,
   text,
@@ -49,6 +57,7 @@ export async function updateTenantAction(
       slotIntervalMinutes: integer(formData, 'slotIntervalMinutes'),
       minBookingNoticeMinutes: integer(formData, 'minBookingNoticeMinutes'),
       maxBookingAdvanceDays: integer(formData, 'maxBookingAdvanceDays'),
+      ...messagingBody(formData),
     });
     return saved();
   });
@@ -76,6 +85,48 @@ export async function removeMemberAction(
 ): Promise<FormState> {
   return runAction(formData, async () => {
     await api.members.remove(slug, userId);
+    return saved();
+  });
+}
+
+// --- Message templates ------------------------------------------------------
+
+export async function saveTemplateAction(
+  slug: string,
+  kind: TemplateKind,
+  locale: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.templates.save(slug, kind, locale, {
+      body: text(formData, 'body'),
+    });
+    return saved();
+  });
+}
+
+export async function resetTemplateAction(
+  slug: string,
+  kind: TemplateKind,
+  locale: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.templates.reset(slug, kind, locale);
+    refresh();
+    return { status: 'success' };
+  });
+}
+
+export async function regenerateTemplatesAction(
+  slug: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.templates.regenerate(slug);
     return saved();
   });
 }
@@ -194,6 +245,40 @@ function serviceBody(formData: FormData) {
     priceCents: toCents(text(formData, 'price')),
     resourceIds: all(formData, 'resourceIds'),
   };
+}
+
+/**
+ * Hints about the service being typed. Called from the browser as fields
+ * lose focus; any failure means "no hints", never an error on the form.
+ */
+export async function serviceHintsAction(
+  slug: string,
+  draft: {
+    serviceId?: string;
+    name: string;
+    durationMinutes: string;
+    price: string;
+    resourceIds: string[];
+  },
+): Promise<ServiceHintResponse[]> {
+  const duration = Number.parseInt(draft.durationMinutes, 10);
+  const price = draft.price === '' ? Number.NaN : toCents(draft.price);
+  try {
+    const { hints } = await api.services.hints(slug, {
+      serviceId: draft.serviceId,
+      name: draft.name.trim() || undefined,
+      durationMinutes:
+        Number.isInteger(duration) && duration >= 0 ? duration : undefined,
+      priceCents: Number.isInteger(price) && price >= 0 ? price : undefined,
+      resourceIds: draft.resourceIds,
+    });
+    return hints;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return [];
+    }
+    throw error;
+  }
 }
 
 export async function createServiceAction(

@@ -5,6 +5,11 @@ import {
   slugSchema,
   timezoneSchema,
 } from '../../common/validation/schemas.js';
+import {
+  BUSINESS_DESCRIPTION_MAX_LENGTH,
+  TONES_OF_VOICE,
+  type ToneOfVoice,
+} from '../messaging/tone.js';
 
 export const ROLES = ['owner', 'staff', 'client'] as const;
 export type Role = (typeof ROLES)[number];
@@ -21,6 +26,18 @@ export const createTenantSchema = z.object({
   slotIntervalMinutes: z.number().int().min(5).max(1440).optional(),
   minBookingNoticeMinutes: z.number().int().min(0).max(43_200).optional(),
   maxBookingAdvanceDays: z.number().int().min(1).max(730).optional(),
+  /** Voice of the generated messages. Defaults to `neutro`. */
+  toneOfVoice: z.enum(TONES_OF_VOICE).optional(),
+  /** What the business is, in the owner's words; `null` clears it. */
+  businessDescription: z
+    .string()
+    .trim()
+    .max(BUSINESS_DESCRIPTION_MAX_LENGTH)
+    .transform((value) => value || null)
+    .nullable()
+    .optional(),
+  /** Whether messages to clients use the tenant's own templates. */
+  customMessagesEnabled: z.boolean().optional(),
 });
 export type CreateTenantDto = z.infer<typeof createTenantSchema>;
 
@@ -50,6 +67,9 @@ export interface TenantResponse {
   slotIntervalMinutes: number;
   minBookingNoticeMinutes: number;
   maxBookingAdvanceDays: number;
+  toneOfVoice: ToneOfVoice;
+  businessDescription: string | null;
+  customMessagesEnabled: boolean;
 }
 
 /** A tenant, with the role the current user has in it (`null` for a visitor). */

@@ -50,6 +50,45 @@ export const api = {
         body,
       }),
   },
+  templates: {
+    list: (slug: string) =>
+      apiRequest<Api.NotificationTemplateResponse[]>(
+        `${tenant(slug)}/notification-templates`,
+      ),
+    save: (
+      slug: string,
+      kind: Api.TemplateKind,
+      locale: string,
+      body: Api.SaveTemplateDto,
+    ) =>
+      apiRequest<Api.NotificationTemplateResponse[]>(
+        `${tenant(slug)}/notification-templates/${kind}/${locale}`,
+        { method: 'PUT', body },
+      ),
+    reset: (slug: string, kind: Api.TemplateKind, locale: string) =>
+      apiRequest<void>(
+        `${tenant(slug)}/notification-templates/${kind}/${locale}`,
+        { method: 'DELETE' },
+      ),
+    regenerate: (slug: string) =>
+      apiRequest<Api.NotificationTemplateResponse[]>(
+        `${tenant(slug)}/notification-templates/regenerate`,
+        { method: 'POST' },
+      ),
+  },
+  dashboard: {
+    /** `narrative: false` answers at once, with the figures alone. */
+    summary: (slug: string, query: { date?: string; narrative?: boolean }) =>
+      apiRequest<Api.DashboardSummaryResponse>(
+        `${tenant(slug)}/dashboard/summary`,
+        {
+          query: {
+            date: query.date,
+            narrative: query.narrative === false ? 'false' : undefined,
+          },
+        },
+      ),
+  },
   members: {
     list: (slug: string) =>
       apiRequest<Api.MemberResponse[]>(`${tenant(slug)}/members`),
@@ -136,6 +175,12 @@ export const api = {
       }),
     remove: (slug: string, id: string) =>
       apiRequest<void>(`${tenant(slug)}/services/${id}`, { method: 'DELETE' }),
+    /** `ServiceHintsDto` is the parsed shape; every field of the draft is optional on the wire. */
+    hints: (slug: string, body: Partial<Api.ServiceHintsDto>) =>
+      apiRequest<Api.ServiceHintsResponse>(`${tenant(slug)}/services/hints`, {
+        method: 'POST',
+        body,
+      }),
   },
   availability: {
     query: (

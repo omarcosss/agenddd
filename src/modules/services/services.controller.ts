@@ -8,7 +8,9 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { CurrentLocale } from '@nestjs/i18n';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '../../config/env.js';
 import { idSchema } from '../../common/validation/schemas.js';
 import {
   CurrentTenant,
@@ -17,18 +19,25 @@ import {
 } from '../tenants/tenant-context.js';
 import {
   createServiceSchema,
+  serviceHintsSchema,
   updateServiceSchema,
   type CreateServiceDto,
+  type ServiceHintsDto,
+  type ServiceHintsResponse,
   type ServiceResponse,
   type UpdateServiceDto,
 } from './services.schemas.js';
+import { ServiceHintsService } from './service-hints.service.js';
 import { ServicesService } from './services.service.js';
 
 @ApiTags('services')
 @ApiBearerAuth()
 @Controller('tenants/:tenantSlug/services')
 export class ServicesController {
-  constructor(private readonly servicesService: ServicesService) {}
+  constructor(
+    private readonly servicesService: ServicesService,
+    private readonly serviceHintsService: ServiceHintsService,
+  ) {}
 
   @Get()
   @TenantAccess('view')
@@ -59,6 +68,30 @@ export class ServicesController {
     @Body({ schema: createServiceSchema }) body: CreateServiceDto,
   ): Promise<ServiceResponse> {
     return this.servicesService.create(context, body);
+  }
+
+  @Post('hints')
+  @HttpCode(200)
+  @TenantAccess('operate')
+  @ApiOperation({
+    summary:
+      'Hints about a service being typed; they never block saving (RF03)',
+  })
+  async hints(
+    @CurrentTenant() context: TenantContext,
+    @Body({ schema: serviceHintsSchema }) body: ServiceHintsDto,
+    @CurrentLocale() locale: string,
+  ): Promise<ServiceHintsResponse> {
+    const supported =
+      SUPPORTED_LOCALES.find((candidate) => candidate === locale) ??
+      (context.tenant.defaultLocale as SupportedLocale);
+    return {
+      hints: await this.serviceHintsService.hints(
+        context.tenant.id,
+        body,
+        supported,
+      ),
+    };
   }
 
   @Patch(':serviceId')

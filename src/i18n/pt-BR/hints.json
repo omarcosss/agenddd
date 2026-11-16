@@ -1,0 +1,6 @@
+{
+  "price_outlier": "Este preço é mais de 10 vezes a mediana dos seus outros serviços. Vale conferir o valor.",
+  "duration_too_short": "Menos de 5 minutos é pouco comum para um serviço. Vale conferir a duração.",
+  "duration_too_long": "Mais de 480 minutos é pouco comum para um serviço. Vale conferir a duração.",
+  "duration_typical": "{label} costumam levar entre {min} e {max} min. Você colocou {duration} min, quer ajustar?"
+}

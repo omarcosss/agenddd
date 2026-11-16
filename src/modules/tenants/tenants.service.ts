@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { AppError } from '../../common/errors/app-error.js';
 import { tenantScope } from '../../common/tenancy/tenant-scope.js';
+import { NotificationTemplatesService } from '../messaging/notification-templates.service.js';
 import { User } from '../users/user.entity.js';
 import type { MembershipSummary } from '../users/users.schemas.js';
 import { Membership } from './membership.entity.js';
@@ -31,6 +32,9 @@ export const toTenantResponse = (tenant: Tenant): TenantResponse => ({
   slotIntervalMinutes: tenant.slotIntervalMinutes,
   minBookingNoticeMinutes: tenant.minBookingNoticeMinutes,
   maxBookingAdvanceDays: tenant.maxBookingAdvanceDays,
+  toneOfVoice: tenant.toneOfVoice,
+  businessDescription: tenant.businessDescription,
+  customMessagesEnabled: tenant.customMessagesEnabled,
 });
 
 @Injectable()
@@ -40,6 +44,7 @@ export class TenantsService {
     @InjectRepository(Tenant) private readonly tenants: Repository<Tenant>,
     @InjectRepository(Membership)
     private readonly memberships: Repository<Membership>,
+    private readonly templatesService: NotificationTemplatesService,
   ) {}
 
   /** The tenant behind a slug and the caller's role in it. Unknown slugs are a 404. */
@@ -61,17 +66,21 @@ export class TenantsService {
   /** Creates a tenant and makes its creator the owner, atomically. */
   async create(input: CreateTenantDto, ownerId: string): Promise<Tenant> {
     try {
-      return await this.dataSource.transaction(async (manager) => {
-        const tenant = await manager.save(
+      const tenant = await this.dataSource.transaction(async (manager) => {
+        const created = await manager.save(
           Tenant,
           manager.create(Tenant, input),
         );
-        await tenantScope(manager, Membership, tenant.id).create({
+        await tenantScope(manager, Membership, created.id).create({
           userId: ownerId,
           role: 'owner',
         });
-        return tenant;
+        // Read back for the columns the database filled in.
+        return manager.findOneByOrFail(Tenant, { id: created.id });
       });
+      // Signing a business up never waits for the model.
+      this.templatesService.syncInBackground(tenant);
+      return tenant;
     } catch (error) {
       if (isPgError(error, UNIQUE_VIOLATION)) {
         throw AppError.conflict('tenant.slugTaken');
@@ -87,7 +96,11 @@ export class TenantsService {
     if (Object.keys(patch).length > 0) {
       await this.tenants.update({ id: context.tenant.id }, patch);
     }
-    return this.tenants.findOneByOrFail({ id: context.tenant.id });
+    const tenant = await this.tenants.findOneByOrFail({
+      id: context.tenant.id,
+    });
+    await this.templatesService.syncAfterSettingsChange(context.tenant, tenant);
+    return tenant;
   }
 
   /** Every tenant a user belongs to, for the tenant switcher. */

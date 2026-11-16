@@ -11,6 +11,7 @@ import {
   removeMemberAction,
   updateTenantAction,
 } from '../actions';
+import { MessageTemplates } from './MessageTemplates';
 
 const ROLES = ['owner', 'staff', 'client'] as const;
 
@@ -39,6 +40,7 @@ export default async function SettingsPage({
           <TenantFields tenant={tenant} />
         </ActionForm>
       ) : null}
+      {owner ? <MessageTemplates tenant={tenant} /> : null}
 
       <Section title={tMembers('title')}>
         <table>

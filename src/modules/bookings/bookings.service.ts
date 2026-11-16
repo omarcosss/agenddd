@@ -5,6 +5,7 @@ import { tenantScope } from '../../common/tenancy/tenant-scope.js';
 import { localDateOf, MINUTE_MS } from '../../common/time/zoned-time.js';
 import { isSlotAvailable } from '../availability/availability.engine.js';
 import { AvailabilityService } from '../availability/availability.service.js';
+import { DashboardService } from '../dashboard/dashboard.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { Resource } from '../resources/resource.entity.js';
 import { ResourceService, Service } from '../services/service.entity.js';
@@ -31,6 +32,7 @@ export class BookingsService {
     private readonly availabilityService: AvailabilityService,
     private readonly tenantsService: TenantsService,
     private readonly notificationsService: NotificationsService,
+    private readonly dashboardService: DashboardService,
   ) {}
 
   /** Staff see every booking of the tenant; everyone else only their own. */
@@ -120,6 +122,7 @@ export class BookingsService {
       }),
     );
     this.notificationsService.dispatchSoon();
+    await this.dashboardService.invalidate(tenant, [input.startsAt]);
     return this.get({ ...context, role: context.role ?? 'client' }, bookingId);
   }
 
@@ -128,7 +131,7 @@ export class BookingsService {
     id: string,
     input: RescheduleBookingDto,
   ): Promise<BookingResponse> {
-    await this.guardOverlap(
+    const previousStart = await this.guardOverlap(
       this.dataSource.transaction(async (manager) => {
         const booking = await this.loadChangeable(manager, context, id);
         const { service, resource } = await this.loadBookable(
@@ -164,14 +167,19 @@ export class BookingsService {
           },
           'booking_rescheduled',
         );
+        return booking.startsAt;
       }),
     );
     this.notificationsService.dispatchSoon();
+    await this.dashboardService.invalidate(context.tenant, [
+      previousStart,
+      input.startsAt,
+    ]);
     return this.get(context, id);
   }
 
   async cancel(context: TenantContext, id: string): Promise<BookingResponse> {
-    await this.dataSource.transaction(async (manager) => {
+    const startsAt = await this.dataSource.transaction(async (manager) => {
       const booking = await this.loadChangeable(manager, context, id);
       await tenantScope(manager, Booking, context.tenant.id).update(
         { id: booking.id },
@@ -182,8 +190,10 @@ export class BookingsService {
         booking,
         'booking_cancelled',
       );
+      return booking.startsAt;
     });
     this.notificationsService.dispatchSoon();
+    await this.dashboardService.invalidate(context.tenant, [startsAt]);
     return this.get(context, id);
   }
 

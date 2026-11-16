@@ -35,6 +35,9 @@
     "resourceNotFound": "One of the selected resources does not exist.",
     "hasBookings": "This service has bookings and cannot be deleted. Deactivate it instead."
   },
+  "template": {
+    "missingVariables": "A message must contain {variables}."
+  },
   "agenda": {
     "overlappingHours": "Working hours of the same day cannot overlap.",
     "exceptionNotFound": "Exception not found."

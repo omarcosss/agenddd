@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { I18nService } from '@nestjs/i18n';
 import type { Mailable, MailRenderContext } from '@nestjs/mail';
+import { renderTemplate } from '../messaging/template-rules.js';
 import type { BookingNotification } from './notification-channel.js';
 
 /** The e-mail for every booking event. All of its text comes from the `mail` catalog. */
@@ -39,8 +40,13 @@ export class BookingMail implements Mailable<BookingNotification> {
       template: 'booking',
       context: {
         locale,
-        greeting: t('greeting', { name: notification.recipient.name }),
-        intro: t(`intro.${notification.kind}`),
+        paragraphs: (notification.template
+          ? this.custom(notification, notification.template, locale)
+          : [
+              t('greeting', { name: notification.recipient.name }),
+              t(`intro.${notification.kind}`),
+            ]
+        ).map((text) => ({ text })),
         rows: [
           { label: t('label.business'), value: notification.tenant.name },
           { label: t('label.service'), value: notification.service.name },
@@ -52,5 +58,28 @@ export class BookingMail implements Mailable<BookingNotification> {
         footer: t('footer', { business: notification.tenant.name }),
       },
     };
+  }
+
+  /** The tenant's template with its placeholders filled, one paragraph per line. */
+  private custom(
+    notification: BookingNotification,
+    template: string,
+    locale: string,
+  ): string[] {
+    const format = (options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat(locale, {
+        ...options,
+        timeZone: notification.timeZone,
+      }).format(notification.startsAt);
+    return renderTemplate(template, {
+      cliente: notification.client.name,
+      servico: notification.service.name,
+      recurso: notification.resource.name,
+      data: format({ dateStyle: 'long' }),
+      hora: format({ timeStyle: 'short' }),
+    })
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean);
   }
 }

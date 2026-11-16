@@ -4,7 +4,13 @@ import { getLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { api } from '@/lib/api';
-import { integer, runAction, text, type FormState } from '@/lib/forms';
+import {
+  integer,
+  messagingBody,
+  runAction,
+  text,
+  type FormState,
+} from '@/lib/forms';
 
 const asLocale = (value: string): Locale =>
   routing.locales.find((locale) => locale === value) ?? routing.defaultLocale;
@@ -23,6 +29,7 @@ export async function createTenantAction(
       slotIntervalMinutes: integer(formData, 'slotIntervalMinutes'),
       minBookingNoticeMinutes: integer(formData, 'minBookingNoticeMinutes'),
       maxBookingAdvanceDays: integer(formData, 'maxBookingAdvanceDays'),
+      ...messagingBody(formData),
     });
     redirect({ href: `/t/${tenant.slug}`, locale: await getLocale() });
   });

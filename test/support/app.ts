@@ -7,6 +7,10 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
 import { addDays, localDateOf } from '../../src/common/time/zoned-time.js';
+import {
+  AI_TEXT_PROVIDER,
+  type AiTextProvider,
+} from '../../src/modules/ai/ai-text-provider.js';
 import type { SessionResponse } from '../../src/modules/auth/auth.schemas.js';
 import type { ResourceResponse } from '../../src/modules/resources/resources.schemas.js';
 import type { ServiceResponse } from '../../src/modules/services/services.schemas.js';
@@ -32,12 +36,17 @@ export interface Api {
   delete: (path: string) => request.Test;
 }
 
-/** The whole application, configured as in `main.ts`, with mail kept in memory. */
-export async function createTestApp(): Promise<TestApp> {
+/** The whole application, configured as in `main.ts`, with mail kept in memory and no real model. */
+export async function createTestApp(
+  options: { aiProvider?: AiTextProvider } = {},
+): Promise<TestApp> {
   const mail = new InMemoryMailTransport();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(MailTransport)
     .useValue(mail)
+    // No test ever reaches a real model: none, or the one the suite supplies.
+    .overrideProvider(AI_TEXT_PROVIDER)
+    .useValue(options.aiProvider ?? null)
     .compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>({
     logger: false,
@@ -47,7 +56,7 @@ export async function createTestApp(): Promise<TestApp> {
 
   const dataSource = app.get(DataSource);
   await dataSource.query(
-    'TRUNCATE "notification", "booking", "availability_exception", "working_hours", "resource_service", "service", "resource", "membership", "refresh_token", "user", "tenant" CASCADE',
+    'TRUNCATE "notification_template", "notification", "booking", "availability_exception", "working_hours", "resource_service", "service", "resource", "membership", "refresh_token", "user", "tenant" CASCADE',
   );
 
   const api = (token?: string, locale = 'en'): Api => {

@@ -35,6 +35,9 @@
     "resourceNotFound": "Um dos recursos selecionados não existe.",
     "hasBookings": "Este serviço tem agendamentos e não pode ser excluído. Desative-o."
   },
+  "template": {
+    "missingVariables": "A mensagem precisa conter {variables}."
+  },
   "agenda": {
     "overlappingHours": "Horários de funcionamento do mesmo dia não podem se sobrepor.",
     "exceptionNotFound": "Exceção não encontrada."

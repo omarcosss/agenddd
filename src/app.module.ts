@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthenticationModule } from '@nestjs/authentication';
+import { CacheModule } from '@nestjs/cache-manager';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
@@ -19,10 +20,12 @@ import { ValidationFailedException } from './common/errors/validation.exception.
 import { SUPPORTED_LOCALES, validateEnv, type Env } from './config/env.js';
 import { dataSourceOptions } from './database/data-source.js';
 import './i18n/translations.js';
+import { AiModule } from './modules/ai/ai.module.js';
 import { AgendaModule } from './modules/agenda/agenda.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { AvailabilityModule } from './modules/availability/availability.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { mailTransport } from './modules/notifications/mail-transport.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
@@ -100,6 +103,9 @@ type Config = ConfigService<Env, true>;
       }),
     }),
     ScheduleModule.forRoot(),
+    // In memory, per instance: holds generated texts that are cheap to lose.
+    CacheModule.register({ isGlobal: true }),
+    AiModule,
 
     HealthModule,
     UsersModule,
@@ -111,6 +117,7 @@ type Config = ConfigService<Env, true>;
     AvailabilityModule,
     BookingsModule,
     NotificationsModule,
+    DashboardModule,
   ],
   providers: [
     {

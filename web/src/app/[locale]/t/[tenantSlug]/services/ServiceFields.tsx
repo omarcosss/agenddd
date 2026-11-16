@@ -1,8 +1,10 @@
 import { getTranslations } from 'next-intl/server';
 import { ChoiceGroup, Field } from '@/components/form/Field';
 import type { ResourceResponse, ServiceResponse } from '@/lib/api';
+import { FieldHints, ServiceHints } from './ServiceHints';
 
 interface ServiceFieldsProps {
+  slug: string;
   currency: string;
   resources: ResourceResponse[];
   service?: ServiceResponse;
@@ -10,13 +12,18 @@ interface ServiceFieldsProps {
 
 /** The fields shared by the create and edit forms of a service. */
 export async function ServiceFields({
+  slug,
   currency,
   resources,
   service,
 }: ServiceFieldsProps) {
   const t = await getTranslations('services');
   return (
-    <>
+    <ServiceHints
+      slug={slug}
+      serviceId={service?.id}
+      dismissLabel={t('dismissHint')}
+    >
       <Field
         name="name"
         label={t('name')}
@@ -32,6 +39,7 @@ export async function ServiceFields({
         max={1440}
         required
       />
+      <FieldHints field="durationMinutes" />
       <Field
         name="price"
         type="number"
@@ -42,6 +50,7 @@ export async function ServiceFields({
         step="0.01"
         required
       />
+      <FieldHints field="price" />
       {resources.length === 0 ? (
         <p>{t('noResources')}</p>
       ) : (
@@ -56,6 +65,6 @@ export async function ServiceFields({
           }))}
         />
       )}
-    </>
+    </ServiceHints>
   );
 }

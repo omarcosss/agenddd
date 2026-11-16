@@ -347,6 +347,7 @@ describe('Tenant isolation (RNF02)', () => {
         'booking',
         'membership',
         'notification',
+        'notification_template',
         'resource',
         'resource_service',
         'service',

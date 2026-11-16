@@ -75,7 +75,11 @@ export default async function ServicesPage({
             action={createServiceAction.bind(null, tenant.slug)}
             submitLabel={tCommon('create')}
           >
-            <ServiceFields currency={tenant.currency} resources={resources} />
+            <ServiceFields
+              slug={tenant.slug}
+              currency={tenant.currency}
+              resources={resources}
+            />
           </ActionForm>
         </Section>
       ) : null}

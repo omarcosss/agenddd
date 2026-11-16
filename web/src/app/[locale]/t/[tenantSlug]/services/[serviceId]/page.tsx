@@ -34,6 +34,7 @@ export default async function ServicePage({
           submitLabel={tCommon('save')}
         >
           <ServiceFields
+            slug={tenant.slug}
             currency={tenant.currency}
             resources={resources}
             service={service}

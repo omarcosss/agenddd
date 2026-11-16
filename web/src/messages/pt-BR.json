@@ -108,7 +108,20 @@
     "maxAdvance": "Até quantos dias à frente clientes podem agendar",
     "yourRole": "Seu papel: {role}",
     "upcoming": "Próximos agendamentos",
-    "allBookings": "Todos os agendamentos"
+    "allBookings": "Todos os agendamentos",
+    "messagesLegend": "Mensagens para clientes (opcional)",
+    "toneOfVoice": "Tom de voz",
+    "toneHint": "Define como são escritos os avisos de confirmação, lembrete, cancelamento e remarcação. Os exemplos são só sugestões.",
+    "tones": {
+      "formal": "Formal (ex.: clínica, consultório, escritório jurídico)",
+      "neutro": "Neutro (ex.: oficina, assistência técnica, serviços gerais)",
+      "descontraido_direto": "Descontraído e direto (ex.: barbearia, quadra esportiva, pet shop)",
+      "descontraido_acolhedor": "Descontraído e acolhedor (ex.: salão de beleza, estúdio de pilates, spa)"
+    },
+    "businessDescription": "Descrição do negócio",
+    "businessDescriptionHint": "Opcional, até 300 caracteres. Ajusta o vocabulário das mensagens.",
+    "customMessages": "Usar mensagens personalizadas",
+    "customMessagesHint": "Desligado, todos os avisos usam o texto padrão do sistema."
   },
   "members": {
     "title": "Membros",
@@ -162,7 +175,8 @@
     "resources": "Recursos que oferecem",
     "noResources": "Crie um recurso primeiro e depois vincule-o a este serviço.",
     "deleteTitle": "Excluir serviço",
-    "deleteHint": "Um serviço com agendamentos não pode ser excluído; desative-o."
+    "deleteHint": "Um serviço com agendamentos não pode ser excluído; desative-o.",
+    "dismissHint": "Ignorar"
   },
   "bookings": {
     "title": "Agendamentos",
@@ -195,5 +209,40 @@
     "cancelHint": "Cancelar libera este horário para outra pessoa. Não é possível desfazer.",
     "cancel": "Cancelar agendamento",
     "cancelledAt": "Cancelado em"
+  },
+  "templates": {
+    "title": "Mensagens",
+    "intro": "O texto enviado ao cliente em cada tipo de aviso, por idioma. Onde não há texto próprio, vale o padrão do sistema.",
+    "disabled": "As mensagens personalizadas estão desligadas: todos os avisos usam o texto padrão do sistema.",
+    "regenerate": "Regenerar",
+    "regenerateHint": "Escreve as mensagens de novo a partir do tom de voz. As que você editou são mantidas.",
+    "heading": "{kind} · {language}",
+    "kinds": {
+      "booking_confirmed": "Confirmação",
+      "booking_reminder": "Lembrete",
+      "booking_cancelled": "Cancelamento",
+      "booking_rescheduled": "Remarcação"
+    },
+    "sources": {
+      "ai": "Escrita a partir do tom de voz.",
+      "manual": "Editada por você.",
+      "default": "Usando o padrão do sistema."
+    },
+    "body": "Mensagem",
+    "bodyHint": "Precisa conter {variables}.",
+    "useDefault": "Voltar ao padrão"
+  },
+  "dashboard": {
+    "title": "Resumo de hoje",
+    "narrativeLoading": "Preparando o resumo…",
+    "bookings": "Atendimentos",
+    "cancellations": "Cancelamentos",
+    "occupancy": "Ocupação",
+    "percent": "{value}%",
+    "byResource": "Por recurso",
+    "resource": "Recurso",
+    "freeWindows": "Janelas livres",
+    "noFreeWindows": "Nenhuma",
+    "noResources": "Não há recursos ativos."
   }
 }

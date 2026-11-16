@@ -86,6 +86,43 @@ export function Field({
   );
 }
 
+interface TextAreaFieldProps {
+  name: string;
+  label: string;
+  hint?: string;
+  defaultValue?: string;
+  rows?: number;
+  maxLength?: number;
+  required?: boolean;
+  className?: string;
+}
+
+/** A labelled `<textarea>`, for text of more than one line. */
+export function TextAreaField({
+  name,
+  label,
+  hint,
+  className,
+  defaultValue,
+  ...textarea
+}: TextAreaFieldProps) {
+  const { state } = useFormContext();
+  return (
+    <FieldShell name={name} label={label} hint={hint} className={className}>
+      {({ id, describedBy, error }) => (
+        <textarea
+          {...textarea}
+          id={id}
+          name={name}
+          defaultValue={state.values?.[name] ?? defaultValue}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+        />
+      )}
+    </FieldShell>
+  );
+}
+
 export interface Option {
   value: string;
   label: string;
@@ -137,6 +174,7 @@ export function SelectField({
 interface CheckboxFieldProps {
   name: string;
   label: string;
+  hint?: string;
   defaultChecked?: boolean;
   className?: string;
 }
@@ -145,11 +183,13 @@ interface CheckboxFieldProps {
 export function CheckboxField({
   name,
   label,
+  hint,
   defaultChecked,
   className,
 }: CheckboxFieldProps) {
   const id = useId();
   const { state } = useFormContext();
+  const hintId = hint ? `${id}-hint` : undefined;
   return (
     <div className={className} data-field={name}>
       <input
@@ -157,8 +197,10 @@ export function CheckboxField({
         type="checkbox"
         name={name}
         defaultChecked={state.values ? name in state.values : defaultChecked}
+        aria-describedby={hintId}
       />
       <label htmlFor={id}>{label}</label>
+      {hint ? <p id={hintId}>{hint}</p> : null}
     </div>
   );
 }

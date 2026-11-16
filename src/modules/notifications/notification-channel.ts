@@ -14,6 +14,11 @@ export interface BookingNotification {
   client: { name: string };
   startsAt: Date;
   endsAt: Date;
+  /**
+   * The tenant's own text for this kind and language, placeholders not yet
+   * filled. Absent: the channel writes the system's default message.
+   */
+  template?: string | null;
 }
 
 /**

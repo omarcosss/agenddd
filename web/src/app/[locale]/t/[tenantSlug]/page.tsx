@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { getTenant } from '@/lib/api/loaders';
 import { BookingsTable } from './BookingsTable';
+import { DaySummary } from './DaySummary';
 
 export default async function TenantOverviewPage({
   params,
@@ -17,6 +18,7 @@ export default async function TenantOverviewPage({
   const tRoles = await getTranslations('roles');
   const tNav = await getTranslations('nav');
   const tenant = await getTenant(tenantSlug);
+  const staff = tenant.role === 'owner' || tenant.role === 'staff';
   const upcoming = await api.bookings.list(tenant.slug, {
     from: new Date().toISOString(),
     status: 'confirmed',
@@ -33,6 +35,7 @@ export default async function TenantOverviewPage({
           </Link>
         }
       />
+      {staff ? <DaySummary slug={tenant.slug} /> : null}
       {upcoming.length === 0 ? (
         <EmptyState>{tBookings('empty')}</EmptyState>
       ) : (

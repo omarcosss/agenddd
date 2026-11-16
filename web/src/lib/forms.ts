@@ -1,5 +1,6 @@
 import 'server-only';
 import { ApiError } from '@/lib/api/client';
+import type { ToneOfVoice } from '@/lib/api/types';
 import type { FormState } from './form-state';
 
 export type { FormAction, FormState } from './form-state';
@@ -20,6 +21,15 @@ export function optionalText(
 
 export function integer(formData: FormData, name: string): number {
   return Number.parseInt(text(formData, name), 10);
+}
+
+/** The messaging fields shared by the create and settings forms of a tenant. */
+export function messagingBody(formData: FormData) {
+  return {
+    toneOfVoice: text(formData, 'toneOfVoice') as ToneOfVoice,
+    businessDescription: text(formData, 'businessDescription') || null,
+    customMessagesEnabled: formData.get('customMessagesEnabled') === 'on',
+  };
 }
 
 function valuesOf(formData: FormData): Record<string, string> {

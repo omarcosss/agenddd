@@ -5,6 +5,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { DEFAULT_TONE_OF_VOICE, type ToneOfVoice } from '../messaging/tone.js';
 
 /** Root of the isolation: every business row belongs to exactly one tenant. */
 @Entity('tenant')
@@ -44,6 +45,22 @@ export class Tenant {
   /** Clients cannot book further ahead than this. */
   @Column({ type: 'integer', name: 'max_booking_advance_days', default: 90 })
   maxBookingAdvanceDays: number;
+
+  /** The voice of the messages generated for this business. */
+  @Column({
+    type: 'text',
+    name: 'tone_of_voice',
+    default: DEFAULT_TONE_OF_VOICE,
+  })
+  toneOfVoice: ToneOfVoice;
+
+  /** What the business is, in the owner's words. Up to 300 characters. */
+  @Column({ type: 'text', name: 'business_description', nullable: true })
+  businessDescription: string | null;
+
+  /** Off: every message uses the system's default text, whatever templates exist. */
+  @Column({ type: 'boolean', name: 'custom_messages_enabled', default: false })
+  customMessagesEnabled: boolean;
 
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt: Date;

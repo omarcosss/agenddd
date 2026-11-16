@@ -28,3 +28,30 @@ export interface ServiceResponse {
   active: boolean;
   resourceIds: string[];
 }
+
+/** A service as it is being typed: nothing is required, nothing is rejected for being unusual. */
+export const serviceHintsSchema = z.object({
+  /** The service being edited, left out of the comparison with the others. */
+  serviceId: idSchema.optional(),
+  name: z.string().trim().max(80).optional(),
+  durationMinutes: z.number().int().min(0).max(100_000).optional(),
+  priceCents: z.number().int().min(0).max(1_000_000_000).optional(),
+  resourceIds: z.array(idSchema).max(200).default([]),
+});
+export type ServiceHintsDto = z.infer<typeof serviceHintsSchema>;
+
+/** A suggestion about one field. It never blocks saving and is never applied by itself. */
+export interface ServiceHintResponse {
+  type:
+    | 'price_outlier'
+    | 'duration_too_short'
+    | 'duration_too_long'
+    | 'duration_typical';
+  field: 'priceCents' | 'durationMinutes';
+  /** In the language of the request. */
+  message: string;
+}
+
+export interface ServiceHintsResponse {
+  hints: ServiceHintResponse[];
+}

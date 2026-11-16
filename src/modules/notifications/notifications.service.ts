@@ -45,6 +45,7 @@ interface PendingRow {
   recipient_name: string;
   recipient_email: string;
   recipient_locale: string | null;
+  template_body: string | null;
 }
 
 /**
@@ -202,7 +203,8 @@ export class NotificationsService {
               r."name" AS resource_name, r."timezone" AS resource_timezone,
               s."name" AS service_name, s."price_cents", s."currency",
               c."name" AS client_name,
-              u."name" AS recipient_name, u."email" AS recipient_email, u."locale" AS recipient_locale
+              u."name" AS recipient_name, u."email" AS recipient_email, u."locale" AS recipient_locale,
+              nt."body" AS template_body
          FROM "notification" n
          JOIN "booking" b ON b."tenant_id" = n."tenant_id" AND b."id" = n."booking_id"
          JOIN "tenant" t ON t."id" = n."tenant_id"
@@ -210,6 +212,11 @@ export class NotificationsService {
          JOIN "service" s ON s."tenant_id" = b."tenant_id" AND s."id" = b."service_id"
          JOIN "user" c ON c."id" = b."client_id"
          JOIN "user" u ON u."id" = n."recipient_id"
+         -- The tenant's own words are addressed to the client; staff get the default text.
+         LEFT JOIN "notification_template" nt
+                ON nt."tenant_id" = n."tenant_id" AND nt."kind" = n."kind"
+               AND nt."locale" = COALESCE(u."locale", t."default_locale")
+               AND t."custom_messages_enabled" AND n."recipient_id" = b."client_id"
         WHERE n."id" = ANY($1)
         ORDER BY n."created_at"`,
       [ids],
@@ -301,6 +308,7 @@ function toBookingNotification(row: PendingRow): BookingNotification {
     client: { name: row.client_name },
     startsAt: new Date(row.starts_at),
     endsAt: new Date(row.ends_at),
+    template: row.template_body,
   };
 }
 

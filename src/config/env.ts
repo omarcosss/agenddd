@@ -7,6 +7,10 @@ const booleanFromString = z
   .enum(['true', 'false'])
   .transform((value) => value === 'true');
 
+/** `NAME=` in a `.env` file means "not set". */
+const emptyAsUndefined = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema);
+
 /**
  * Every environment variable the API reads. Parsed once at startup:
  * a missing or malformed value stops the application with a message that
@@ -47,6 +51,13 @@ export const envSchema = z.object({
   /** Whether this instance sends queued notifications and schedules reminders. */
   NOTIFICATIONS_WORKER_ENABLED: booleanFromString.default(true),
 
+  /**
+   * Text generation. Without a key the AI features stay off and every
+   * screen keeps its default behaviour. An empty value counts as unset.
+   */
+  GEMINI_API_KEY: emptyAsUndefined(z.string().min(1).optional()),
+  GEMINI_MODEL: emptyAsUndefined(z.string().min(1).optional()),
+
   SWAGGER_ENABLED: booleanFromString.default(true),
 });
 
@@ -80,6 +91,11 @@ export function validateEnv(raw: Record<string, unknown>): Env {
         `Invalid environment variables:\n  - ${required}: required when MAIL_TRANSPORT=${transport}`,
       );
     }
+  }
+  if (env.GEMINI_API_KEY && !env.GEMINI_MODEL) {
+    throw new Error(
+      'Invalid environment variables:\n  - GEMINI_MODEL: required when GEMINI_API_KEY is set',
+    );
   }
   return env;
 }
