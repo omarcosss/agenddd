@@ -5,10 +5,7 @@ import { tenantScope } from '../../common/tenancy/tenant-scope.js';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '../../config/env.js';
 import { AiError } from '../ai/ai-text-provider.js';
 import { AiService } from '../ai/ai.service.js';
-import {
-  NOTIFICATION_KINDS,
-  type NotificationKind,
-} from '../notifications/notification.entity.js';
+import type { NotificationKind } from '../notifications/notification.entity.js';
 import { Tenant } from '../tenants/tenant.entity.js';
 import { NotificationTemplate } from './notification-template.entity.js';
 import type { NotificationTemplateResponse } from './notification-templates.schemas.js';
@@ -16,6 +13,7 @@ import {
   buildTemplatePrompt,
   generatedTemplatesSchema,
   isAcceptableGenerated,
+  TEMPLATED_KINDS,
   missingVariables,
 } from './template-rules.js';
 
@@ -43,7 +41,7 @@ export class NotificationTemplatesService {
   /** Every kind and language, with the tenant's template where there is one. */
   async list(tenantId: string): Promise<NotificationTemplateResponse[]> {
     const stored = await this.scope(tenantId).find();
-    return NOTIFICATION_KINDS.flatMap((kind) =>
+    return TEMPLATED_KINDS.flatMap((kind) =>
       SUPPORTED_LOCALES.map((locale): NotificationTemplateResponse => {
         const template = stored.find(
           (candidate) => candidate.kind === kind && candidate.locale === locale,
@@ -155,7 +153,7 @@ export class NotificationTemplatesService {
       const generatedAt = new Date();
       let stored = 0;
       for (const { locale, bodies } of results) {
-        for (const kind of NOTIFICATION_KINDS) {
+        for (const kind of TEMPLATED_KINDS) {
           const body = bodies?.[kind];
           const previous = existing.find(
             (template) => template.kind === kind && template.locale === locale,

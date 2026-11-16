@@ -63,7 +63,16 @@
     "tooFar": "Agendamentos podem ser feitos com no máximo {days} dias de antecedência.",
     "alreadyCancelled": "Este agendamento já foi cancelado.",
     "alreadyStarted": "Este agendamento já começou e não pode mais ser alterado.",
-    "changeTooLate": "Remarcações e cancelamentos precisam ser feitos com pelo menos {minutes} minutos de antecedência."
+    "changeTooLate": "Remarcações e cancelamentos precisam ser feitos com pelo menos {minutes} minutos de antecedência.",
+    "resourceRequired": "Escolha quem ou o que vai atender este serviço.",
+    "pickupUnavailable": "Este horário de retirada não está disponível. Escolha outro.",
+    "orderTooSoon": "Esta encomenda leva {hours} horas para ficar pronta. Escolha um horário de retirada mais tarde.",
+    "dayFull": "Este dia não recebe mais encomendas. Escolha outro dia.",
+    "notConfirmed": "Só um agendamento confirmado pode ser remarcado.",
+    "notAwaitingQuote": "Este pedido não está aguardando orçamento.",
+    "quoteNotSent": "Não há orçamento para responder neste pedido.",
+    "quoteExpired": "Este orçamento venceu. Peça um novo.",
+    "notCancellable": "Este pedido não pode mais ser cancelado."
   },
   "category": {
     "notFound": "Categoria não encontrada.",

@@ -30,8 +30,13 @@ export interface ResourceDayResponse {
 }
 
 export interface DashboardStats {
+  /** Confirmed bookings and orders that start on the day. */
   totalBookings: number;
   cancellations: number;
+  /** Confirmed orders to hand over on the day (RF11). */
+  ordersDue: number;
+  /** Requests and quotes still waiting on an answer, whatever their day (RF11). */
+  pendingQuotes: number;
   occupancyPercent: number;
   resources: ResourceDayResponse[];
 }

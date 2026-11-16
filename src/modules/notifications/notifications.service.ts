@@ -32,14 +32,14 @@ interface PendingRow {
   dedupe_key: string;
   booking_status: string;
   starts_at: Date;
-  ends_at: Date;
+  ends_at: Date | null;
   tenant_name: string;
   tenant_timezone: string;
   tenant_locale: string;
-  resource_name: string;
+  resource_name: string | null;
   resource_timezone: string | null;
   service_name: string;
-  price_cents: number;
+  price_cents: number | null;
   currency: string;
   client_name: string;
   recipient_name: string;
@@ -205,14 +205,14 @@ export class NotificationsService {
               b."status" AS booking_status, b."starts_at", b."ends_at",
               t."name" AS tenant_name, t."timezone" AS tenant_timezone, t."default_locale" AS tenant_locale,
               r."name" AS resource_name, r."timezone" AS resource_timezone,
-              s."name" AS service_name, s."price_cents", s."currency",
+              s."name" AS service_name, b."price_cents", b."currency",
               c."name" AS client_name,
               u."name" AS recipient_name, u."email" AS recipient_email, u."locale" AS recipient_locale,
               nt."body" AS template_body
          FROM "notification" n
          JOIN "booking" b ON b."tenant_id" = n."tenant_id" AND b."id" = n."booking_id"
          JOIN "tenant" t ON t."id" = n."tenant_id"
-         JOIN "resource" r ON r."tenant_id" = b."tenant_id" AND r."id" = b."resource_id"
+         LEFT JOIN "resource" r ON r."tenant_id" = b."tenant_id" AND r."id" = b."resource_id"
          JOIN "service" s ON s."tenant_id" = b."tenant_id" AND s."id" = b."service_id"
          JOIN "user" c ON c."id" = b."client_id"
          JOIN "user" u ON u."id" = n."recipient_id"
@@ -323,10 +323,10 @@ function toBookingNotification(
       priceCents: row.price_cents,
       currency: row.currency.trim(),
     },
-    resource: { name: row.resource_name },
+    resource: row.resource_name === null ? null : { name: row.resource_name },
     client: { name: row.client_name },
     startsAt: new Date(row.starts_at),
-    endsAt: new Date(row.ends_at),
+    endsAt: row.ends_at === null ? null : new Date(row.ends_at),
     template: row.template_body,
   };
 }

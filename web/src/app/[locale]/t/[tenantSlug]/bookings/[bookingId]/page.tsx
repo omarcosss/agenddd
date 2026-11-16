@@ -29,7 +29,7 @@ export default async function BookingPage({
     booking.status === 'confirmed' && new Date(booking.startsAt) > new Date();
   const today = todayIn(booking.timezone);
   const availability =
-    changeable && date
+    changeable && date && booking.resource
       ? await api.availability.query(tenant.slug, {
           serviceId: booking.service.id,
           resourceId: booking.resource.id,
@@ -50,15 +50,14 @@ export default async function BookingPage({
         <dt>{t('service')}</dt>
         <dd>{booking.service.name}</dd>
         <dt>{t('resource')}</dt>
-        <dd>{booking.resource.name}</dd>
+        <dd>{booking.resource?.name}</dd>
         <dt>{t('client')}</dt>
         <dd>{booking.client.name}</dd>
         <dt>{t('price')}</dt>
         <dd>
-          <Money
-            cents={booking.service.priceCents}
-            currency={booking.service.currency}
-          />
+          {booking.priceCents === null ? null : (
+            <Money cents={booking.priceCents} currency={booking.currency} />
+          )}
         </dd>
         {booking.cancelledAt ? (
           <>

@@ -217,7 +217,11 @@
     "details": "Details",
     "statuses": {
       "confirmed": "Confirmed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "quote_requested": "Quote requested",
+      "quote_sent": "Quote sent",
+      "declined": "Declined",
+      "expired": "Expired"
     },
     "newTitle": "New booking",
     "noServices": "This business has no services available for booking yet.",

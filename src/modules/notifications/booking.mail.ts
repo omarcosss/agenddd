@@ -27,10 +27,14 @@ export class BookingMail implements Mailable<BookingNotification> {
       timeZone: notification.timeZone,
     }).format(notification.startsAt);
     // RNF07: integer cents, formatted with the ISO currency code.
-    const price = new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: notification.service.currency,
-    }).format(notification.service.priceCents / 100);
+    const { priceCents } = notification.service;
+    const price =
+      priceCents === null
+        ? null
+        : new Intl.NumberFormat(locale, {
+            style: 'currency',
+            currency: notification.service.currency,
+          }).format(priceCents / 100);
 
     return {
       subject: t(`subject.${notification.kind}`, {
@@ -47,14 +51,15 @@ export class BookingMail implements Mailable<BookingNotification> {
               t(`intro.${notification.kind}`),
             ]
         ).map((text) => ({ text })),
+        // Rows without a value (no resource, a price still to be quoted) are left out.
         rows: [
           { label: t('label.business'), value: notification.tenant.name },
           { label: t('label.service'), value: notification.service.name },
-          { label: t('label.resource'), value: notification.resource.name },
+          { label: t('label.resource'), value: notification.resource?.name },
           { label: t('label.client'), value: notification.client.name },
           { label: t('label.when'), value: when },
           { label: t('label.price'), value: price },
-        ],
+        ].filter((row) => row.value),
         footer: t('footer', { business: notification.tenant.name }),
       },
     };
@@ -74,7 +79,7 @@ export class BookingMail implements Mailable<BookingNotification> {
     return renderTemplate(template, {
       cliente: notification.client.name,
       servico: notification.service.name,
-      recurso: notification.resource.name,
+      recurso: notification.resource?.name ?? '',
       data: format({ dateStyle: 'long' }),
       hora: format({ timeStyle: 'short' }),
     })

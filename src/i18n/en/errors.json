@@ -63,7 +63,16 @@
     "tooFar": "Bookings can be made at most {days} days in advance.",
     "alreadyCancelled": "This booking has already been cancelled.",
     "alreadyStarted": "This booking has already started and can no longer be changed.",
-    "changeTooLate": "Changes and cancellations must be made at least {minutes} minutes before the booking starts."
+    "changeTooLate": "Changes and cancellations must be made at least {minutes} minutes before the booking starts.",
+    "resourceRequired": "Choose who or what provides this service.",
+    "pickupUnavailable": "This pickup time is not available. Choose another one.",
+    "orderTooSoon": "This order takes {hours} hours to be ready. Choose a later pickup time.",
+    "dayFull": "This day has no more room for orders. Choose another day.",
+    "notConfirmed": "Only a confirmed booking can be rescheduled.",
+    "notAwaitingQuote": "This booking is not waiting for a quote.",
+    "quoteNotSent": "There is no quote to answer on this booking.",
+    "quoteExpired": "This quote has expired. Ask for a new one.",
+    "notCancellable": "This booking can no longer be cancelled."
   },
   "category": {
     "notFound": "Category not found.",

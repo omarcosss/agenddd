@@ -1,14 +1,36 @@
 import { z } from 'zod';
 import { idSchema, instantSchema } from '../../common/validation/schemas.js';
+import type { PricingType, SchedulingMode } from '../services/service-modes.js';
 
-export const BOOKING_STATUSES = ['confirmed', 'cancelled'] as const;
+/**
+ * `quote_requested` and `quote_sent` hold nothing; `confirmed` holds the
+ * slot or a place in the day's order capacity. The others are final.
+ */
+export const BOOKING_STATUSES = [
+  'quote_requested',
+  'quote_sent',
+  'confirmed',
+  'cancelled',
+  'declined',
+  'expired',
+] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+
+const notesSchema = z.string().trim().max(1000);
 
 export const createBookingSchema = z.object({
   serviceId: idSchema,
-  resourceId: idSchema,
-  /** Must be the start of a free slot, as `GET availability` returns them. */
+  /** Required for a slot service; optional for an order. */
+  resourceId: idSchema.optional(),
+  /**
+   * The start of a free slot, as `GET availability` returns them, or the
+   * pickup time of an order, as `GET order-dates` returns them.
+   */
   startsAt: instantSchema,
+  /** What the client wants: flavours, sizes, how to deliver it. */
+  clientNotes: notesSchema.optional(),
+  /** Staff only: notes the client never sees. */
+  internalNotes: notesSchema.optional(),
   /** Staff only: book on behalf of a member. Everyone else books for themselves. */
   clientId: idSchema.optional(),
 });
@@ -21,8 +43,26 @@ export const rescheduleBookingSchema = z.object({
 });
 export type RescheduleBookingDto = z.infer<typeof rescheduleBookingSchema>;
 
+/** The staff's answer to a request for a quote. Sending it again replaces it. */
+export const sendQuoteSchema = z.object({
+  /** Integer minor units, in the service's currency. */
+  priceCents: z.number().int().min(0).max(100_000_000),
+  message: notesSchema.optional(),
+  /** A new time or pickup date, when the requested one does not suit. */
+  startsAt: instantSchema.optional(),
+  /** Days the client has to accept. Defaults to the tenant's `quoteValidityDays`. */
+  validityDays: z.number().int().min(1).max(90).optional(),
+});
+export type SendQuoteDto = z.infer<typeof sendQuoteSchema>;
+
+export const declineSchema = z.object({
+  /** Why, in a few words. Kept with the quote. */
+  message: notesSchema.optional(),
+});
+export type DeclineDto = z.infer<typeof declineSchema>;
+
 export const listBookingsQuerySchema = z.object({
-  /** Bookings that end after this instant. */
+  /** Bookings that end (or, for orders, start) after this instant. */
   from: instantSchema.optional(),
   /** Bookings that start before this instant. */
   to: instantSchema.optional(),
@@ -31,22 +71,41 @@ export const listBookingsQuerySchema = z.object({
 });
 export type ListBookingsQuery = z.infer<typeof listBookingsQuerySchema>;
 
+/** A price and message sent by the staff, or only the reason they declined a request. */
+export interface QuoteResponse {
+  message: string | null;
+  /** ISO 8601, UTC; `null` when the request was declined without a quote. */
+  quotedAt: string | null;
+  expiresAt: string | null;
+}
+
 export interface BookingResponse {
   id: string;
   status: BookingStatus;
-  /** ISO 8601, UTC. */
+  mode: SchedulingMode;
+  /** ISO 8601, UTC. For an order, the pickup or delivery time. */
   startsAt: string;
-  endsAt: string;
+  /** `null` for an order. */
+  endsAt: string | null;
   /** Zone to display the times in: the resource's, or the tenant's. */
   timezone: string;
   cancelledAt: string | null;
+  /** Copied when booked, or set by the quote; `null` while a quote is pending. */
+  priceCents: number | null;
+  currency: string;
+  clientNotes: string | null;
+  /** Shown to the staff only; `null` for everyone else. */
+  internalNotes: string | null;
+  /** The staff's answer to a quote request, once sent. */
+  quote: QuoteResponse | null;
   service: {
     id: string;
     name: string;
-    durationMinutes: number;
-    priceCents: number;
-    currency: string;
+    durationMinutes: number | null;
+    schedulingMode: SchedulingMode;
+    pricingType: PricingType;
   };
-  resource: { id: string; name: string };
+  /** `null` for an order without a resource. */
+  resource: { id: string; name: string } | null;
   client: { id: string; name: string; email: string | null };
 }

@@ -32,6 +32,8 @@ export const toTenantResponse = (tenant: Tenant): TenantResponse => ({
   slotIntervalMinutes: tenant.slotIntervalMinutes,
   minBookingNoticeMinutes: tenant.minBookingNoticeMinutes,
   maxBookingAdvanceDays: tenant.maxBookingAdvanceDays,
+  orderDailyCapacity: tenant.orderDailyCapacity,
+  quoteValidityDays: tenant.quoteValidityDays,
   toneOfVoice: tenant.toneOfVoice,
   businessDescription: tenant.businessDescription,
   customMessagesEnabled: tenant.customMessagesEnabled,

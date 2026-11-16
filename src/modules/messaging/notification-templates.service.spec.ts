@@ -2,13 +2,13 @@ import { InMemoryManager } from '../../../test/support/in-memory-manager.js';
 import { AppError } from '../../common/errors/app-error.js';
 import type { AiTextProvider } from '../ai/ai-text-provider.js';
 import { AiService } from '../ai/ai.service.js';
-import { NOTIFICATION_KINDS } from '../notifications/notification.entity.js';
 import { Tenant } from '../tenants/tenant.entity.js';
 import { NotificationTemplate } from './notification-template.entity.js';
 import {
   NotificationTemplatesService,
   type MessagingSettings,
 } from './notification-templates.service.js';
+import { TEMPLATED_KINDS } from './template-rules.js';
 import { TONE_INSTRUCTIONS } from './tone.js';
 
 const body = (tag: string) =>
@@ -30,7 +30,7 @@ function answering(overrides: Record<string, string> = {}) {
     return Promise.resolve(
       JSON.stringify({
         ...Object.fromEntries(
-          NOTIFICATION_KINDS.map((kind) => [kind, body(tone)]),
+          TEMPLATED_KINDS.map((kind) => [kind, body(tone)]),
         ),
         ...overrides,
       }),

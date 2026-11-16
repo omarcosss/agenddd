@@ -1,6 +1,6 @@
 import { CACHE_MANAGER, type Cache } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import { tenantScope } from '../../common/tenancy/tenant-scope.js';
 import {
   addDays,
@@ -111,6 +111,7 @@ export class DashboardService {
       .createQueryBuilder(Booking, 'booking')
       .select('booking.resourceId', 'resourceId')
       .addSelect('booking.status', 'status')
+      .addSelect('booking.mode', 'mode')
       .addSelect('COUNT(*)', 'count')
       .where('booking.tenantId = :tenantId', { tenantId: tenant.id })
       .andWhere('booking.startsAt >= :start AND booking.startsAt < :end', {
@@ -119,15 +120,29 @@ export class DashboardService {
       })
       .groupBy('booking.resourceId')
       .addGroupBy('booking.status')
-      .getRawMany<{ resourceId: string; status: string; count: string }>();
-    const countOf = (status: string, resourceId?: string) =>
+      .addGroupBy('booking.mode')
+      .getRawMany<{
+        resourceId: string | null;
+        status: string;
+        mode: string;
+        count: string;
+      }>();
+    const countOf = (
+      status: string,
+      filter: { resourceId?: string; mode?: string } = {},
+    ) =>
       counts
         .filter(
           (row) =>
             row.status === status &&
-            (resourceId === undefined || row.resourceId === resourceId),
+            (filter.resourceId === undefined ||
+              row.resourceId === filter.resourceId) &&
+            (filter.mode === undefined || row.mode === filter.mode),
         )
         .reduce((total, row) => total + Number(row.count), 0);
+    const pendingQuotes = await tenantScope(manager, Booking, tenant.id).count({
+      status: In(['quote_requested', 'quote_sent']),
+    });
 
     const resources = await tenantScope(manager, Resource, tenant.id).find({
       where: { active: true },
@@ -146,12 +161,17 @@ export class DashboardService {
       days.push({
         resourceId: resource.id,
         resourceName: resource.name,
-        bookings: countOf('confirmed', resource.id),
+        bookings: countOf('confirmed', { resourceId: resource.id }),
         open: openWindows(input),
         busy: input.busy,
       });
     }
-    return computeStats(day, days, countOf('cancelled'));
+    return computeStats(day, days, {
+      confirmed: countOf('confirmed'),
+      cancellations: countOf('cancelled'),
+      ordersDue: countOf('confirmed', { mode: 'order' }),
+      pendingQuotes,
+    });
   }
 
   /** The cached text, or a new one. `null` whenever there is no text worth showing. */

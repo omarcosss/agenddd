@@ -9,11 +9,14 @@ export interface BookingNotification {
   timeZone: string;
   recipient: { name: string; email: string };
   tenant: { name: string };
-  service: { name: string; priceCents: number; currency: string };
-  resource: { name: string };
+  /** The booking's price; `null` while a quote is pending. */
+  service: { name: string; priceCents: number | null; currency: string };
+  /** `null` for an order without a resource. */
+  resource: { name: string } | null;
   client: { name: string };
   startsAt: Date;
-  endsAt: Date;
+  /** `null` for an order. */
+  endsAt: Date | null;
   /**
    * The tenant's own text for this kind and language, placeholders not yet
    * filled. Absent: the channel writes the system's default message.

@@ -39,7 +39,7 @@ export async function BookingsTable({
               <DateTime value={booking.startsAt} timeZone={booking.timezone} />
             </td>
             <td>{booking.service.name}</td>
-            <td>{booking.resource.name}</td>
+            <td>{booking.resource?.name}</td>
             <td>{booking.client.name}</td>
             <td>{t(`statuses.${booking.status}`)}</td>
             <td>

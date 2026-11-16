@@ -4,13 +4,21 @@
     "booking_confirmed": "Agendamento confirmado: {service} em {date}",
     "booking_rescheduled": "Agendamento remarcado: {service} em {date}",
     "booking_cancelled": "Agendamento cancelado: {service} em {date}",
-    "booking_reminder": "Lembrete: {service} em {date}"
+    "booking_reminder": "Lembrete: {service} em {date}",
+    "booking_quote_requested": "Pedido de orçamento: {service}",
+    "booking_quote_sent": "Seu orçamento: {service}",
+    "booking_quote_declined": "Orçamento recusado: {service}",
+    "booking_quote_expired": "Orçamento vencido: {service}"
   },
   "intro": {
     "booking_confirmed": "O agendamento abaixo está confirmado.",
     "booking_rescheduled": "O agendamento abaixo foi remarcado para um novo horário.",
     "booking_cancelled": "O agendamento abaixo foi cancelado.",
-    "booking_reminder": "Este é um lembrete do agendamento abaixo."
+    "booking_reminder": "Este é um lembrete do agendamento abaixo.",
+    "booking_quote_requested": "Foi pedido um orçamento para o pedido abaixo.",
+    "booking_quote_sent": "O orçamento do pedido abaixo está pronto.",
+    "booking_quote_declined": "O orçamento do pedido abaixo foi recusado.",
+    "booking_quote_expired": "O orçamento do pedido abaixo venceu sem resposta."
   },
   "label": {
     "business": "Estabelecimento",

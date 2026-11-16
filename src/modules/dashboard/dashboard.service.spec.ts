@@ -20,6 +20,8 @@ const query = { date: '2026-11-16', narrative: true };
 const stats: DashboardStats = {
   totalBookings: 4,
   cancellations: 1,
+  ordersDue: 0,
+  pendingQuotes: 0,
   occupancyPercent: 50,
   resources: [
     {

@@ -71,6 +71,19 @@ Ao fim de cada etapa: `pnpm check` e `pnpm test:e2e` verdes e um commit.
   tempo de produção 0. A listagem agrupa por categoria, na ordem delas, e deixa os sem
   categoria por último. As dicas ignoram preço de orçamento, duração de encomenda e não
   usam preços de referência na mediana.
+- **Etapa 4, encomendas e orçamentos:** `POST bookings` decide pelo serviço (horário,
+  encomenda, orçamento); encomendas validam o horário de retirada contra
+  `computeOrderDates` e a capacidade diária sob `pg_advisory_xact_lock(hashtext(tenant),
+  hashtext(dia))`; rotas `quote`, `quote/accept`, `quote/decline` e `decline`; tarefa de
+  vencimento a cada minuto com `FOR UPDATE SKIP LOCKED` (roda só com
+  `NOTIFICATIONS_WORKER_ENABLED`); resumo do dia com `ordersDue` e `pendingQuotes`.
+  Capacidade e validade do orçamento entram nas configurações do tenant. Decisões: pedir
+  orçamento para um horário já ocupado é recusado na hora (o pedido não reserva, mas
+  precisa ser possível naquele momento); o aceite revalida com as regras de cliente,
+  então uma data marcada pela equipe antes do tempo de produção exige reenvio; aceitar e
+  recusar orçamento é só do cliente do agendamento, mesmo para a equipe; o motivo de uma
+  recusa da equipe fica em `quote_message`. Os eventos de orçamento ainda vão para o
+  cliente e para a equipe toda; a matriz de destinatários entra na etapa 5.
 
 ## Para depois
 

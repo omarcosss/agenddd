@@ -207,7 +207,10 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
         startsAt: at(day, '09:00'),
         endsAt: at(day, '10:00'),
         timezone: 'America/Sao_Paulo',
-        service: { id: salon.service.id, priceCents: 15000, currency: 'BRL' },
+        mode: 'slot',
+        priceCents: 15000,
+        currency: 'BRL',
+        service: { id: salon.service.id, schedulingMode: 'slot' },
         resource: { id: salon.resource.id },
         client: { id: visitor.user.id, name: 'Vera Visitor' },
       });

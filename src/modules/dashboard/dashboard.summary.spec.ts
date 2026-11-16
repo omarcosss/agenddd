@@ -42,12 +42,15 @@ describe('computeStats', () => {
         busy: [],
       },
     ],
-    3,
+    // Two slots and one order without a resource.
+    { confirmed: 3, cancellations: 3, ordersDue: 1, pendingQuotes: 2 },
   );
 
-  it('counts bookings and cancellations', () => {
-    expect(stats.totalBookings).toBe(2);
+  it('counts bookings, orders, quotes and cancellations', () => {
+    expect(stats.totalBookings).toBe(3);
     expect(stats.cancellations).toBe(3);
+    expect(stats.ordersDue).toBe(1);
+    expect(stats.pendingQuotes).toBe(2);
   });
 
   it('computes occupancy per resource and overall, inside the day only', () => {
@@ -95,6 +98,8 @@ describe('narrative', () => {
   const input: NarrativeInput = {
     totalBookings: 7,
     cancellations: 1,
+    ordersDue: 2,
+    pendingQuotes: 3,
     occupancyPercent: 60,
     resources: [
       {

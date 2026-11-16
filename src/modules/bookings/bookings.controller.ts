@@ -16,12 +16,16 @@ import {
 } from '../tenants/tenant-context.js';
 import {
   createBookingSchema,
+  declineSchema,
   listBookingsQuerySchema,
   rescheduleBookingSchema,
+  sendQuoteSchema,
   type BookingResponse,
   type CreateBookingDto,
+  type DeclineDto,
   type ListBookingsQuery,
   type RescheduleBookingDto,
+  type SendQuoteDto,
 } from './bookings.schemas.js';
 import { BookingsService } from './bookings.service.js';
 
@@ -56,9 +60,9 @@ export class BookingsController {
   @Post()
   @TenantAccess('view')
   @ApiOperation({
-    summary: 'Book a free slot (RF06)',
+    summary: 'Book a slot, place an order or ask for a quote (RF06, RF20)',
     description:
-      'Answers 409 `booking.slotUnavailable` when the slot was taken meanwhile. A signed-in user who is not a member becomes a client of the tenant.',
+      'The service decides: a slot needs `resourceId` and a free start; an order needs a pickup time from `GET order-dates`; a service on a quote becomes a request (`quote_requested`) that holds nothing. Answers 409 `booking.slotUnavailable` or `booking.dayFull` when the slot or the day was taken meanwhile. A signed-in user who is not a member becomes a client of the tenant.',
   })
   create(
     @CurrentTenant() context: TenantContext,
@@ -70,7 +74,10 @@ export class BookingsController {
   @Post(':bookingId/reschedule')
   @HttpCode(200)
   @TenantAccess('view')
-  @ApiOperation({ summary: 'Move a booking to another free slot (RF06)' })
+  @ApiOperation({
+    summary:
+      'Move a confirmed booking to another free slot or pickup time (RF06)',
+  })
   reschedule(
     @CurrentTenant() context: TenantContext,
     @Param('bookingId', { schema: idSchema }) bookingId: string,
@@ -82,11 +89,67 @@ export class BookingsController {
   @Post(':bookingId/cancel')
   @HttpCode(200)
   @TenantAccess('view')
-  @ApiOperation({ summary: 'Cancel a booking, which frees its slot (RF06)' })
+  @ApiOperation({
+    summary: 'Cancel a booking or withdraw a request for a quote (RF06)',
+  })
   cancel(
     @CurrentTenant() context: TenantContext,
     @Param('bookingId', { schema: idSchema }) bookingId: string,
   ): Promise<BookingResponse> {
     return this.bookingsService.cancel(context, bookingId);
+  }
+
+  @Post(':bookingId/quote')
+  @HttpCode(200)
+  @TenantAccess('operate')
+  @ApiOperation({
+    summary: 'Send the price of a requested quote, or send it again (RF20)',
+    description:
+      'Moves the booking to `quote_sent`. It holds nothing until the client accepts; it expires after `validityDays` (the tenant default when absent).',
+  })
+  sendQuote(
+    @CurrentTenant() context: TenantContext,
+    @Param('bookingId', { schema: idSchema }) bookingId: string,
+    @Body({ schema: sendQuoteSchema }) body: SendQuoteDto,
+  ): Promise<BookingResponse> {
+    return this.bookingsService.sendQuote(context, bookingId, body);
+  }
+
+  @Post(':bookingId/quote/accept')
+  @HttpCode(200)
+  @TenantAccess('view')
+  @ApiOperation({
+    summary: 'Accept a quote: the booking is confirmed (RF20)',
+    description:
+      'Only the client of the booking. Production time, capacity and the slot are checked again; 409 when the time is no longer available.',
+  })
+  acceptQuote(
+    @CurrentTenant() context: TenantContext,
+    @Param('bookingId', { schema: idSchema }) bookingId: string,
+  ): Promise<BookingResponse> {
+    return this.bookingsService.acceptQuote(context, bookingId);
+  }
+
+  @Post(':bookingId/quote/decline')
+  @HttpCode(200)
+  @TenantAccess('view')
+  @ApiOperation({ summary: 'Decline a quote (RF20)' })
+  declineQuote(
+    @CurrentTenant() context: TenantContext,
+    @Param('bookingId', { schema: idSchema }) bookingId: string,
+  ): Promise<BookingResponse> {
+    return this.bookingsService.declineQuote(context, bookingId);
+  }
+
+  @Post(':bookingId/decline')
+  @HttpCode(200)
+  @TenantAccess('operate')
+  @ApiOperation({ summary: 'Turn down a request for a quote (RF20)' })
+  declineRequest(
+    @CurrentTenant() context: TenantContext,
+    @Param('bookingId', { schema: idSchema }) bookingId: string,
+    @Body({ schema: declineSchema }) body: DeclineDto,
+  ): Promise<BookingResponse> {
+    return this.bookingsService.declineRequest(context, bookingId, body);
   }
 }

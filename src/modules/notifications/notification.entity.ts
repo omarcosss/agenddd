@@ -10,6 +10,10 @@ export const NOTIFICATION_KINDS = [
   'booking_rescheduled',
   'booking_cancelled',
   'booking_reminder',
+  'booking_quote_requested',
+  'booking_quote_sent',
+  'booking_quote_declined',
+  'booking_quote_expired',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

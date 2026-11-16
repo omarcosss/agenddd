@@ -1,6 +1,6 @@
-import { NOTIFICATION_KINDS } from '../notifications/notification.entity.js';
 import {
   BLOCKED_TERMS,
+  TEMPLATED_KINDS,
   INCLUSIVE_RULES,
   TEMPLATE_VARIABLES,
   blockedTermsIn,
@@ -39,7 +39,7 @@ describe('buildTemplatePrompt', () => {
       locale: 'en',
       description: null,
     });
-    for (const kind of NOTIFICATION_KINDS) {
+    for (const kind of TEMPLATED_KINDS) {
       expect(system).toContain(kind);
     }
     for (const name of TEMPLATE_VARIABLES) {

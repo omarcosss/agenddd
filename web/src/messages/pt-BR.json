@@ -217,7 +217,11 @@
     "details": "Detalhes",
     "statuses": {
       "confirmed": "Confirmado",
-      "cancelled": "Cancelado"
+      "cancelled": "Cancelado",
+      "quote_requested": "Orçamento pedido",
+      "quote_sent": "Orçamento enviado",
+      "declined": "Recusado",
+      "expired": "Vencido"
     },
     "newTitle": "Novo agendamento",
     "noServices": "Este estabelecimento ainda não tem serviços disponíveis para agendamento.",

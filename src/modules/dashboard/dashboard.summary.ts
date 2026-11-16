@@ -38,11 +38,22 @@ const minutesOf = (intervals: readonly Interval[]): number =>
 const percent = (part: number, whole: number): number =>
   whole > 0 ? Math.round((part / whole) * 100) : 0;
 
+/** Bookings counted by the database for the day, and quotes waiting on anyone. */
+export interface DayCounts {
+  /** Confirmed bookings and orders that start on the day, with or without a resource. */
+  confirmed: number;
+  cancellations: number;
+  /** Confirmed orders to hand over on the day. */
+  ordersDue: number;
+  /** Requests and quotes not answered yet, whatever their day. */
+  pendingQuotes: number;
+}
+
 /** The numbers of a day. Plain arithmetic over intervals: no model is involved. */
 export function computeStats(
   day: Interval,
   resources: readonly ResourceDay[],
-  cancellations: number,
+  counts: DayCounts,
 ): DashboardStats {
   let openTotal = 0;
   let bookedTotal = 0;
@@ -65,8 +76,10 @@ export function computeStats(
     };
   });
   return {
-    totalBookings: rows.reduce((total, row) => total + row.bookings, 0),
-    cancellations,
+    totalBookings: counts.confirmed,
+    cancellations: counts.cancellations,
+    ordersDue: counts.ordersDue,
+    pendingQuotes: counts.pendingQuotes,
     occupancyPercent: percent(bookedTotal, openTotal),
     resources: rows,
   };
@@ -79,6 +92,8 @@ export function computeStats(
 export interface NarrativeInput {
   totalBookings: number;
   cancellations: number;
+  ordersDue: number;
+  pendingQuotes: number;
   occupancyPercent: number;
   resources: {
     name: string;
@@ -102,6 +117,8 @@ export function toNarrativeInput(
   return {
     totalBookings: stats.totalBookings,
     cancellations: stats.cancellations,
+    ordersDue: stats.ordersDue,
+    pendingQuotes: stats.pendingQuotes,
     occupancyPercent: stats.occupancyPercent,
     resources: stats.resources.map((resource) => ({
       name: resource.resourceName,
@@ -169,6 +186,8 @@ export function isFaithfulNarrative(
   const numbers = new Set([
     input.totalBookings,
     input.cancellations,
+    input.ordersDue,
+    input.pendingQuotes,
     input.occupancyPercent,
     ...input.resources.flatMap((resource) => [
       resource.bookings,

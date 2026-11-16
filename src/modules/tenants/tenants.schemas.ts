@@ -26,6 +26,10 @@ export const createTenantSchema = z.object({
   slotIntervalMinutes: z.number().int().min(5).max(1440).optional(),
   minBookingNoticeMinutes: z.number().int().min(0).max(43_200).optional(),
   maxBookingAdvanceDays: z.number().int().min(1).max(730).optional(),
+  /** Confirmed orders taken per local day; `null` (the default) is no limit. */
+  orderDailyCapacity: z.number().int().min(1).max(10_000).nullable().optional(),
+  /** Days a quote stays open when the staff do not say. Defaults to 7. */
+  quoteValidityDays: z.number().int().min(1).max(90).optional(),
   /** Voice of the generated messages. Defaults to `neutro`. */
   toneOfVoice: z.enum(TONES_OF_VOICE).optional(),
   /** What the business is, in the owner's words; `null` clears it. */
@@ -67,6 +71,8 @@ export interface TenantResponse {
   slotIntervalMinutes: number;
   minBookingNoticeMinutes: number;
   maxBookingAdvanceDays: number;
+  orderDailyCapacity: number | null;
+  quoteValidityDays: number;
   toneOfVoice: ToneOfVoice;
   businessDescription: string | null;
   customMessagesEnabled: boolean;

@@ -1,10 +1,16 @@
 import { z } from 'zod';
 import type { SupportedLocale } from '../../config/env.js';
 import { UNTRUSTED_DATA_RULE, untrusted } from '../ai/prompt.js';
-import {
-  NOTIFICATION_KINDS,
-  type NotificationKind,
-} from '../notifications/notification.entity.js';
+import type { NotificationKind } from '../notifications/notification.entity.js';
+
+/** The kinds a tenant can write or generate its own text for. */
+export const TEMPLATED_KINDS = [
+  'booking_confirmed',
+  'booking_rescheduled',
+  'booking_cancelled',
+  'booking_reminder',
+] as const satisfies readonly NotificationKind[];
+export type TemplatedKind = (typeof TEMPLATED_KINDS)[number];
 import { TONE_INSTRUCTIONS, type ToneOfVoice } from './tone.js';
 
 /** Every template must use all of these, written as `{cliente}`. Same names in every language. */
@@ -24,7 +30,7 @@ const LANGUAGE_NAMES: Record<SupportedLocale, string> = {
   en: 'English',
 };
 
-const KIND_PURPOSES: Record<NotificationKind, string> = {
+const KIND_PURPOSES: Record<TemplatedKind, string> = {
   booking_confirmed: 'confirms a booking that was just made',
   booking_reminder: 'reminds the person of an upcoming booking',
   booking_cancelled: 'tells the person their booking was cancelled',
@@ -43,11 +49,11 @@ export const INCLUSIVE_RULES = [
 /** One body per notification kind, as the model must answer. */
 export const generatedTemplatesSchema = z.object(
   Object.fromEntries(
-    NOTIFICATION_KINDS.map((kind) => [
+    TEMPLATED_KINDS.map((kind) => [
       kind,
       z.string().min(1).max(TEMPLATE_MAX_LENGTH),
     ]),
-  ) as Record<NotificationKind, z.ZodString>,
+  ) as Record<TemplatedKind, z.ZodString>,
 );
 export type GeneratedTemplates = z.infer<typeof generatedTemplatesSchema>;
 
@@ -79,7 +85,7 @@ export function buildTemplatePrompt(input: TemplatePromptInput): {
     `- Plain text only, at most ${TEMPLATE_MAX_LENGTH} characters and 3 sentences per message. No subject line, no signature, no links, no markdown.`,
     UNTRUSTED_DATA_RULE,
     'Answer with a JSON object that has one string per key:',
-    ...NOTIFICATION_KINDS.map((kind) => `- ${kind}: ${KIND_PURPOSES[kind]}.`),
+    ...TEMPLATED_KINDS.map((kind) => `- ${kind}: ${KIND_PURPOSES[kind]}.`),
   ].join('\n');
 
   const prompt = input.description
