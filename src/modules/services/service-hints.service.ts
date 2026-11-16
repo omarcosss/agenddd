@@ -41,11 +41,20 @@ export class ServiceHintsService {
 
   async hints(
     tenantId: string,
-    draft: ServiceHintsDto,
+    input: ServiceHintsDto,
     locale: SupportedLocale,
   ): Promise<ServiceHintResponse[]> {
     const { manager } = this.dataSource;
-    const others = await tenantScope(manager, Service, tenantId).find();
+    // A quote's price is only a reference, and an order has no duration.
+    const draft: ServiceHintsDto = {
+      ...input,
+      priceCents: input.pricingType === 'quote' ? undefined : input.priceCents,
+      durationMinutes:
+        input.schedulingMode === 'order' ? undefined : input.durationMinutes,
+    };
+    const others = await tenantScope(manager, Service, tenantId).find({
+      where: { pricingType: 'fixed' },
+    });
     const findings = ruleFindings(
       draft,
       others

@@ -7,11 +7,9 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export const SCHEDULING_MODES = ['slot', 'order'] as const;
-export type SchedulingMode = (typeof SCHEDULING_MODES)[number];
+import type { PricingType, SchedulingMode } from './service-modes.js';
 
-export const PRICING_TYPES = ['fixed', 'quote'] as const;
-export type PricingType = (typeof PRICING_TYPES)[number];
+export type { PricingType, SchedulingMode } from './service-modes.js';
 
 /** What a client books: has a duration and a price. */
 @Entity('service')

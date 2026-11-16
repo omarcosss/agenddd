@@ -39,7 +39,11 @@
     "notFound": "Serviço não encontrado.",
     "resourceNotFound": "Um dos recursos selecionados não existe.",
     "hasBookings": "Este serviço tem agendamentos e não pode ser excluído. Desative-o.",
-    "notOrder": "Este serviço não é encomendado por data."
+    "notOrder": "Este serviço não é encomendado por data.",
+    "categoryNotFound": "A categoria escolhida não existe.",
+    "priceRequired": "Um serviço de preço fixo precisa de um preço.",
+    "durationRequired": "Um serviço com horário marcado precisa de uma duração.",
+    "resourceRequired": "Um serviço com horário marcado precisa de pelo menos um recurso."
   },
   "template": {
     "missingVariables": "A mensagem precisa conter {variables}."
@@ -60,5 +64,10 @@
     "alreadyCancelled": "Este agendamento já foi cancelado.",
     "alreadyStarted": "Este agendamento já começou e não pode mais ser alterado.",
     "changeTooLate": "Remarcações e cancelamentos precisam ser feitos com pelo menos {minutes} minutos de antecedência."
+  },
+  "category": {
+    "notFound": "Categoria não encontrada.",
+    "nameTaken": "Já existe uma categoria com este nome.",
+    "incompleteOrder": "Envie todas as categorias do estabelecimento, cada uma uma vez."
   }
 }

@@ -39,7 +39,11 @@
     "notFound": "Service not found.",
     "resourceNotFound": "One of the selected resources does not exist.",
     "hasBookings": "This service has bookings and cannot be deleted. Deactivate it instead.",
-    "notOrder": "This service is not ordered by date."
+    "notOrder": "This service is not ordered by date.",
+    "categoryNotFound": "The selected category does not exist.",
+    "priceRequired": "A service with a fixed price needs a price.",
+    "durationRequired": "A service booked at a time needs a duration.",
+    "resourceRequired": "A service booked at a time needs at least one resource."
   },
   "template": {
     "missingVariables": "A message must contain {variables}."
@@ -60,5 +64,10 @@
     "alreadyCancelled": "This booking has already been cancelled.",
     "alreadyStarted": "This booking has already started and can no longer be changed.",
     "changeTooLate": "Changes and cancellations must be made at least {minutes} minutes before the booking starts."
+  },
+  "category": {
+    "notFound": "Category not found.",
+    "nameTaken": "There is already a category with this name.",
+    "incompleteOrder": "Send every category of the business, each once."
   }
 }

@@ -62,6 +62,15 @@ Ao fim de cada etapa: `pnpm check` e `pnpm test:e2e` verdes e um commit.
   recurso; um dia lotado aparece com `remaining: 0` e sem horários. Mudança de
   comportamento: abertura extra do próprio recurso agora vence o bloqueio do próprio
   recurso (regra 5 dos requisitos).
+- **Etapa 3, categorias e serviços:** CRUD de `service-categories` com
+  `PUT service-categories/order` para reordenar (a lista inteira, cada categoria uma vez);
+  excluir categoria deixa os serviços sem categoria (`ON DELETE SET NULL (category_id)`).
+  Serviços ganham modo, tipo de preço, tempo de produção e categoria, com as regras de
+  forma em `service-shape.ts` (erros por campo na criação, erro único na edição, já
+  aplicada sobre o estado combinado). Encomenda grava duração nula e horário marcado grava
+  tempo de produção 0. A listagem agrupa por categoria, na ordem delas, e deixa os sem
+  categoria por último. As dicas ignoram preço de orçamento, duração de encomenda e não
+  usam preços de referência na mediana.
 
 ## Para depois
 

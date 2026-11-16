@@ -123,10 +123,18 @@ describe('ServiceHintsService', () => {
   function setup(generateJson: AiTextProvider['generateJson'] | null) {
     const manager = new InMemoryManager();
     for (const priceCents of [3000, 5000, 8000]) {
-      manager.seed(Service, { tenantId: 'tenant-1', priceCents });
+      manager.seed(Service, {
+        tenantId: 'tenant-1',
+        priceCents,
+        pricingType: 'fixed',
+      });
     }
     // Another tenant's prices must not move the median.
-    manager.seed(Service, { tenantId: 'tenant-2', priceCents: 9_000_000 });
+    manager.seed(Service, {
+      tenantId: 'tenant-2',
+      priceCents: 9_000_000,
+      pricingType: 'fixed',
+    });
     const resource = manager.seed(Resource, {
       tenantId: 'tenant-1',
       type: 'barbeiro',
