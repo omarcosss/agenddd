@@ -31,6 +31,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { mailTransport } from './modules/notifications/mail-transport.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { PublicPageModule } from './modules/public-page/public-page.module.js';
 import { ResourcesModule } from './modules/resources/resources.module.js';
 import { ServicesModule } from './modules/services/services.module.js';
 import { TenantsModule } from './modules/tenants/tenants.module.js';
@@ -117,6 +118,7 @@ type Config = ConfigService<Env, true>;
     TenantsModule,
     ResourcesModule,
     ServicesModule,
+    PublicPageModule,
     AgendaModule,
     AvailabilityModule,
     BookingsModule,

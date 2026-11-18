@@ -22,6 +22,17 @@ export const signInSchema = z.object({
 });
 export type SignInDto = z.infer<typeof signInSchema>;
 
+/**
+ * A new e-mail for the signed-in account. With a password already set, it
+ * is the current one, as proof; an account that signs in by phone only
+ * chooses its first password here, since the e-mail signs in with one.
+ */
+export const changeEmailSchema = z.object({
+  email: z.email(),
+  password: z.string().min(1).max(128),
+});
+export type ChangeEmailDto = z.infer<typeof changeEmailSchema>;
+
 export const startPhoneSchema = z.object({ phone: phoneSchema });
 export type StartPhoneDto = z.infer<typeof startPhoneSchema>;
 

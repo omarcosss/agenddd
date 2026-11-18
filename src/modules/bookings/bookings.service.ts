@@ -129,6 +129,11 @@ export class BookingsService {
       ? (input.clientId ?? context.userId)
       : context.userId;
 
+    // Without a public page the business takes bookings only through its staff.
+    if (!staff && !tenant.publicPageEnabled) {
+      throw AppError.forbidden('tenant.bookingClosed');
+    }
+
     const bookingId = await this.commit(context, async (manager, changed) => {
       const service = await this.loadService(manager, context, input.serviceId);
       if (clientId === context.userId) {

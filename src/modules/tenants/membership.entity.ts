@@ -14,6 +14,10 @@ export class Membership {
   @Column({ type: 'text' })
   role: Role;
 
+  /** Set when the person took the business off their list. */
+  @Column({ type: 'timestamptz', name: 'hidden_at', nullable: true })
+  hiddenAt: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt: Date;
 }

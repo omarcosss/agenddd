@@ -46,6 +46,10 @@ export class AppError extends Error {
     return new AppError(code, HttpStatus.SERVICE_UNAVAILABLE);
   }
 
+  static forbidden(code: ErrorCode) {
+    return new AppError(code, HttpStatus.FORBIDDEN);
+  }
+
   static unauthorized(code: ErrorCode, args?: Record<string, string | number>) {
     return new AppError(code, HttpStatus.UNAUTHORIZED, args);
   }

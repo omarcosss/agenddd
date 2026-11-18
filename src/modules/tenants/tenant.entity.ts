@@ -80,6 +80,10 @@ export class Tenant {
   })
   clientChannelPriority: NotificationChannelName[];
 
+  /** Off: no public booking page, and only the staff create bookings. */
+  @Column({ type: 'boolean', name: 'public_page_enabled', default: true })
+  publicPageEnabled: boolean;
+
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt: Date;
 

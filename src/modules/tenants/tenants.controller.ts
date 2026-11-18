@@ -69,6 +69,27 @@ export class TenantsController {
     return { ...toTenantResponse(tenant), role: context.role };
   }
 
+  @Delete(':tenantSlug')
+  @HttpCode(204)
+  @TenantAccess('administer')
+  @ApiOperation({
+    summary: 'Delete a tenant with all its data, bookings included',
+  })
+  remove(@CurrentTenant() context: TenantContext): Promise<void> {
+    return this.tenantsService.remove(context);
+  }
+
+  @Delete(':tenantSlug/membership')
+  @HttpCode(204)
+  @TenantAccess('view')
+  @ApiOperation({
+    summary:
+      "Leave a tenant: it leaves the caller's list; a client with bookings stays hidden",
+  })
+  leave(@CurrentTenant() context: TenantContext): Promise<void> {
+    return this.tenantsService.leave(context);
+  }
+
   @Get(':tenantSlug/members')
   @TenantAccess('operate')
   @ApiOperation({ summary: 'List the members of a tenant' })

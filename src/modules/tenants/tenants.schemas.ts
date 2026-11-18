@@ -42,6 +42,8 @@ export const createTenantSchema = z.object({
     .optional(),
   /** Whether messages to clients use the tenant's own templates. */
   customMessagesEnabled: z.boolean().optional(),
+  /** Whether the tenant has a public booking page. Defaults to on. */
+  publicPageEnabled: z.boolean().optional(),
 });
 export type CreateTenantDto = z.infer<typeof createTenantSchema>;
 
@@ -76,6 +78,7 @@ export interface TenantResponse {
   toneOfVoice: ToneOfVoice;
   businessDescription: string | null;
   customMessagesEnabled: boolean;
+  publicPageEnabled: boolean;
 }
 
 /** A tenant, with the role the current user has in it (`null` for a visitor). */

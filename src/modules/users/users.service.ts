@@ -127,6 +127,29 @@ export class UsersService {
     });
   }
 
+  /** The password hash of a user, or `null` for one who signs in by phone only. */
+  async findPasswordHash(id: string): Promise<string | null> {
+    const user = await this.users
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.id = :id', { id })
+      .getOne();
+    return user?.passwordHash ?? null;
+  }
+
+  /** Sets the e-mail, and the password when one is given. */
+  async updateEmail(
+    id: string,
+    email: string,
+    passwordHash?: string,
+  ): Promise<UserResponse | null> {
+    await this.users.update(
+      { id },
+      { email: normalizeEmail(email), ...(passwordHash && { passwordHash }) },
+    );
+    return this.findById(id);
+  }
+
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.users.update({ id }, { passwordHash });
   }

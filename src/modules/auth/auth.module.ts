@@ -5,6 +5,7 @@ import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import './auth-types.js';
 import { CredentialsService } from './credentials.service.js';
+import { MeEmailController } from './me-email.controller.js';
 import { MePhoneController } from './me-phone.controller.js';
 import { PhoneAuthController } from './phone-auth.controller.js';
 import { PhoneAuthService } from './phone-auth.service.js';
@@ -15,7 +16,12 @@ import { TypeOrmRefreshTokenStore } from './refresh-token.store.js';
 
 @Module({
   imports: [UsersModule],
-  controllers: [AuthController, PhoneAuthController, MePhoneController],
+  controllers: [
+    AuthController,
+    PhoneAuthController,
+    MePhoneController,
+    MeEmailController,
+  ],
   providers: [
     CredentialsService,
     JwtAuth,

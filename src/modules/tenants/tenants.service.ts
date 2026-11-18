@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository, type EntityManager } from 'typeorm';
 import { AppError } from '../../common/errors/app-error.js';
 import { tenantScope } from '../../common/tenancy/tenant-scope.js';
+import { Booking } from '../bookings/booking.entity.js';
 import { NotificationDestination } from '../notifications/notification-destination.entity.js';
 import { ReminderRule } from '../notifications/reminder-rule.entity.js';
 import { NotificationTemplatesService } from '../messaging/notification-templates.service.js';
@@ -41,6 +42,7 @@ export const toTenantResponse = (tenant: Tenant): TenantResponse => ({
   toneOfVoice: tenant.toneOfVoice,
   businessDescription: tenant.businessDescription,
   customMessagesEnabled: tenant.customMessagesEnabled,
+  publicPageEnabled: tenant.publicPageEnabled,
 });
 
 @Injectable()
@@ -143,6 +145,7 @@ export class TenantsService {
       .createQueryBuilder('membership')
       .innerJoin(Tenant, 'tenant', 'tenant.id = membership.tenantId')
       .where('membership.userId = :userId', { userId })
+      .andWhere('membership.hiddenAt IS NULL')
       .orderBy('tenant.name', 'ASC')
       .select([
         'membership.role AS role',
@@ -232,6 +235,53 @@ export class TenantsService {
   }
 
   /**
+   * The caller takes the business off their list. With no booking of theirs
+   * there the membership goes; otherwise it stays, as a hidden client one,
+   * because those bookings point to it. Either way the business no longer
+   * counts on them as staff, and the last owner cannot leave.
+   */
+  async leave(context: TenantContext): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const scope = tenantScope(manager, Membership, context.tenant.id);
+      const current = await scope.findOne({ userId: context.userId });
+      if (!current || current.hiddenAt) {
+        throw AppError.notFound('member.notFound');
+      }
+      if (current.role === 'owner') {
+        await this.assertAnotherOwner(
+          manager,
+          context.tenant.id,
+          context.userId,
+        );
+      }
+      const booked = await tenantScope(
+        manager,
+        Booking,
+        context.tenant.id,
+      ).exists({ clientId: context.userId });
+      if (booked) {
+        await scope.update(
+          { userId: context.userId },
+          { role: 'client', hiddenAt: new Date() },
+        );
+      } else {
+        await scope.delete({ userId: context.userId });
+      }
+    });
+  }
+
+  /**
+   * Deletes the tenant and everything in it. Bookings go first: they
+   * restrict the resources, services and memberships the tenant cascades to.
+   */
+  async remove(context: TenantContext): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      await manager.delete(Booking, { tenantId: context.tenant.id });
+      await manager.delete(Tenant, { id: context.tenant.id });
+    });
+  }
+
+  /**
    * Makes a signed-in visitor a client of the tenant, which is what booking
    * requires: `booking.client_id` references a membership of the same tenant.
    */
@@ -244,8 +294,9 @@ export class TenantsService {
       .createQueryBuilder()
       .insert()
       .into(Membership)
-      .values({ tenantId, userId, role: 'client' })
-      .orIgnore()
+      .values({ tenantId, userId, role: 'client', hiddenAt: null })
+      // Booking again brings back a business the person had left.
+      .orUpdate(['hidden_at'], ['tenant_id', 'user_id'])
       .execute();
   }
 

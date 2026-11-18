@@ -19,11 +19,14 @@
     "tooManyAttempts": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
     "phoneInvalid": "Este número não pode receber códigos por SMS. Confira e tente de novo.",
     "phoneUnavailable": "O acesso por telefone está indisponível no momento. Tente mais tarde.",
-    "phoneInUse": "Este telefone já pertence a outra conta."
+    "phoneInUse": "Este telefone já pertence a outra conta.",
+    "wrongPassword": "A senha atual está incorreta.",
+    "passwordTooShort": "A senha precisa ter pelo menos 8 caracteres."
   },
   "tenant": {
     "notFound": "Estabelecimento não encontrado.",
-    "slugTaken": "Este endereço já está em uso. Escolha outro."
+    "slugTaken": "Este endereço já está em uso. Escolha outro.",
+    "bookingClosed": "Este estabelecimento não recebe agendamentos online. Fale com ele diretamente."
   },
   "member": {
     "userNotFound": "Nenhum usuário está cadastrado com o e-mail {email}.",

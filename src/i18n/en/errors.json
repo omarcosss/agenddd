@@ -19,11 +19,14 @@
     "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
     "phoneInvalid": "This number cannot receive SMS codes. Check it and try again.",
     "phoneUnavailable": "Sign-in by phone is unavailable right now. Try again later.",
-    "phoneInUse": "This phone number already belongs to another account."
+    "phoneInUse": "This phone number already belongs to another account.",
+    "wrongPassword": "The current password is incorrect.",
+    "passwordTooShort": "The password must be at least 8 characters long."
   },
   "tenant": {
     "notFound": "Business not found.",
-    "slugTaken": "This address is already taken. Choose another one."
+    "slugTaken": "This address is already taken. Choose another one.",
+    "bookingClosed": "This business does not take bookings online. Contact it directly."
   },
   "member": {
     "userNotFound": "No user is registered with the e-mail {email}.",

@@ -13,7 +13,8 @@ import {
 import { lastMigration, revertThrough } from './support/migrations.js';
 
 const FIRST_V2 = 'BusinessHours1790000003000';
-const LAST_V2 = 'BookingScheduledAt1790000007000';
+/** The newest migration: the v2 ones and every one after them. */
+const LATEST = 'MembershipHidden1790000009000';
 
 type Row = Record<string, unknown>;
 
@@ -107,7 +108,7 @@ describe('Migrations of the v2 remodel (RNF14)', () => {
 
   it('comes back up preserving the behaviour of the existing tenant', async () => {
     await test.dataSource.runMigrations();
-    expect(await lastMigration(test.dataSource)).toBe(LAST_V2);
+    expect(await lastMigration(test.dataSource)).toBe(LATEST);
 
     const resources = await query(
       `SELECT "id", "uses_business_hours" FROM "resource" WHERE "tenant_id" = $1 ORDER BY "name"`,
@@ -251,7 +252,7 @@ describe('Migrations of the v2 remodel (RNF14)', () => {
     expect(orders).toHaveLength(0);
 
     await test.dataSource.runMigrations();
-    expect(await lastMigration(test.dataSource)).toBe(LAST_V2);
+    expect(await lastMigration(test.dataSource)).toBe(LATEST);
   });
 
   it('goes down and up on an empty database', async () => {
@@ -260,7 +261,7 @@ describe('Migrations of the v2 remodel (RNF14)', () => {
     );
     await revertThrough(test.dataSource, FIRST_V2);
     await test.dataSource.runMigrations();
-    expect(await lastMigration(test.dataSource)).toBe(LAST_V2);
+    expect(await lastMigration(test.dataSource)).toBe(LATEST);
     expect(await columnsOf('service_category')).toContain('position');
   });
 });
