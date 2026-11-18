@@ -5,6 +5,7 @@ import type {
   ServiceCategoryResponse,
   ServiceResponse,
 } from '@/lib/api';
+import { Alert } from '@/components/ui/Alert';
 import { ModeFields } from './ModeFields';
 import { FieldHints, ServiceHints } from './ServiceHints';
 
@@ -62,6 +63,7 @@ export async function ServiceFields({
           type="radio"
           name="schedulingMode"
           legend={t('mode')}
+          appearance="cards"
           required
           defaultValues={[service?.schedulingMode ?? 'slot']}
           options={[
@@ -73,6 +75,7 @@ export async function ServiceFields({
           type="radio"
           name="pricingType"
           legend={t('pricing')}
+          appearance="cards"
           required
           defaultValues={[service?.pricingType ?? 'fixed']}
           options={[
@@ -96,7 +99,10 @@ export async function ServiceFields({
           step="0.01"
         />
         <FieldHints field="price" />
-        <div data-show-when="schedulingMode:slot">
+        <div
+          className="flex flex-col gap-5"
+          data-show-when="schedulingMode:slot"
+        >
           <Field
             name="durationMinutes"
             type="number"
@@ -107,7 +113,10 @@ export async function ServiceFields({
           />
           <FieldHints field="durationMinutes" />
         </div>
-        <fieldset data-show-when="schedulingMode:order">
+        <fieldset
+          className="grid grid-cols-2 gap-4 max-sm:grid-cols-1 [&>legend]:mb-2 [&>legend]:text-label [&>legend]:font-medium"
+          data-show-when="schedulingMode:order"
+        >
           <legend>{t('productionTime')}</legend>
           <Field
             name="productionTime"
@@ -129,7 +138,7 @@ export async function ServiceFields({
           />
         </fieldset>
         {resources.length === 0 ? (
-          <p>{t('noResources')}</p>
+          <Alert tone="warning">{t('noResources')}</Alert>
         ) : (
           <ChoiceGroup
             type="checkbox"
@@ -142,7 +151,7 @@ export async function ServiceFields({
             }))}
           />
         )}
-        <p>{t('resourcesHint')}</p>
+        <p className="text-label text-ink-muted">{t('resourcesHint')}</p>
       </ModeFields>
     </ServiceHints>
   );

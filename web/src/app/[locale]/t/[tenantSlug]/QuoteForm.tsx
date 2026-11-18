@@ -22,6 +22,8 @@ export async function QuoteForm({
       <ActionForm
         action={sendQuoteAction.bind(null, slug, booking.id, booking.timezone)}
         submitLabel={booking.status === 'quote_sent' ? t('resend') : t('send')}
+        submitIcon="mail"
+        columns={2}
         aria-label={`${t('send')}: ${booking.service.name}`}
       >
         <Field
@@ -61,13 +63,19 @@ export async function QuoteForm({
         />
       </ActionForm>
       {booking.status === 'quote_requested' ? (
-        <ActionForm
-          action={declineRequestAction.bind(null, slug, booking.id)}
-          submitLabel={t('decline')}
-          aria-label={`${t('decline')}: ${booking.service.name}`}
-        >
-          <Field name="message" label={t('declineReason')} maxLength={1000} />
-        </ActionForm>
+        <>
+          <hr className="border-0 border-t border-line" />
+          <ActionForm
+            action={declineRequestAction.bind(null, slug, booking.id)}
+            submitLabel={t('decline')}
+            submitVariant="danger"
+            layout="inline"
+            aria-label={`${t('decline')}: ${booking.service.name}`}
+            confirm={{ title: t('declineConfirm'), body: t('declineBody') }}
+          >
+            <Field name="message" label={t('declineReason')} maxLength={1000} />
+          </ActionForm>
+        </>
       ) : null}
     </>
   );

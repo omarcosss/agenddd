@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { routing } from '@/i18n/routing';
+import { geist, geistMono, geistSerif } from '@/styles/fonts';
+import '@/styles/globals.css';
 
 interface LocaleLayoutProps {
   children: ReactNode;
@@ -28,12 +30,26 @@ export default async function LocaleLayout({
   const t = await getTranslations('common');
 
   return (
-    <html lang={locale}>
+    <html
+      lang={locale}
+      className={`${geist.variable} ${geistSerif.variable} ${geistMono.variable}`}
+    >
       <body>
         <NextIntlClientProvider>
-          <a href="#main">{t('skipToContent')}</a>
+          <a
+            href="#main"
+            className="absolute -top-24 left-4 z-100 rounded-md bg-page px-4 py-3 text-label font-medium text-ink shadow-lg focus:top-4"
+          >
+            {t('skipToContent')}
+          </a>
           <SiteHeader />
-          <main id="main">{children}</main>
+          <main
+            id="main"
+            tabIndex={-1}
+            className="mx-auto flex max-w-480 flex-col gap-8 px-10 pt-2 pb-20 outline-none max-md:px-4 max-md:pt-4 max-md:pb-16"
+          >
+            {children}
+          </main>
         </NextIntlClientProvider>
       </body>
     </html>

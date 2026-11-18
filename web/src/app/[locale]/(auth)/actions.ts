@@ -10,6 +10,7 @@ import {
   type PendingPhone,
 } from '@/lib/auth/pending-phone';
 import { endSession, startSession } from '@/lib/auth/session';
+import { takeReturnTo } from '@/lib/booking/pending-booking';
 import { runAction, text, type FormState } from '@/lib/forms';
 
 /** Read as typed: a password is never trimmed. */
@@ -28,14 +29,24 @@ export async function signInAction(
       password: password(formData),
     });
     await startSession(session);
-    redirect({ href: afterSignIn(session.user), locale: await getLocale() });
+    redirect({
+      href: await afterSignIn(session.user),
+      locale: await getLocale(),
+    });
   });
 }
 
-/** Where someone goes once signed in: whatever their account still lacks, then home. */
-function afterSignIn(user: UserResponse): string {
+/**
+ * Where someone goes once signed in: whatever their account still lacks,
+ * then where they were going (a booking on a public page), or home.
+ */
+async function afterSignIn(user: UserResponse): Promise<string> {
   if (!user.profileComplete) {
     return '/complete-profile';
+  }
+  const returnTo = await takeReturnTo();
+  if (returnTo) {
+    return returnTo;
   }
   // Accounts created by e-mail are asked, once per sign-in, to add a phone.
   return user.phone ? '/' : '/link-phone';
@@ -111,7 +122,7 @@ export async function verifyCodeAction(
       ({ user } = session);
     }
     await clearPendingPhone();
-    redirect({ href: afterSignIn(user), locale });
+    redirect({ href: await afterSignIn(user), locale });
   });
 }
 
@@ -125,7 +136,7 @@ export async function completeProfileAction(
       name: text(formData, 'name'),
       birthDate: text(formData, 'birthDate'),
     });
-    redirect({ href: afterSignIn(user), locale: await getLocale() });
+    redirect({ href: await afterSignIn(user), locale: await getLocale() });
   });
 }
 
@@ -143,7 +154,7 @@ export async function signUpAction(
       locale,
     });
     await startSession(session);
-    redirect({ href: afterSignIn(session.user), locale });
+    redirect({ href: await afterSignIn(session.user), locale });
   });
 }
 

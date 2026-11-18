@@ -28,7 +28,15 @@
       "notFoundBody": "The page you are looking for does not exist or you do not have access to it.",
       "backHome": "Back to start"
     },
-    "range": "<start></start> to <end></end>"
+    "range": "<start></start> to <end></end>",
+    "back": "Back",
+    "calendar": {
+      "label": "Pick a day"
+    },
+    "removeConfirm": "Remove {name}?",
+    "cannotUndo": "This cannot be undone.",
+    "close": "Close",
+    "moreInfo": "More information"
   },
   "nav": {
     "main": "Main",
@@ -44,7 +52,10 @@
     "resources": "Resources",
     "services": "Services",
     "settings": "Settings",
-    "quotes": "Quotes"
+    "switchBusiness": "Switch business",
+    "newBusiness": "New business",
+    "quotes": "Quotes",
+    "myBookings": "My bookings"
   },
   "roles": {
     "owner": "Owner",
@@ -74,7 +85,7 @@
     "hasAccount": "Already have an account?",
     "emailSignInTitle": "Sign in with e-mail",
     "phone": "Phone",
-    "phoneHint": "With area code, such as (82) 99999-9999. We will send a code by SMS.",
+    "phoneHint": "Enter your phone with area code to receive your access code.",
     "sendCode": "Send code",
     "useEmail": "Sign in with e-mail and password",
     "usePhone": "Sign in with phone",
@@ -94,7 +105,12 @@
     "continue": "Continue",
     "linkPhoneTitle": "Add your phone",
     "linkPhoneIntro": "Your phone becomes the main way to sign in. Your e-mail and password keep working.",
-    "skip": "Not now"
+    "skip": "Not now",
+    "identTitle": "Identification",
+    "tabSignUp": "Sign up",
+    "or": "or",
+    "codeLabel": "Enter the code",
+    "phonePlaceholder": "(00) 00000-0000"
   },
   "home": {
     "title": "Online scheduling",
@@ -107,39 +123,95 @@
     "openBusiness": "Open a business",
     "openBusinessHint": "The address the business gave you, such as studio-demo.",
     "address": "Address",
-    "open": "Open"
+    "open": "Open",
+    "heroTitle": "Your week, booked.",
+    "businessesIntro": "Open a business to see its bookings, or book a time.",
+    "pickerTitle": "Choose a business",
+    "pickerRun": "Businesses you run",
+    "pickerBook": "Where you book"
   },
   "account": {
     "title": "Account",
     "locale": "Language of e-mails",
     "localeDefault": "Use the language of each business",
     "timezone": "Time zone",
-    "timezoneHint": "IANA name, such as America/Sao_Paulo. Leave empty to use the time zone of each business.",
+    "timezoneHint": "The time zone you see times in. Without a choice, each business's time zone applies.",
     "phone": "Phone",
     "noPhone": "No verified phone.",
-    "addPhone": "Add a phone"
+    "addPhone": "Add a phone",
+    "tabProfile": "Profile",
+    "tabPreferences": "Preferences",
+    "tabBusinesses": "Businesses",
+    "tabAbout": "About",
+    "noEmail": "No e-mail on file.",
+    "languageHint": "The language of agenddd's screens in this browser.",
+    "ownedTitle": "My businesses",
+    "ownedHint": "The ones you created and run as owner.",
+    "ownedEmpty": "You haven't created a business yet.",
+    "createBusiness": "Create a business",
+    "manage": "Settings",
+    "delete": "Delete",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "The business goes offline with everything in it: services, resources, team and every booking, upcoming ones included. Clients are not notified. This cannot be undone.",
+    "deleteTypeName": "Type {name} to confirm",
+    "deleteConfirm": "Delete forever",
+    "deleteNameMismatch": "The name doesn't match. Type it exactly as in the title.",
+    "deleted": "Business deleted.",
+    "visitedTitle": "Where you book or work",
+    "visitedHint": "Other people's businesses where you are a client or on the team.",
+    "visitedEmpty": "You haven't booked with any business yet.",
+    "leave": "Remove from list",
+    "leaveTitle": "Remove {name} from your list?",
+    "leaveBody": "It stops showing for you. Your bookings there still stand, and booking again brings it back to the list.",
+    "leaveBodyStaff": "You leave the team and lose access to its schedule. To come back, an owner has to add you again.",
+    "left": "Business removed from your list.",
+    "aboutBody": "Online booking for businesses that work by appointment or by order.",
+    "aboutVersion": "Version {version}",
+    "aboutTutorials": "Tutorials",
+    "aboutTutorialsBody": "Short guides to set up a business and take its first bookings.",
+    "aboutCredits": "Credits",
+    "soon": "Coming soon",
+    "change": "Change",
+    "addEmail": "Add e-mail",
+    "changeEmailTitle": "Change e-mail",
+    "addEmailTitle": "Add an e-mail",
+    "changeEmailBody": "You will sign in with the new e-mail and the same password. Booking notices go to it as well.",
+    "addEmailBody": "With an e-mail and a password, you can also sign in without the SMS code.",
+    "newEmail": "New e-mail",
+    "currentPassword": "Current password",
+    "newPassword": "Choose a password",
+    "newPasswordHint": "At least 8 characters.",
+    "emailChanged": "E-mail updated.",
+    "changePhoneTitle": "Change phone",
+    "changePhoneBody": "We send an SMS code to the new number. Once you confirm it, it becomes the account's phone.",
+    "newPhone": "New phone",
+    "timezoneDefault": "Use each business's time zone",
+    "aboutCreditsAlt": "Made by the author of agenddd"
   },
   "tenant": {
     "newTitle": "Create a business",
     "settingsTitle": "Settings",
     "name": "Name",
-    "slug": "Address",
-    "slugHint": "Lowercase letters, digits and hyphens. It cannot be changed later.",
+    "slug": "Booking address",
+    "slugHint": "Clients book at /b/ followed by this address, like /b/studio-demo. Use lowercase letters, numbers and hyphens, at least 3 characters. It can't be changed later, so choose carefully.",
     "timezone": "Time zone",
-    "timezoneHint": "IANA name, such as America/Sao_Paulo.",
+    "timezoneHint": "Where the business is located. Opening hours and bookings follow this time zone.",
     "currency": "Currency",
-    "currencyHint": "ISO 4217 code, such as BRL or USD.",
+    "currencyHint": "The currency your prices are shown in.",
     "defaultLocale": "Default language",
-    "slotInterval": "Interval between slot starts (minutes)",
-    "minNotice": "Minimum notice for clients (minutes)",
-    "minNoticeHint": "How long before the start a client may still book, reschedule or cancel.",
-    "maxAdvance": "How far ahead clients may book (days)",
+    "slotInterval": "Time between start times (minutes)",
+    "minNotice": "Minimum notice (minutes)",
+    "minNoticeHint": "How long before the start clients can still book, reschedule or cancel.",
+    "maxAdvance": "How far ahead clients can book (days)",
     "yourRole": "Your role: {role}",
+    "greetingMorning": "Good morning, {name}",
+    "greetingAfternoon": "Good afternoon, {name}",
+    "greetingEvening": "Good evening, {name}",
     "upcoming": "Upcoming bookings",
     "allBookings": "All bookings",
     "messagesLegend": "Messages to clients (optional)",
     "toneOfVoice": "Tone of voice",
-    "toneHint": "Sets how confirmation, reminder, cancellation and rescheduling notices are written. The examples are only suggestions.",
+    "toneHint": "How confirmations, reminders and changes sound to clients. The examples are only suggestions.",
     "tones": {
       "formal": "Formal (e.g. clinic, medical office, law firm)",
       "neutro": "Neutral (e.g. repair shop, technical support, general services)",
@@ -147,16 +219,23 @@
       "descontraido_acolhedor": "Casual and warm (e.g. beauty salon, pilates studio, spa)"
     },
     "businessDescription": "Business description",
-    "businessDescriptionHint": "Optional, up to 300 characters. Adjusts the vocabulary of the messages.",
+    "businessDescriptionHint": "Up to 300 characters. Shown on your booking page and used to shape the wording of messages.",
     "customMessages": "Use custom messages",
-    "customMessagesHint": "When off, every notice uses the system default text.",
+    "customMessagesHint": "When off, clients get the standard text for every message.",
     "settingsSections": "Settings sections",
     "businessHoursLink": "Opening hours",
     "notificationsLink": "Notifications and reminders",
     "orderDailyCapacity": "Orders per day",
-    "orderDailyCapacityHint": "How many confirmed orders the establishment takes per day. Leave empty for no limit.",
+    "orderDailyCapacityHint": "The most confirmed orders you take in one day. Leave empty for no limit.",
     "quoteValidityDays": "Quote validity (days)",
-    "quoteValidityDaysHint": "Used when the staff do not set another."
+    "quoteValidityDaysHint": "How long a quote stays open for the client to accept. You can set another time on each quote.",
+    "generalTitle": "Business details",
+    "newIntro": "Set up the basics now. Everything except the address can be changed later in Settings.",
+    "slotIntervalHint": "With 30, clients see 9:00, 9:30, 10:00 and so on.",
+    "groupBasics": "Basics",
+    "groupRules": "Booking rules",
+    "groupOrders": "Orders and quotes",
+    "groupMessages": "Messages to clients"
   },
   "members": {
     "title": "Members",
@@ -164,7 +243,8 @@
     "email": "E-mail",
     "role": "Role",
     "addTitle": "Add a member",
-    "addHint": "The person must already have an account."
+    "addHint": "The person must already have an account.",
+    "removeBody": "They lose access to this business. This cannot be undone."
   },
   "resources": {
     "title": "Resources",
@@ -186,7 +266,8 @@
     "useBusinessHours": "Use the establishment hours",
     "useOwnHours": "Hours of its own",
     "workingHoursInherited": "This resource uses the establishment hours. The hours below only apply if you choose \"Hours of its own\". Saving hours here makes that switch.",
-    "exceptionsHint": "They apply to this resource only. An extra opening of the resource applies even on days the establishment blocked."
+    "exceptionsHint": "They apply to this resource only. An extra opening of the resource applies even on days the establishment blocked.",
+    "deleteConfirm": "Delete {name}?"
   },
   "services": {
     "title": "Services",
@@ -231,7 +312,8 @@
     "from": "From",
     "uncategorized": "No category",
     "manageCategories": "Categories",
-    "time": "Time"
+    "time": "Time",
+    "deleteConfirm": "Delete {name}?"
   },
   "bookings": {
     "title": "Bookings",
@@ -289,7 +371,22 @@
     "internalNotes": "Internal notes",
     "withdrawTitle": "Withdraw the request",
     "withdrawHint": "The request for a quote is closed. This cannot be undone.",
-    "withdraw": "Withdraw"
+    "withdraw": "Withdraw",
+    "chooseService": "Choose a service",
+    "chooseServiceHint": "Pick what you want to book to see the open times.",
+    "changeService": "Change service",
+    "pickDay": "Pick a day",
+    "filterLabel": "Bookings to show",
+    "filterUpcoming": "Upcoming",
+    "filterAll": "All",
+    "dayParts": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "cancelConfirm": "Cancel this booking?",
+    "withdrawConfirm": "Withdraw this request?",
+    "timesCount": "{count, plural, one {# time} other {# times}}"
   },
   "templates": {
     "title": "Messages",
@@ -345,7 +442,9 @@
     },
     "startsAt": "Starts",
     "endsAt": "Ends",
-    "reason": "Reason"
+    "reason": "Reason",
+    "removeConfirm": "Remove this exception?",
+    "closed": "Closed"
   },
   "businessHours": {
     "title": "Opening hours",
@@ -382,7 +481,8 @@
       "email": "E-mail",
       "sms": "SMS",
       "whatsapp": "WhatsApp"
-    }
+    },
+    "removeReminderConfirm": "Remove this reminder?"
   },
   "categories": {
     "title": "Service categories",
@@ -416,6 +516,56 @@
     "answerHint": "Accepting holds the time if it is still free.",
     "accept": "Accept",
     "refuse": "Decline",
-    "formTitle": "Answer the request"
+    "formTitle": "Answer the request",
+    "refuseConfirm": "Decline this quote?",
+    "refuseBody": "The request is closed and the time is not held. This cannot be undone.",
+    "declineConfirm": "Decline this request?",
+    "declineBody": "The client is told the request was declined. This cannot be undone."
+  },
+  "publicPage": {
+    "steps": {
+      "label": "Booking steps",
+      "service": "Service",
+      "time": "Time",
+      "confirm": "Confirmation"
+    },
+    "noServices": "This business has no services to book yet.",
+    "chooseServiceHint": "Choose what you want to book. You will only need to identify yourself at the end.",
+    "otherServices": "Other services",
+    "continue": "Continue",
+    "summaryTitle": "Your booking",
+    "changeTime": "Change time",
+    "with": "With",
+    "slotTaken": "This time was just taken. Choose another one.",
+    "confirmTitle": "Confirm",
+    "confirming": "Confirming your booking...",
+    "bookingAs": "You are booking as {name}.",
+    "identifyHint": "To confirm, sign in or create an account. You come straight back here and the booking is confirmed.",
+    "confirm": "Confirm booking",
+    "share": {
+      "title": "Your booking page",
+      "share": "Share",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyPrompt": "Copy the link to your page:"
+    },
+    "settings": {
+      "title": "Public page",
+      "description": "A page where your clients choose the service and the time and book by themselves.",
+      "label": "Public page on",
+      "onHint": "Anyone with the link can see your services and book.",
+      "offHint": "The page is off: only your team creates bookings, from the dashboard."
+    }
+  },
+  "client": {
+    "myBookings": "My bookings",
+    "nextBooking": "Next booking",
+    "upcoming": "Upcoming",
+    "requests": "Quote requests",
+    "history": "History",
+    "answerNeeded": "Waiting for your answer",
+    "cannotBook": "This business does not take online bookings. Contact them to book.",
+    "details": "View details",
+    "none": "You have no bookings yet."
   }
 }

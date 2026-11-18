@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useState } from 'react';
+import { Alert } from '@/components/ui/Alert';
+import { Spinner } from '@/components/ui/Icon';
 import { initialFormState, type FormAction } from '@/lib/form-state';
 
 interface ResendCodeProps {
@@ -33,17 +35,35 @@ export function ResendCode({ action, resendAt, label }: ResendCodeProps) {
 
   const waiting = seconds === null || seconds > 0;
   return (
-    <form action={formAction} data-resend-code>
+    <form
+      action={formAction}
+      className="-mt-3 flex flex-col gap-1"
+      data-resend-code
+    >
       {state.message ? (
-        <p role={state.status === 'error' ? 'alert' : 'status'}>
+        <Alert
+          tone={state.status === 'error' ? 'danger' : 'success'}
+          role={state.status === 'error' ? 'alert' : 'status'}
+        >
           {state.message}
-        </p>
+        </Alert>
       ) : null}
-      <button type="submit" disabled={waiting || pending} aria-busy={pending}>
+      <button
+        type="submit"
+        disabled={waiting || pending}
+        aria-busy={pending}
+        className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md font-medium text-brand outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-45 disabled:no-underline"
+      >
+        {pending ? <Spinner /> : null}
         {label}
       </button>
       {seconds !== null && seconds > 0 ? (
-        <p data-resend-countdown>{t('resendIn', { seconds })}</p>
+        <p
+          data-resend-countdown
+          className="text-center text-label text-ink-muted tabular-nums"
+        >
+          {t('resendIn', { seconds })}
+        </p>
       ) : null}
     </form>
   );

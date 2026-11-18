@@ -11,12 +11,18 @@ export async function PhoneForm({ mode }: { mode: PendingPhone['mode'] }) {
     <ActionForm
       action={startPhoneAction.bind(null, mode)}
       submitLabel={t('sendCode')}
+      submitSize="lg"
+      fullWidthSubmit
+      className="gap-8"
     >
       <Field
+        variant="auth"
+        icon="phone"
         name="phone"
         type="tel"
         label={t('phone')}
         hint={t('phoneHint')}
+        placeholder={t('phonePlaceholder')}
         autoComplete="tel"
         inputMode="tel"
         maxLength={32}

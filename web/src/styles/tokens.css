@@ -1,0 +1,123 @@
+/*
+ * agenddd design tokens, generated from the design system tokens.json, plus
+ * the surface tokens of the app (page, card, field). Light by default; dark
+ * follows the OS unless data-theme says otherwise. Tailwind reads them
+ * through @theme in globals.css.
+ */
+:root {
+  color-scheme: light;
+  --ag-canvas: #f7f7f8;
+  --ag-surface: #ffffff;
+  --ag-surface-sunken: #f2f2f4;
+  --ag-line: #e7e7ea;
+  --ag-line-strong: #c9c9cf;
+  --ag-ink: #17171a;
+  --ag-ink-muted: #5e5e66;
+  --ag-ink-subtle: #8e8e96;
+  --ag-brand: #fe3c40;
+  --ag-brand-hover: #ec2d32;
+  --ag-brand-pressed: #d2242a;
+  --ag-brand-ink: #d11a20;
+  --ag-brand-soft: #fff0f0;
+  --ag-on-brand: #ffffff;
+  --ag-focus: var(--ag-brand);
+  --ag-success: #0f7a55;
+  --ag-success-soft: #e7f6ef;
+  --ag-warning: #995500;
+  --ag-warning-soft: #fff5e1;
+  --ag-danger: #b3261e;
+  --ag-danger-soft: #fdecea;
+  --ag-info: #1f5fd1;
+  --ag-info-soft: #eaf1fe;
+  --ag-overlay: rgba(14, 14, 16, 0.48);
+  --ag-page: #ffffff;
+  --ag-card: #f7f7f8;
+  --ag-card-hover: #f0f0f2;
+  --ag-field: #ffffff;
+  --ag-field-hover: #f7f7f8;
+  --ag-danger-soft-hover: #fadad6;
+  --ag-brand-soft-hover: #ffe3e3;
+  --ag-shadow-sm: 0 1px 2px rgba(23, 23, 26, 0.06);
+  --ag-shadow-md:
+    0 4px 16px rgba(23, 23, 26, 0.06), 0 1px 3px rgba(23, 23, 26, 0.05);
+  --ag-shadow-lg:
+    0 16px 48px rgba(23, 23, 26, 0.12), 0 2px 6px rgba(23, 23, 26, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --ag-canvas: #0e0e10;
+    --ag-surface: #17171a;
+    --ag-surface-sunken: #1f1f23;
+    --ag-line: #2a2a2f;
+    --ag-line-strong: #45454d;
+    --ag-ink: #f4f4f5;
+    --ag-ink-muted: #a1a1aa;
+    --ag-ink-subtle: #6b6b74;
+    --ag-brand: #fe3c40;
+    --ag-brand-hover: #ff5559;
+    --ag-brand-pressed: #e8353a;
+    --ag-brand-ink: #ff7a7d;
+    --ag-brand-soft: #33171a;
+    --ag-on-brand: #ffffff;
+    --ag-focus: var(--ag-brand);
+    --ag-success: #3dd68c;
+    --ag-success-soft: #10291f;
+    --ag-warning: #f5b544;
+    --ag-warning-soft: #2d220f;
+    --ag-danger: #ff8a80;
+    --ag-danger-soft: #36191a;
+    --ag-info: #86aeff;
+    --ag-info-soft: #152036;
+    --ag-overlay: rgba(0, 0, 0, 0.64);
+    --ag-page: #0e0e10;
+    --ag-card: #17171a;
+    --ag-card-hover: #1f1f23;
+    --ag-field: #0e0e10;
+    --ag-field-hover: #17171a;
+    --ag-danger-soft-hover: #45201f;
+    --ag-brand-soft-hover: #40191c;
+    --ag-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --ag-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --ag-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ag-canvas: #0e0e10;
+  --ag-surface: #17171a;
+  --ag-surface-sunken: #1f1f23;
+  --ag-line: #2a2a2f;
+  --ag-line-strong: #45454d;
+  --ag-ink: #f4f4f5;
+  --ag-ink-muted: #a1a1aa;
+  --ag-ink-subtle: #6b6b74;
+  --ag-brand: #fe3c40;
+  --ag-brand-hover: #ff5559;
+  --ag-brand-pressed: #e8353a;
+  --ag-brand-ink: #ff7a7d;
+  --ag-brand-soft: #33171a;
+  --ag-on-brand: #ffffff;
+  --ag-focus: var(--ag-brand);
+  --ag-success: #3dd68c;
+  --ag-success-soft: #10291f;
+  --ag-warning: #f5b544;
+  --ag-warning-soft: #2d220f;
+  --ag-danger: #ff8a80;
+  --ag-danger-soft: #36191a;
+  --ag-info: #86aeff;
+  --ag-info-soft: #152036;
+  --ag-overlay: rgba(0, 0, 0, 0.64);
+  --ag-page: #0e0e10;
+  --ag-card: #17171a;
+  --ag-card-hover: #1f1f23;
+  --ag-field: #0e0e10;
+  --ag-field-hover: #17171a;
+  --ag-danger-soft-hover: #45201f;
+  --ag-brand-soft-hover: #40191c;
+  --ag-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ag-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --ag-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+}

@@ -1,17 +1,26 @@
 import { getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { Field } from '@/components/form/Field';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { Link } from '@/i18n/navigation';
 import { signUpAction } from '../actions';
+import { AuthHeader } from '../AuthHeader';
+import { AuthTabs } from '../AuthTabs';
 
 export default async function SignUpPage() {
   const t = await getTranslations('auth');
   return (
     <>
-      <PageHeader title={t('signUpTitle')} />
-      <ActionForm action={signUpAction} submitLabel={t('submitSignUp')}>
+      <AuthHeader title={t('identTitle')} backHref="/sign-in" />
+      <AuthTabs active="signup" />
+      <ActionForm
+        action={signUpAction}
+        submitLabel={t('submitSignUp')}
+        submitSize="lg"
+        fullWidthSubmit
+        className="gap-8"
+      >
         <Field
+          variant="auth"
+          icon="user"
           name="name"
           label={t('name')}
           autoComplete="name"
@@ -19,6 +28,8 @@ export default async function SignUpPage() {
           minLength={2}
         />
         <Field
+          variant="auth"
+          icon="mail"
           name="email"
           type="email"
           label={t('email')}
@@ -26,6 +37,8 @@ export default async function SignUpPage() {
           required
         />
         <Field
+          variant="auth"
+          icon="lock"
           name="password"
           type="password"
           label={t('password')}
@@ -35,9 +48,6 @@ export default async function SignUpPage() {
           minLength={8}
         />
       </ActionForm>
-      <p>
-        {t('hasAccount')} <Link href="/sign-in">{t('submitSignIn')}</Link>
-      </p>
     </>
   );
 }

@@ -30,31 +30,58 @@ export async function ExceptionsSection({
   const t = await getTranslations('schedule');
   const tCommon = await getTranslations('common');
   return (
-    <Section title={title}>
-      <p>{hint}</p>
+    <Section title={title} description={hint}>
       {exceptions.length === 0 ? (
-        <EmptyState>{t('noExceptions')}</EmptyState>
+        <EmptyState icon="calendar" compact>
+          {t('noExceptions')}
+        </EmptyState>
       ) : (
-        <ul>
+        <ul className="flex flex-col divide-y divide-line">
           {exceptions.map((exception) => (
-            <li key={exception.id} data-exception-type={exception.type}>
-              {t(`exceptionTypes.${exception.type}`)}:{' '}
-              <TimeRange
-                start={exception.startsAt}
-                end={exception.endsAt}
-                timeZone={timeZone}
-              />
-              {exception.reason ? ` (${exception.reason})` : null}
-              <ActionForm
-                action={removeAction(exception.id)}
-                submitLabel={tCommon('remove')}
-              />
+            <li
+              key={exception.id}
+              className="flex min-w-0 items-center gap-4 py-4 first:pt-0 last:pb-0 max-sm:flex-wrap"
+              data-exception-type={exception.type}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="font-medium tabular-nums">
+                  <TimeRange
+                    start={exception.startsAt}
+                    end={exception.endsAt}
+                    timeZone={timeZone}
+                  />
+                </p>
+                <p className="flex flex-wrap gap-x-3 text-label text-ink-muted">
+                  <span>{t(`exceptionTypes.${exception.type}`)}</span>
+                  {exception.reason ? <span>{exception.reason}</span> : null}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2 max-sm:w-full">
+                <ActionForm
+                  action={removeAction(exception.id)}
+                  submitLabel={tCommon('remove')}
+                  submitVariant="danger"
+                  submitIcon="trash"
+                  iconOnly
+                  confirm={{
+                    title: t('removeConfirm'),
+                    body: tCommon('cannotUndo'),
+                  }}
+                />
+              </div>
             </li>
           ))}
         </ul>
       )}
-      <h3>{t('addException')}</h3>
-      <ActionForm action={addAction} submitLabel={tCommon('add')}>
+      <hr className="border-0 border-t border-line" />
+      <h3 className="text-title font-semibold">{t('addException')}</h3>
+      <ActionForm
+        action={addAction}
+        submitLabel={tCommon('add')}
+        submitVariant="secondary"
+        submitIcon="plus"
+        columns={2}
+      >
         <SelectField
           name="type"
           label={t('exceptionType')}
@@ -63,6 +90,7 @@ export async function ExceptionsSection({
             { value: 'extra', label: t('exceptionTypes.extra') },
           ]}
         />
+        <Field name="reason" label={t('reason')} maxLength={200} />
         <Field
           name="startsAt"
           type="datetime-local"
@@ -75,7 +103,6 @@ export async function ExceptionsSection({
           label={t('endsAt')}
           required
         />
-        <Field name="reason" label={t('reason')} maxLength={200} />
       </ActionForm>
     </Section>
   );

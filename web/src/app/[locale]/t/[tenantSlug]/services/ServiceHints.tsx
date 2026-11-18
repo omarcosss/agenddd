@@ -1,5 +1,6 @@
 'use client';
 
+import { SparklesIcon } from '@heroicons/react/24/outline';
 import {
   createContext,
   useContext,
@@ -9,6 +10,7 @@ import {
   type FocusEvent,
   type ReactNode,
 } from 'react';
+import { buttonStyles } from '@/components/ui/styles';
 import type { ServiceHintResponse } from '@/lib/api/types';
 import { serviceHintsAction } from '../actions';
 
@@ -114,7 +116,7 @@ export function ServiceHints({
         dismissLabel,
       }}
     >
-      <div onBlur={onBlur} data-service-hints>
+      <div onBlur={onBlur} className="flex flex-col gap-5" data-service-hints>
         {children}
       </div>
     </HintsContext>
@@ -126,14 +128,27 @@ export function FieldHints({ field }: { field: string }) {
   const { hints, dismiss, dismissLabel } = useContext(HintsContext);
   const mine = hints.filter((hint) => FIELD_NAMES[hint.field] === field);
   return (
-    <div aria-live="polite" data-field-hints={field}>
+    <div
+      aria-live="polite"
+      className="flex flex-col gap-2 empty:hidden"
+      data-field-hints={field}
+    >
       {mine.map((hint) => (
-        <p key={keyOf(hint)} data-hint={hint.type}>
-          <small>{hint.message}</small>{' '}
-          <button type="button" onClick={() => dismiss(hint)}>
+        <div
+          key={keyOf(hint)}
+          data-hint={hint.type}
+          className="flex items-center gap-3 rounded-md bg-info-soft px-5 py-3 text-label text-ink"
+        >
+          <SparklesIcon className="size-5 shrink-0 text-info" aria-hidden />
+          <p className="min-w-0 flex-1">{hint.message}</p>
+          <button
+            type="button"
+            className={buttonStyles({ variant: 'ghost', size: 'sm' })}
+            onClick={() => dismiss(hint)}
+          >
             {dismissLabel}
           </button>
-        </p>
+        </div>
       ))}
     </div>
   );

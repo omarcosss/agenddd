@@ -1,12 +1,15 @@
 import { getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { CheckboxField, ChoiceGroup, Field } from '@/components/form/Field';
+import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
+import { Alert } from '@/components/ui/Alert';
 import { ExceptionsSection } from '@/components/schedule/ExceptionsSection';
 import { WeeklyHoursFields } from '@/components/schedule/WeeklyHoursFields';
 import { api } from '@/lib/api';
-import { getTenant, orNotFound } from '@/lib/api/loaders';
+import { orNotFound } from '@/lib/api/loaders';
+import { requireStaff } from '@/lib/auth/staff';
 import {
   createExceptionAction,
   deleteResourceAction,
@@ -23,7 +26,8 @@ export default async function ResourcePage({
   const { tenantSlug, resourceId } = await params;
   const t = await getTranslations('resources');
   const tCommon = await getTranslations('common');
-  const tenant = await getTenant(tenantSlug);
+  const tNav = await getTranslations('nav');
+  const tenant = await requireStaff(tenantSlug);
   const resource = await orNotFound(api.resources.get(tenant.slug, resourceId));
   const [hours, exceptions] = await orNotFound(
     Promise.all([
@@ -36,12 +40,25 @@ export default async function ResourcePage({
 
   return (
     <>
-      <PageHeader title={resource.name} description={resource.type} />
+      <PageHeader
+        title={resource.name}
+        description={resource.type}
+        eyebrow={
+          <Breadcrumbs
+            items={[
+              { label: tNav('overview'), href: `/t/${tenant.slug}` },
+              { label: tNav('resources'), href: `/t/${tenant.slug}/resources` },
+              { label: resource.name },
+            ]}
+          />
+        }
+      />
 
       <Section title={t('editTitle')}>
         <ActionForm
           action={updateResourceAction.bind(null, ...bound)}
           submitLabel={tCommon('save')}
+          columns={3}
         >
           <Field
             name="name"
@@ -66,6 +83,7 @@ export default async function ResourcePage({
             type="radio"
             name="hours"
             legend={t('hoursSource')}
+            appearance="cards"
             required
             defaultValues={[resource.usesBusinessHours ? 'business' : 'own']}
             options={[
@@ -82,11 +100,13 @@ export default async function ResourcePage({
       </Section>
 
       <Section title={t('workingHours')}>
-        <p>
-          {resource.usesBusinessHours
-            ? t('workingHoursInherited')
-            : t('workingHoursHint')}
-        </p>
+        {resource.usesBusinessHours ? (
+          <Alert tone="info">{t('workingHoursInherited')}</Alert>
+        ) : (
+          <p className="max-w-[72ch] text-label text-ink-muted">
+            {t('workingHoursHint')}
+          </p>
+        )}
         <ActionForm
           action={replaceWorkingHoursAction.bind(null, ...bound)}
           submitLabel={tCommon('save')}
@@ -106,12 +126,19 @@ export default async function ResourcePage({
         addAction={createExceptionAction.bind(null, ...bound, timeZone)}
       />
 
-      <Section title={t('deleteTitle')}>
-        <p>{t('deleteHint')}</p>
-        <ActionForm
-          action={deleteResourceAction.bind(null, ...bound)}
-          submitLabel={tCommon('delete')}
-        />
+      <Section title={t('deleteTitle')} description={t('deleteHint')} danger>
+        <div>
+          <ActionForm
+            action={deleteResourceAction.bind(null, ...bound)}
+            submitLabel={tCommon('delete')}
+            submitVariant="danger"
+            submitIcon="trash"
+            confirm={{
+              title: t('deleteConfirm', { name: resource.name }),
+              body: t('deleteHint'),
+            }}
+          />
+        </div>
       </Section>
     </>
   );

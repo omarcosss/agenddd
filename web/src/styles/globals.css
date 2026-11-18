@@ -1,0 +1,170 @@
+/*
+ * The stylesheet of the web app: Tailwind, themed with the agenddd design
+ * tokens. Components style themselves with utilities; this file only holds
+ * the theme and a few element defaults.
+ */
+@import 'tailwindcss';
+@import './tokens.css';
+@plugin 'tailwindcss-react-aria-components';
+
+@theme inline {
+  /* Only the design system's colors exist. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-page: var(--ag-page);
+  --color-card: var(--ag-card);
+  --color-card-hover: var(--ag-card-hover);
+  --color-field: var(--ag-field);
+  --color-field-hover: var(--ag-field-hover);
+  --color-canvas: var(--ag-canvas);
+  --color-surface: var(--ag-surface);
+  --color-surface-sunken: var(--ag-surface-sunken);
+  --color-line: var(--ag-line);
+  --color-line-strong: var(--ag-line-strong);
+  --color-ink: var(--ag-ink);
+  --color-ink-muted: var(--ag-ink-muted);
+  --color-ink-subtle: var(--ag-ink-subtle);
+  --color-brand: var(--ag-brand);
+  --color-brand-hover: var(--ag-brand-hover);
+  --color-brand-pressed: var(--ag-brand-pressed);
+  --color-brand-ink: var(--ag-brand-ink);
+  --color-brand-soft: var(--ag-brand-soft);
+  --color-brand-soft-hover: var(--ag-brand-soft-hover);
+  --color-on-brand: var(--ag-on-brand);
+  --color-focus: var(--ag-focus);
+  --color-success: var(--ag-success);
+  --color-success-soft: var(--ag-success-soft);
+  --color-warning: var(--ag-warning);
+  --color-warning-soft: var(--ag-warning-soft);
+  --color-danger: var(--ag-danger);
+  --color-danger-soft: var(--ag-danger-soft);
+  --color-danger-soft-hover: var(--ag-danger-soft-hover);
+  --color-info: var(--ag-info);
+  --color-info-soft: var(--ag-info-soft);
+  --color-overlay: var(--ag-overlay);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-geist-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 15px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-sm: var(--ag-shadow-sm);
+  --shadow-md: var(--ag-shadow-md);
+  --shadow-lg: var(--ag-shadow-lg);
+
+  /* Text styles, named as in the design system. */
+  --text-display-xl: 56px;
+  --text-display-xl--line-height: 60px;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-md: 32px;
+  --text-display-md--line-height: 38px;
+  --text-display-md--letter-spacing: -0.015em;
+  --text-display-sm: 24px;
+  --text-display-sm--line-height: 30px;
+  --text-display-sm--letter-spacing: -0.01em;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--letter-spacing: -0.01em;
+  --text-title: 18px;
+  --text-title--line-height: 26px;
+  --text-title--letter-spacing: -0.005em;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--letter-spacing: 0.01em;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a {
+    color: var(--color-brand-ink);
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    /* outline: 2px solid var(--color-focus); */
+    /* outline-offset: 2px; */
+  }
+
+  ::selection {
+    background-color: var(--color-brand-soft);
+    color: var(--color-ink);
+  }
+
+  time,
+  data {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@keyframes ag-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ag-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* The identification flow takes the whole screen: no site header above it. */
+body:has([data-auth-shell]) > header {
+  display: none;
+}

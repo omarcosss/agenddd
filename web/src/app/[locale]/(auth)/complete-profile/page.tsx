@@ -1,10 +1,10 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { Field } from '@/components/form/Field';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { redirect } from '@/i18n/navigation';
 import { getMe } from '@/lib/api/loaders';
 import { completeProfileAction } from '../actions';
+import { AuthHeader } from '../AuthHeader';
 
 /** Name and date of birth: shown only while the profile lacks them. */
 export default async function CompleteProfilePage() {
@@ -17,9 +17,17 @@ export default async function CompleteProfilePage() {
 
   return (
     <>
-      <PageHeader title={t('profileTitle')} description={t('profileIntro')} />
-      <ActionForm action={completeProfileAction} submitLabel={t('continue')}>
+      <AuthHeader title={t('profileTitle')} description={t('profileIntro')} />
+      <ActionForm
+        action={completeProfileAction}
+        submitLabel={t('continue')}
+        submitSize="lg"
+        fullWidthSubmit
+        className="gap-8"
+      >
         <Field
+          variant="auth"
+          icon="user"
           name="name"
           label={t('fullName')}
           defaultValue={user.name}
@@ -29,6 +37,8 @@ export default async function CompleteProfilePage() {
           required
         />
         <Field
+          variant="auth"
+          icon="calendar"
           name="birthDate"
           type="date"
           label={t('birthDate')}

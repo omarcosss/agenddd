@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/navigation';
 import type { Role } from '@/lib/api';
+import { NavLinks, type NavItem } from './NavLinks';
 
 interface TenantNavProps {
   slug: string;
@@ -14,27 +14,62 @@ export async function TenantNav({ slug, role, className }: TenantNavProps) {
   const base = `/t/${slug}`;
   const staff = role === 'owner' || role === 'staff';
 
-  const links = [
-    { href: base, label: t('overview'), show: true },
-    { href: `${base}/bookings`, label: t('bookings'), show: true },
-    { href: `${base}/bookings/new`, label: t('newBooking'), show: true },
-    { href: `${base}/quotes`, label: t('quotes'), show: staff },
-    { href: `${base}/resources`, label: t('resources'), show: staff },
-    { href: `${base}/services`, label: t('services'), show: staff },
-    { href: `${base}/settings`, label: t('settings'), show: role === 'owner' },
+  const links: (NavItem & { show: boolean })[] = [
+    { href: base, label: t('overview'), icon: 'squares', show: true },
+    {
+      href: `${base}/bookings`,
+      label: t('bookings'),
+      icon: 'calendar-days',
+      show: true,
+    },
+    {
+      href: `${base}/bookings/new`,
+      label: t('newBooking'),
+      icon: 'plus',
+      show: true,
+    },
+    {
+      href: `${base}/quotes`,
+      label: t('quotes'),
+      icon: 'document',
+      show: staff,
+    },
+    {
+      href: `${base}/resources`,
+      label: t('resources'),
+      icon: 'users',
+      show: staff,
+    },
+    {
+      href: `${base}/services`,
+      label: t('services'),
+      icon: 'tag',
+      show: staff,
+    },
+    {
+      href: `${base}/settings`,
+      label: t('settings'),
+      icon: 'cog',
+      show: role === 'owner',
+    },
   ];
 
   return (
-    <nav aria-label={t('tenant')} className={className} data-tenant-nav>
-      <ul>
-        {links
+    <nav
+      aria-label={t('tenant')}
+      className={[
+        'max-lg:-mx-4 max-lg:overflow-x-auto max-lg:[scrollbar-width:none]',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      data-tenant-nav
+    >
+      <NavLinks
+        items={links
           .filter((link) => link.show)
-          .map((link) => (
-            <li key={link.href}>
-              <Link href={link.href}>{link.label}</Link>
-            </li>
-          ))}
-      </ul>
+          .map(({ href, label, icon }) => ({ href, label, icon }))}
+      />
     </nav>
   );
 }

@@ -1,10 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { CheckboxField } from '@/components/form/Field';
+import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
 import { api } from '@/lib/api';
-import { getTenant, orNotFound } from '@/lib/api/loaders';
+import { orNotFound } from '@/lib/api/loaders';
+import { requireStaff } from '@/lib/auth/staff';
 import { deleteServiceAction, updateServiceAction } from '../../actions';
 import { ServiceFields } from '../ServiceFields';
 
@@ -16,7 +18,8 @@ export default async function ServicePage({
   const { tenantSlug, serviceId } = await params;
   const t = await getTranslations('services');
   const tCommon = await getTranslations('common');
-  const tenant = await getTenant(tenantSlug);
+  const tNav = await getTranslations('nav');
+  const tenant = await requireStaff(tenantSlug);
   const [service, resources, categories] = await orNotFound(
     Promise.all([
       api.services.get(tenant.slug, serviceId),
@@ -28,7 +31,18 @@ export default async function ServicePage({
 
   return (
     <>
-      <PageHeader title={service.name} />
+      <PageHeader
+        title={service.name}
+        eyebrow={
+          <Breadcrumbs
+            items={[
+              { label: tNav('overview'), href: `/t/${tenant.slug}` },
+              { label: tNav('services'), href: `/t/${tenant.slug}/services` },
+              { label: service.name },
+            ]}
+          />
+        }
+      />
       <Section title={t('editTitle')}>
         <ActionForm
           action={updateServiceAction.bind(null, ...bound)}
@@ -48,12 +62,19 @@ export default async function ServicePage({
           />
         </ActionForm>
       </Section>
-      <Section title={t('deleteTitle')}>
-        <p>{t('deleteHint')}</p>
-        <ActionForm
-          action={deleteServiceAction.bind(null, ...bound)}
-          submitLabel={tCommon('delete')}
-        />
+      <Section title={t('deleteTitle')} description={t('deleteHint')} danger>
+        <div>
+          <ActionForm
+            action={deleteServiceAction.bind(null, ...bound)}
+            submitLabel={tCommon('delete')}
+            submitVariant="danger"
+            submitIcon="trash"
+            confirm={{
+              title: t('deleteConfirm', { name: service.name }),
+              body: t('deleteHint'),
+            }}
+          />
+        </div>
       </Section>
     </>
   );

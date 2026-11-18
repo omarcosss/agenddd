@@ -1,7 +1,11 @@
 import { getTranslations } from 'next-intl/server';
-import { Suspense } from 'react';
+import { tableStyles } from '@/components/ui/styles';
+import { Suspense, type ReactNode } from 'react';
 import { TimeRange } from '@/components/TimeRange';
 import { Section } from '@/components/layout/Section';
+import { Alert } from '@/components/ui/Alert';
+import { Spinner } from '@/components/ui/Icon';
+import { Avatar } from '@/components/ui/Avatar';
 import { api, ApiError } from '@/lib/api';
 
 /**
@@ -24,79 +28,99 @@ export async function DaySummary({ slug }: { slug: string }) {
   const { stats, timezone } = summary;
 
   return (
-    <Section title={t('title')}>
+    <Section title={t('title')} variant="plain">
       <Suspense
         fallback={
-          <p role="status" data-summary-loading>
+          <p
+            role="status"
+            className="flex items-center gap-3 text-ink-muted"
+            data-summary-loading
+          >
+            <Spinner />
             {t('narrativeLoading')}
           </p>
         }
       >
         <DayNarrative slug={slug} date={summary.date} />
       </Suspense>
-      <dl>
-        <div>
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3 [&_dd]:text-[28px] [&_dd]:font-semibold [&_dd]:leading-[34px] [&_dd]:tracking-[-0.02em] [&_dd]:tabular-nums [&_dt]:text-label [&_dt]:text-ink-muted">
+        <div className="flex flex-col-reverse justify-end gap-1 rounded-md border border-line text-brand-ink px-5 py-4">
           <dt>{t('bookings')}</dt>
           <dd>{stats.totalBookings}</dd>
         </div>
-        <div>
+        <div className="flex flex-col-reverse justify-end gap-1 rounded-md border border-line text-brand-ink px-5 py-4">
           <dt>{t('cancellations')}</dt>
           <dd>{stats.cancellations}</dd>
         </div>
-        <div>
+        <div className="flex flex-col-reverse justify-end gap-1 rounded-md border border-line text-brand-ink px-5 py-4">
           <dt>{t('ordersDue')}</dt>
           <dd>{stats.ordersDue}</dd>
         </div>
-        <div>
+        <div className="flex flex-col-reverse justify-end gap-1 rounded-md border border-line text-brand-ink px-5 py-4">
           <dt>{t('pendingQuotes')}</dt>
           <dd>{stats.pendingQuotes}</dd>
         </div>
-        <div>
+        <div className="flex flex-col-reverse justify-end gap-1 rounded-md border border-line text-brand-ink px-5 py-4">
           <dt>{t('occupancy')}</dt>
           <dd>{t('percent', { value: stats.occupancyPercent })}</dd>
         </div>
       </dl>
       {stats.resources.length === 0 ? (
-        <p>{t('noResources')}</p>
+        <p className="max-w-[72ch] text-label text-ink-muted">
+          {t('noResources')}
+        </p>
       ) : (
-        <table>
-          <caption>{t('byResource')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t('resource')}</th>
-              <th scope="col">{t('bookings')}</th>
-              <th scope="col">{t('occupancy')}</th>
-              <th scope="col">{t('freeWindows')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stats.resources.map((resource) => (
-              <tr key={resource.resourceId}>
-                <th scope="row">{resource.resourceName}</th>
-                <td>{resource.bookings}</td>
-                <td>{t('percent', { value: resource.occupancyPercent })}</td>
-                <td>
-                  {resource.freeWindows.length === 0 ? (
-                    t('noFreeWindows')
-                  ) : (
-                    <ul>
-                      {resource.freeWindows.map((window) => (
-                        <li key={window.startsAt}>
-                          <TimeRange
-                            start={window.startsAt}
-                            end={window.endsAt}
-                            timeZone={timezone}
-                            mode="time"
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </td>
+        <div className="overflow-x-auto">
+          <table className={tableStyles}>
+            <caption>{t('byResource')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('resource')}</th>
+                <th scope="col">{t('bookings')}</th>
+                <th scope="col">{t('occupancy')}</th>
+                <th scope="col">{t('freeWindows')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {stats.resources.map((resource) => (
+                <tr key={resource.resourceId}>
+                  <th scope="row">
+                    <span className="flex flex-wrap items-center gap-3">
+                      <Avatar name={resource.resourceName} size="sm" />
+                      {resource.resourceName}
+                    </span>
+                  </th>
+                  <td className="tabular-nums">{resource.bookings}</td>
+                  <td>
+                    <Occupancy value={resource.occupancyPercent}>
+                      {t('percent', { value: resource.occupancyPercent })}
+                    </Occupancy>
+                  </td>
+                  <td>
+                    {resource.freeWindows.length === 0 ? (
+                      <span className="text-ink-muted">
+                        {t('noFreeWindows')}
+                      </span>
+                    ) : (
+                      <ul>
+                        {resource.freeWindows.map((window) => (
+                          <li key={window.startsAt}>
+                            <TimeRange
+                              start={window.startsAt}
+                              end={window.endsAt}
+                              timeZone={timezone}
+                              mode="time"
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </Section>
   );
@@ -112,5 +136,35 @@ async function DayNarrative({ slug, date }: { slug: string; date: string }) {
       throw error;
     }
   }
-  return narrative ? <p data-summary-narrative>{narrative}</p> : null;
+  return narrative ? (
+    <div data-summary-narrative>
+      <Alert tone="neutral" icon="sparkles">
+        {narrative}
+      </Alert>
+    </div>
+  ) : null;
+}
+
+/** A percentage with a small bar, for scanning a column at a glance. */
+function Occupancy({
+  value,
+  children,
+}: {
+  value: number;
+  children: ReactNode;
+}) {
+  return (
+    <span className="inline-flex items-center gap-3">
+      <span
+        className="h-1.5 w-16 overflow-hidden rounded-full bg-page"
+        aria-hidden="true"
+      >
+        <span
+          className="block h-full rounded-[inherit] bg-ink-muted"
+          style={{ width: `${Math.min(Math.max(value, 0), 100)}%` }}
+        />
+      </span>
+      <span className="tabular-nums">{children}</span>
+    </span>
+  );
 }

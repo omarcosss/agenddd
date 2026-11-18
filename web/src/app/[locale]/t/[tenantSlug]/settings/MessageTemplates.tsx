@@ -1,7 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { TextAreaField } from '@/components/form/Field';
-import { Section } from '@/components/layout/Section';
+import { Alert } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
 import { api, type TemplateKind, type TenantWithRoleResponse } from '@/lib/api';
 import { orNotFound } from '@/lib/api/loaders';
 import {
@@ -62,16 +63,25 @@ export async function MessageTemplates({
   const templates = await orNotFound(api.templates.list(tenant.slug));
 
   return (
-    <Section title={t('title')}>
-      <p>{t('intro')}</p>
+    <div className="flex flex-col gap-5 border-t border-line pt-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1">
+          <h3 className="text-title font-semibold">{t('title')}</h3>
+          <p className="max-w-[72ch] text-label text-ink-muted">{t('intro')}</p>
+        </div>
+        <ActionForm
+          action={regenerateTemplatesAction.bind(null, tenant.slug)}
+          submitLabel={t('regenerate')}
+          submitVariant="secondary"
+          submitIcon="sparkles"
+        />
+      </div>
       {tenant.customMessagesEnabled ? null : (
-        <p data-templates-disabled>{t('disabled')}</p>
+        <div data-templates-disabled>
+          <Alert tone="warning">{t('disabled')}</Alert>
+        </div>
       )}
-      <p>{t('regenerateHint')}</p>
-      <ActionForm
-        action={regenerateTemplatesAction.bind(null, tenant.slug)}
-        submitLabel={t('regenerate')}
-      />
+      <p className="text-label text-ink-muted">{t('regenerateHint')}</p>
       {templates.map((template) => {
         const bound = [tenant.slug, template.kind, template.locale] as const;
         // Eight forms look alike: each is named after its kind and language.
@@ -82,13 +92,27 @@ export async function MessageTemplates({
         return (
           <article
             key={`${template.kind}-${template.locale}`}
+            className="flex flex-col gap-4 border-t border-line pt-6"
             data-template-source={template.source}
           >
-            <h3>{heading}</h3>
-            <p>{t(`sources.${template.source}`)}</p>
+            <header className="flex flex-wrap items-center gap-2">
+              <h4 className="font-semibold">{heading}</h4>
+              <Badge
+                tone={
+                  template.source === 'manual'
+                    ? 'brand'
+                    : template.source === 'ai'
+                      ? 'info'
+                      : 'neutral'
+                }
+              >
+                {t(`sources.${template.source}`)}
+              </Badge>
+            </header>
             <ActionForm
               action={saveTemplateAction.bind(null, ...bound)}
               submitLabel={tCommon('save')}
+              submitVariant="secondary"
               aria-label={heading}
             >
               <TextAreaField
@@ -105,12 +129,15 @@ export async function MessageTemplates({
               <ActionForm
                 action={resetTemplateAction.bind(null, ...bound)}
                 submitLabel={t('useDefault')}
+                submitVariant="ghost"
+                submitSize="sm"
+                submitIcon="refresh"
                 aria-label={`${t('useDefault')}: ${heading}`}
               />
             )}
           </article>
         );
       })}
-    </Section>
+    </div>
   );
 }

@@ -3,9 +3,12 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { ActionForm } from '@/components/form/ActionForm';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
+import { ActiveBadge, Badge } from '@/components/ui/Badge';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { Icon } from '@/components/ui/Icon';
 import { Link } from '@/i18n/navigation';
 import { api, type ServiceResponse } from '@/lib/api';
-import { getTenant } from '@/lib/api/loaders';
+import { requireStaff } from '@/lib/auth/staff';
 import { createServiceAction } from '../actions';
 import { ServiceFields } from './ServiceFields';
 import { ServicePrice, ServiceTime } from './ServiceSummary';
@@ -19,7 +22,7 @@ export default async function ServicesPage({
   const { tenantSlug } = await params;
   const t = await getTranslations('services');
   const tCommon = await getTranslations('common');
-  const tenant = await getTenant(tenantSlug);
+  const tenant = await requireStaff(tenantSlug);
   const staff = tenant.role === 'owner' || tenant.role === 'staff';
   const [services, resources, categories] = await Promise.all([
     api.services.list(tenant.slug),
@@ -40,25 +43,52 @@ export default async function ServicesPage({
   ].filter((group) => group.services.length > 0);
 
   const row = (service: ServiceResponse) => (
-    <tr key={service.id} data-mode={service.schedulingMode}>
-      <th scope="row">
+    <li
+      key={service.id}
+      className="flex min-w-0 items-center gap-4 py-4 first:pt-0 last:pb-0 max-sm:flex-wrap"
+      data-mode={service.schedulingMode}
+    >
+      <span
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-page text-ink-muted"
+        aria-hidden="true"
+      >
+        <Icon
+          name={service.schedulingMode === 'order' ? 'shopping-bag' : 'clock'}
+          size="sm"
+        />
+      </span>
+      <div className="min-w-0 flex-1">
         {staff ? (
-          <Link href={`/t/${tenant.slug}/services/${service.id}`}>
+          <Link
+            href={`/t/${tenant.slug}/services/${service.id}`}
+            className="block font-medium text-ink no-underline hover:underline"
+          >
             {service.name}
           </Link>
         ) : (
-          service.name
+          <span className="block font-medium text-ink no-underline hover:underline">
+            {service.name}
+          </span>
         )}
-      </th>
-      <td>{t(`modes.${service.schedulingMode}`)}</td>
-      <td>
-        <ServiceTime service={service} />
-      </td>
-      <td>
-        <ServicePrice service={service} />
-      </td>
-      <td>{service.active ? tCommon('active') : tCommon('inactive')}</td>
-    </tr>
+        <p className="flex flex-wrap gap-x-3 text-label text-ink-muted">
+          <span>{t(`modes.${service.schedulingMode}`)}</span>
+          <span>
+            <ServiceTime service={service} />
+          </span>
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-2 max-sm:w-full">
+        <span className="whitespace-nowrap font-semibold tabular-nums">
+          <ServicePrice service={service} />
+        </span>
+        {service.pricingType === 'quote' && service.priceCents !== null ? (
+          <Badge tone="info">{t('pricingTypes.quote')}</Badge>
+        ) : null}
+        <ActiveBadge active={service.active}>
+          {service.active ? tCommon('active') : tCommon('inactive')}
+        </ActiveBadge>
+      </div>
+    </li>
   );
 
   return (
@@ -67,29 +97,28 @@ export default async function ServicesPage({
         title={t('title')}
         actions={
           staff ? (
-            <Link href={`/t/${tenant.slug}/services/categories`}>
+            <ButtonLink
+              href={`/t/${tenant.slug}/services/categories`}
+              variant="secondary"
+              iconStart="folder"
+            >
               {t('manageCategories')}
-            </Link>
+            </ButtonLink>
           ) : null
         }
       />
       {groups.length === 0 ? (
-        <EmptyState>{t('empty')}</EmptyState>
+        <EmptyState icon="tag">{t('empty')}</EmptyState>
       ) : (
         groups.map((group) => (
-          <table key={group.key} data-category={group.key}>
-            <caption>{group.title}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t('name')}</th>
-                <th scope="col">{t('mode')}</th>
-                <th scope="col">{t('time')}</th>
-                <th scope="col">{t('price')}</th>
-                <th scope="col">{tCommon('status')}</th>
-              </tr>
-            </thead>
-            <tbody>{group.services.map(row)}</tbody>
-          </table>
+          <Section key={group.key} title={group.title}>
+            <ul
+              className="flex flex-col divide-y divide-line"
+              data-category={group.key}
+            >
+              {group.services.map(row)}
+            </ul>
+          </Section>
         ))
       )}
       {staff ? (
@@ -97,6 +126,7 @@ export default async function ServicesPage({
           <ActionForm
             action={createServiceAction.bind(null, tenant.slug)}
             submitLabel={tCommon('create')}
+            submitIcon="plus"
           >
             <ServiceFields
               slug={tenant.slug}

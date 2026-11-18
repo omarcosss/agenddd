@@ -2,7 +2,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ActionForm } from '@/components/form/ActionForm';
-import { ChoiceGroup } from '@/components/form/Field';
+import { TimeSlots } from '@/components/form/Field';
 import type { OrderDatesResponse } from '@/lib/api';
 import type { FormAction } from '@/lib/form-state';
 
@@ -27,44 +27,59 @@ export async function OrderPicker({
   const t = await getTranslations('bookings');
   const format = await getFormatter();
   if (dates.dates.length === 0) {
-    return <EmptyState>{t('noOrderDates')}</EmptyState>;
+    return (
+      <EmptyState icon="shopping-bag" compact>
+        {t('noOrderDates')}
+      </EmptyState>
+    );
   }
   const dayLabel = (date: string) =>
     format.dateTime(new Date(`${date}T12:00:00Z`), {
       dateStyle: 'full',
       timeZone: 'UTC',
     });
+  const open = dates.dates.filter((day) => day.pickupTimes.length > 0);
+  const full = dates.dates.filter((day) => day.pickupTimes.length === 0);
+
   return (
-    <ActionForm action={action} submitLabel={submitLabel}>
-      {dates.dates.map((day) =>
-        day.pickupTimes.length === 0 ? (
-          <p key={day.date} data-day-full>
-            {t('dayFull', { day: dayLabel(day.date) })}
-          </p>
-        ) : (
-          <ChoiceGroup
-            key={day.date}
-            type="radio"
-            name="slot"
-            required
-            legend={
+    <ActionForm
+      action={action}
+      submitLabel={submitLabel}
+      submitSize="lg"
+      fullWidthSubmit
+    >
+      {open.length > 0 ? (
+        <TimeSlots
+          name="slot"
+          collapsible
+          label={t('pickupTitle')}
+          sections={open.map((day) => ({
+            title:
               day.remaining === null
                 ? dayLabel(day.date)
                 : t('dayRemaining', {
                     day: dayLabel(day.date),
                     count: day.remaining,
-                  })
-            }
-            options={day.pickupTimes.map((time) => ({
-              value: `|${time}`,
-              label: format.dateTime(new Date(time), {
-                timeStyle: 'short',
-                timeZone: dates.timezone,
-              }),
-            }))}
-          />
-        ),
-      )}
+                  }),
+            parts: [
+              {
+                options: day.pickupTimes.map((time) => ({
+                  value: `|${time}`,
+                  label: format.dateTime(new Date(time), {
+                    timeStyle: 'short',
+                    timeZone: dates.timezone,
+                  }),
+                })),
+              },
+            ],
+          }))}
+        />
+      ) : null}
+      {full.map((day) => (
+        <p key={day.date} className="text-label text-ink-muted" data-day-full>
+          {t('dayFull', { day: dayLabel(day.date) })}
+        </p>
+      ))}
       {children}
     </ActionForm>
   );

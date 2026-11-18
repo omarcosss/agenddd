@@ -15,6 +15,8 @@ type Json<T> = {
 };
 
 const tenant = (slug: string) => `/tenants/${encodeURIComponent(slug)}`;
+const publicTenant = (slug: string) =>
+  `/public/tenants/${encodeURIComponent(slug)}`;
 
 /** One typed function per API endpoint the web app uses. */
 export const api = {
@@ -55,6 +57,9 @@ export const api = {
     get: () => apiRequest<Api.MeResponse>('/me'),
     update: (body: Api.UpdateProfileDto) =>
       apiRequest<Api.UserResponse>('/me', { method: 'PATCH', body }),
+    /** Moves the account to another e-mail, proved by the password. */
+    changeEmail: (body: Api.ChangeEmailDto) =>
+      apiRequest<Api.UserResponse>('/me/email', { method: 'PUT', body }),
     /** Adds a phone number to the signed-in account, in two steps. */
     phoneStart: (body: { phone: string }) =>
       apiRequest<Api.PhoneStartResponse>('/me/phone/start', {
@@ -79,6 +84,12 @@ export const api = {
         method: 'PATCH',
         body,
       }),
+    /** Deletes the tenant with everything in it. Owners only. */
+    remove: (slug: string) =>
+      apiRequest<void>(tenant(slug), { method: 'DELETE' }),
+    /** Takes the tenant off the caller's list. */
+    leave: (slug: string) =>
+      apiRequest<void>(`${tenant(slug)}/membership`, { method: 'DELETE' }),
   },
   templates: {
     list: (slug: string) =>
@@ -339,6 +350,32 @@ export const api = {
     apiRequest<Api.OrderDatesResponse>(`${tenant(slug)}/order-dates`, {
       query,
     }),
+  /** The public booking page: no session needed, 404 when the page is off. */
+  publicPage: {
+    get: (slug: string) =>
+      apiRequest<Api.PublicPageResponse>(publicTenant(slug), {
+        authenticated: false,
+      }),
+    availability: (
+      slug: string,
+      query: { serviceId: string; date: string; days?: number },
+    ) =>
+      apiRequest<Api.AvailabilityResponse>(
+        `${publicTenant(slug)}/availability`,
+        {
+          query,
+          authenticated: false,
+        },
+      ),
+    orderDates: (
+      slug: string,
+      query: { serviceId: string; from: string; to: string },
+    ) =>
+      apiRequest<Api.OrderDatesResponse>(`${publicTenant(slug)}/order-dates`, {
+        query,
+        authenticated: false,
+      }),
+  },
   bookings: {
     list: (
       slug: string,

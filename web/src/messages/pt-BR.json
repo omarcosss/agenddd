@@ -28,7 +28,15 @@
       "notFoundBody": "A página que você procura não existe ou você não tem acesso a ela.",
       "backHome": "Voltar ao início"
     },
-    "range": "<start></start> até <end></end>"
+    "range": "<start></start> até <end></end>",
+    "back": "Voltar",
+    "calendar": {
+      "label": "Escolha um dia"
+    },
+    "removeConfirm": "Remover {name}?",
+    "cannotUndo": "Não é possível desfazer.",
+    "close": "Fechar",
+    "moreInfo": "Mais informações"
   },
   "nav": {
     "main": "Principal",
@@ -44,7 +52,10 @@
     "resources": "Recursos",
     "services": "Serviços",
     "settings": "Configurações",
-    "quotes": "Orçamentos"
+    "switchBusiness": "Trocar de estabelecimento",
+    "newBusiness": "Novo estabelecimento",
+    "quotes": "Orçamentos",
+    "myBookings": "Meus agendamentos"
   },
   "roles": {
     "owner": "Proprietário",
@@ -74,7 +85,7 @@
     "hasAccount": "Já tem uma conta?",
     "emailSignInTitle": "Entrar com e-mail",
     "phone": "Telefone",
-    "phoneHint": "Com DDD, como (82) 99999-9999. Enviaremos um código por SMS.",
+    "phoneHint": "Insira seu telefone com DDD para receber seu código de acesso.",
     "sendCode": "Enviar código",
     "useEmail": "Entrar com e-mail e senha",
     "usePhone": "Entrar com telefone",
@@ -94,7 +105,12 @@
     "continue": "Continuar",
     "linkPhoneTitle": "Adicione seu telefone",
     "linkPhoneIntro": "O telefone passa a ser a forma principal de entrar. Seu e-mail e sua senha continuam funcionando.",
-    "skip": "Agora não"
+    "skip": "Agora não",
+    "identTitle": "Identificação",
+    "tabSignUp": "Cadastrar",
+    "or": "ou",
+    "codeLabel": "Insira o código",
+    "phonePlaceholder": "(00) 00000-0000"
   },
   "home": {
     "title": "Agendamento online",
@@ -107,39 +123,95 @@
     "openBusiness": "Abrir um estabelecimento",
     "openBusinessHint": "O endereço que o estabelecimento passou para você, como studio-demo.",
     "address": "Endereço",
-    "open": "Abrir"
+    "open": "Abrir",
+    "heroTitle": "Sua semana, agendada.",
+    "businessesIntro": "Abra um estabelecimento para ver os agendamentos dele ou para agendar um horário.",
+    "pickerTitle": "Escolha um estabelecimento",
+    "pickerRun": "Estabelecimentos que você gerencia",
+    "pickerBook": "Onde você agenda"
   },
   "account": {
     "title": "Conta",
     "locale": "Idioma dos e-mails",
     "localeDefault": "Usar o idioma de cada estabelecimento",
     "timezone": "Fuso horário",
-    "timezoneHint": "Nome IANA, como America/Sao_Paulo. Deixe vazio para usar o fuso de cada estabelecimento.",
+    "timezoneHint": "Em que fuso você vê os horários. Sem escolha, vale o fuso de cada estabelecimento.",
     "phone": "Telefone",
     "noPhone": "Nenhum telefone verificado.",
-    "addPhone": "Adicionar telefone"
+    "addPhone": "Adicionar telefone",
+    "tabProfile": "Perfil",
+    "tabPreferences": "Ajustes",
+    "tabBusinesses": "Estabelecimentos",
+    "tabAbout": "Sobre",
+    "noEmail": "Nenhum e-mail cadastrado.",
+    "languageHint": "O idioma das telas do agenddd neste navegador.",
+    "ownedTitle": "Meus estabelecimentos",
+    "ownedHint": "Os que você criou e administra como proprietário.",
+    "ownedEmpty": "Você ainda não criou nenhum estabelecimento.",
+    "createBusiness": "Criar estabelecimento",
+    "manage": "Configurar",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir {name}?",
+    "deleteBody": "O estabelecimento sai do ar com tudo o que há nele: serviços, recursos, equipe e todos os agendamentos, inclusive os futuros. Os clientes não são avisados. Não é possível desfazer.",
+    "deleteTypeName": "Digite {name} para confirmar",
+    "deleteConfirm": "Excluir para sempre",
+    "deleteNameMismatch": "O nome não confere. Digite exatamente como aparece no título.",
+    "deleted": "Estabelecimento excluído.",
+    "visitedTitle": "Onde você agenda ou trabalha",
+    "visitedHint": "Estabelecimentos de outras pessoas em que você é cliente ou faz parte da equipe.",
+    "visitedEmpty": "Você ainda não agendou em nenhum estabelecimento.",
+    "leave": "Remover da lista",
+    "leaveTitle": "Remover {name} da sua lista?",
+    "leaveBody": "Ele deixa de aparecer para você. Seus agendamentos lá continuam valendo, e se agendar de novo ele volta para a lista.",
+    "leaveBodyStaff": "Você deixa a equipe e perde o acesso à agenda dele. Para voltar, um proprietário precisa adicionar você de novo.",
+    "left": "Estabelecimento removido da sua lista.",
+    "aboutBody": "Agendamento online para quem atende com hora marcada ou por encomenda.",
+    "aboutVersion": "Versão {version}",
+    "aboutTutorials": "Tutoriais",
+    "aboutTutorialsBody": "Guias curtos para configurar o estabelecimento e receber os primeiros agendamentos.",
+    "aboutCredits": "Créditos",
+    "soon": "Em breve",
+    "change": "Trocar",
+    "addEmail": "Adicionar e-mail",
+    "changeEmailTitle": "Trocar e-mail",
+    "addEmailTitle": "Adicionar e-mail",
+    "changeEmailBody": "Você passa a entrar com o novo e-mail e a mesma senha. Os avisos de agendamento também vão para ele.",
+    "addEmailBody": "Com um e-mail e uma senha, você também pode entrar sem o código por SMS.",
+    "newEmail": "Novo e-mail",
+    "currentPassword": "Senha atual",
+    "newPassword": "Crie uma senha",
+    "newPasswordHint": "Pelo menos 8 caracteres.",
+    "emailChanged": "E-mail atualizado.",
+    "changePhoneTitle": "Trocar telefone",
+    "changePhoneBody": "Enviamos um código por SMS para o novo número. Depois de confirmar, ele passa a ser o telefone da conta.",
+    "newPhone": "Novo telefone",
+    "timezoneDefault": "Usar o fuso de cada estabelecimento",
+    "aboutCreditsAlt": "Feito pelo autor do agenddd"
   },
   "tenant": {
     "newTitle": "Criar um estabelecimento",
     "settingsTitle": "Configurações",
     "name": "Nome",
-    "slug": "Endereço",
-    "slugHint": "Letras minúsculas, dígitos e hifens. Não pode ser alterado depois.",
+    "slug": "Endereço de agendamento",
+    "slugHint": "Seus clientes agendam em /b/ seguido deste endereço, como /b/studio-demo. Use letras minúsculas, números e hifens, com pelo menos 3 caracteres. Não dá para alterar depois, então escolha com cuidado.",
     "timezone": "Fuso horário",
-    "timezoneHint": "Nome IANA, como America/Sao_Paulo.",
+    "timezoneHint": "Onde fica o estabelecimento. Horários de funcionamento e agendamentos seguem este fuso.",
     "currency": "Moeda",
-    "currencyHint": "Código ISO 4217, como BRL ou USD.",
+    "currencyHint": "A moeda em que seus preços são exibidos.",
     "defaultLocale": "Idioma padrão",
-    "slotInterval": "Intervalo entre inícios de horário (minutos)",
-    "minNotice": "Antecedência mínima para clientes (minutos)",
-    "minNoticeHint": "Até quanto tempo antes do início um cliente ainda pode agendar, remarcar ou cancelar.",
-    "maxAdvance": "Até quantos dias à frente clientes podem agendar",
+    "slotInterval": "Tempo entre os horários (minutos)",
+    "minNotice": "Antecedência mínima (minutos)",
+    "minNoticeHint": "Até quanto tempo antes do início os clientes ainda podem agendar, remarcar ou cancelar.",
+    "maxAdvance": "Com quantos dias de antecedência clientes podem agendar",
     "yourRole": "Seu papel: {role}",
+    "greetingMorning": "Bom dia, {name}",
+    "greetingAfternoon": "Boa tarde, {name}",
+    "greetingEvening": "Boa noite, {name}",
     "upcoming": "Próximos agendamentos",
     "allBookings": "Todos os agendamentos",
     "messagesLegend": "Mensagens para clientes (opcional)",
     "toneOfVoice": "Tom de voz",
-    "toneHint": "Define como são escritos os avisos de confirmação, lembrete, cancelamento e remarcação. Os exemplos são só sugestões.",
+    "toneHint": "Como confirmações, lembretes e alterações soam para os clientes. Os exemplos são só sugestões.",
     "tones": {
       "formal": "Formal (ex.: clínica, consultório, escritório jurídico)",
       "neutro": "Neutro (ex.: oficina, assistência técnica, serviços gerais)",
@@ -147,16 +219,23 @@
       "descontraido_acolhedor": "Descontraído e acolhedor (ex.: salão de beleza, estúdio de pilates, spa)"
     },
     "businessDescription": "Descrição do negócio",
-    "businessDescriptionHint": "Opcional, até 300 caracteres. Ajusta o vocabulário das mensagens.",
+    "businessDescriptionHint": "Até 300 caracteres. Aparece na sua página de agendamento e ajuda a definir o vocabulário das mensagens.",
     "customMessages": "Usar mensagens personalizadas",
-    "customMessagesHint": "Desligado, todos os avisos usam o texto padrão do sistema.",
+    "customMessagesHint": "Desligado, os clientes recebem o texto padrão em todas as mensagens.",
     "settingsSections": "Seções das configurações",
     "businessHoursLink": "Horário de funcionamento",
     "notificationsLink": "Notificações e lembretes",
     "orderDailyCapacity": "Encomendas por dia",
-    "orderDailyCapacityHint": "Quantas encomendas confirmadas o estabelecimento aceita por dia. Deixe vazio para não limitar.",
+    "orderDailyCapacityHint": "O máximo de encomendas confirmadas por dia. Deixe vazio para não limitar.",
     "quoteValidityDays": "Validade dos orçamentos (dias)",
-    "quoteValidityDaysHint": "Usada quando a equipe não informa outra."
+    "quoteValidityDaysHint": "Por quanto tempo o orçamento fica aberto para o cliente aceitar. Dá para definir outro prazo em cada orçamento.",
+    "generalTitle": "Dados do estabelecimento",
+    "newIntro": "Configure o básico agora. Tudo, menos o endereço, pode ser alterado depois em Configurações.",
+    "slotIntervalHint": "Com 30, os clientes veem 9h00, 9h30, 10h00 e assim por diante.",
+    "groupBasics": "Dados básicos",
+    "groupRules": "Regras de agendamento",
+    "groupOrders": "Encomendas e orçamentos",
+    "groupMessages": "Mensagens para clientes"
   },
   "members": {
     "title": "Membros",
@@ -164,7 +243,8 @@
     "email": "E-mail",
     "role": "Papel",
     "addTitle": "Adicionar um membro",
-    "addHint": "A pessoa já precisa ter uma conta."
+    "addHint": "A pessoa já precisa ter uma conta.",
+    "removeBody": "A pessoa perde o acesso a este estabelecimento. Não é possível desfazer."
   },
   "resources": {
     "title": "Recursos",
@@ -186,7 +266,8 @@
     "useBusinessHours": "Usar o horário do estabelecimento",
     "useOwnHours": "Horário próprio",
     "workingHoursInherited": "Este recurso usa o horário do estabelecimento. O horário abaixo só vale se você escolher \"Horário próprio\". Salvar um horário aqui faz essa troca.",
-    "exceptionsHint": "Valem só para este recurso. Uma abertura extra do recurso vale mesmo em dias que o estabelecimento bloqueou."
+    "exceptionsHint": "Valem só para este recurso. Uma abertura extra do recurso vale mesmo em dias que o estabelecimento bloqueou.",
+    "deleteConfirm": "Excluir {name}?"
   },
   "services": {
     "title": "Serviços",
@@ -231,7 +312,8 @@
     "from": "A partir de",
     "uncategorized": "Sem categoria",
     "manageCategories": "Categorias",
-    "time": "Tempo"
+    "time": "Tempo",
+    "deleteConfirm": "Excluir {name}?"
   },
   "bookings": {
     "title": "Agendamentos",
@@ -289,7 +371,22 @@
     "internalNotes": "Notas internas",
     "withdrawTitle": "Desistir do pedido",
     "withdrawHint": "O pedido de orçamento é encerrado. Não é possível desfazer.",
-    "withdraw": "Desistir"
+    "withdraw": "Desistir",
+    "chooseService": "Escolha um serviço",
+    "chooseServiceHint": "Escolha o que deseja agendar para ver os horários livres.",
+    "changeService": "Trocar serviço",
+    "pickDay": "Escolha um dia",
+    "filterLabel": "Agendamentos exibidos",
+    "filterUpcoming": "Próximos",
+    "filterAll": "Todos",
+    "dayParts": {
+      "morning": "Manhã",
+      "afternoon": "Tarde",
+      "evening": "Noite"
+    },
+    "cancelConfirm": "Cancelar este agendamento?",
+    "withdrawConfirm": "Retirar este pedido?",
+    "timesCount": "{count, plural, one {# horário} other {# horários}}"
   },
   "templates": {
     "title": "Mensagens",
@@ -345,7 +442,9 @@
     },
     "startsAt": "Começa",
     "endsAt": "Termina",
-    "reason": "Motivo"
+    "reason": "Motivo",
+    "removeConfirm": "Remover esta exceção?",
+    "closed": "Fechado"
   },
   "businessHours": {
     "title": "Horário de funcionamento",
@@ -382,7 +481,8 @@
       "email": "E-mail",
       "sms": "SMS",
       "whatsapp": "WhatsApp"
-    }
+    },
+    "removeReminderConfirm": "Remover este lembrete?"
   },
   "categories": {
     "title": "Categorias de serviço",
@@ -416,6 +516,56 @@
     "answerHint": "Ao aceitar, o horário é reservado se ainda estiver livre.",
     "accept": "Aceitar",
     "refuse": "Recusar",
-    "formTitle": "Responder ao pedido"
+    "formTitle": "Responder ao pedido",
+    "refuseConfirm": "Recusar este orçamento?",
+    "refuseBody": "O pedido é encerrado e o horário não fica reservado. Não é possível desfazer.",
+    "declineConfirm": "Recusar este pedido?",
+    "declineBody": "O cliente é avisado de que o pedido foi recusado. Não é possível desfazer."
+  },
+  "publicPage": {
+    "steps": {
+      "label": "Etapas do agendamento",
+      "service": "Serviço",
+      "time": "Horário",
+      "confirm": "Confirmação"
+    },
+    "noServices": "Este estabelecimento ainda não tem serviços disponíveis para agendar.",
+    "chooseServiceHint": "Escolha o que você quer agendar. Você só vai precisar se identificar no final.",
+    "otherServices": "Outros serviços",
+    "continue": "Continuar",
+    "summaryTitle": "Seu agendamento",
+    "changeTime": "Trocar horário",
+    "with": "Com",
+    "slotTaken": "Este horário acabou de ser ocupado. Escolha outro.",
+    "confirmTitle": "Confirmar",
+    "confirming": "Confirmando seu agendamento...",
+    "bookingAs": "Você está agendando como {name}.",
+    "identifyHint": "Para confirmar, entre na sua conta ou crie uma. Você volta direto para esta tela e o agendamento é confirmado.",
+    "confirm": "Confirmar agendamento",
+    "share": {
+      "title": "Sua página de agendamento",
+      "share": "Compartilhar",
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "copyPrompt": "Copie o link da sua página:"
+    },
+    "settings": {
+      "title": "Página pública",
+      "description": "Uma página onde seus clientes escolhem o serviço e o horário e agendam sozinhos.",
+      "label": "Página pública ativa",
+      "onHint": "Qualquer pessoa com o link pode ver seus serviços e agendar.",
+      "offHint": "A página está desligada: só a equipe cria agendamentos, pelo painel."
+    }
+  },
+  "client": {
+    "myBookings": "Meus agendamentos",
+    "nextBooking": "Próximo agendamento",
+    "upcoming": "Próximos",
+    "requests": "Pedidos de orçamento",
+    "history": "Histórico",
+    "answerNeeded": "Aguardando sua resposta",
+    "cannotBook": "Este estabelecimento não recebe agendamentos online. Entre em contato para agendar.",
+    "details": "Ver detalhes",
+    "none": "Você ainda não tem agendamentos."
   }
 }

@@ -31,7 +31,7 @@ export function ModeFields({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={root} data-mode-fields>
+    <div ref={root} className="flex flex-col gap-5" data-mode-fields>
       {children}
     </div>
   );

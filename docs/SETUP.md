@@ -81,7 +81,7 @@ web Next.js, as duas em TypeScript estrito e internacionalizadas (pt-BR e en).
 │   │   │                       tom de voz e templates, login por telefone, horário do
 │   │   │                       estabelecimento, catálogo, modos de agendamento, roteamento
 │   │   │                       de notificações, momento firme do agendamento
-│   │   └── seeds/dev.seed.ts   clínica `demo` e doceria `doceria`
+│   │   └── seeds/dev.seed.ts   seis estabelecimentos de exemplo, em cenários
 │   ├── i18n/{pt-BR,en}/        catálogos: errors, validation, mail, hints
 │   └── modules/
 │       ├── ai/                 AiTextProvider, GeminiProvider e AiService (timeout, retry, validação)
@@ -274,15 +274,30 @@ padrão (escritos no log da API, com o número mascarado); para enviar de verdad
 ```bash
 pnpm db:up        # sobe o PostgreSQL
 pnpm db:migrate   # aplica as migrations
-pnpm db:seed      # cria a clínica "demo", a doceria "doceria" e três usuários
+pnpm db:seed      # cria seis estabelecimentos de exemplo e os usuários
 pnpm dev          # API em http://localhost:3001 e web em http://localhost:3000
 ```
 
 - Web: http://localhost:3000
 - Swagger: http://localhost:3001/docs
 - Usuários do seed: `owner@demo.test`, `staff@demo.test` e `client@demo.test`, todos com
-  a senha de `SEED_USER_PASSWORD`, nos dois estabelecimentos: `/pt-BR/t/demo` (clínica) e
-  `/pt-BR/t/doceria` (doceria). O cliente tem telefone, para exercitar o SMS.
+  a senha de `SEED_USER_PASSWORD`, em todos os estabelecimentos. Há também nove clientes
+  com contatos diferentes: só e-mail, só telefone (entram por SMS), os dois, e um que lê
+  inglês. Os telefones são inventados, então nenhum SMS real é endereçado a eles.
+- Estabelecimentos do seed, cada um uma situação (as datas contam a partir de hoje):
+
+| Endereço | O que mostra |
+|----------|--------------|
+| `demo` | Clínica: pausa de almoço, profissional com horário próprio, outra só às terças e quintas, uma afastada, feriado, sábado de vacinação, congresso, plantão, categorias, SMS que falhou |
+| `barbearia` | Barbearia: horários de 15 minutos, um dia lotado, cancelamentos de última hora, SMS primeiro |
+| `harbor-physio` | Clínica em Nova York: inglês, dólar, tom formal, sem página pública, cliente que nenhum canal alcança |
+| `doceria` | Encomendas por data: dia com a capacidade esgotada, orçamentos em todos os estados, mensagens escritas pelo dono, WhatsApp que falhou |
+| `atelie` | Aulas por horário e peças por encomenda no mesmo negócio |
+| `espaco-novo` | Negócio recém-criado e vazio, para ver os estados vazios |
+
+- `SEED_RESET=1 pnpm db:seed` apaga esses seis estabelecimentos, com todos os agendamentos
+  deles, e os cria de novo com as datas de hoje. Sem isso, um estabelecimento que já
+  existe fica como está.
 - E-mails em desenvolvimento aparecem no log da API (`MAIL_TRANSPORT=log`).
 
 Para rodar tudo em contêineres: `docker compose --profile app up -d --build`.
@@ -310,7 +325,7 @@ Na raiz:
 | `pnpm db:migrate:status` | Lista migrations aplicadas e pendentes |
 | `pnpm db:migrate:prod` | Aplica as migrations a partir de `dist/` (usado na imagem) |
 | `pnpm db:migration:create <caminho>` | Cria uma migration vazia |
-| `pnpm db:seed` | Dados de desenvolvimento (idempotente) |
+| `pnpm db:seed` | Dados de desenvolvimento (idempotente; `SEED_RESET=1` recria) |
 
 Em `web/` (ou `pnpm --filter web <script>`): `dev`, `build`, `start`, `lint`,
 `typecheck`, `format`, `format:check`, `test` e `check`.

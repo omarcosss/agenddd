@@ -1,11 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
+import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
 import { ExceptionsSection } from '@/components/schedule/ExceptionsSection';
 import { WeeklyHoursFields } from '@/components/schedule/WeeklyHoursFields';
 import { api } from '@/lib/api';
-import { getTenant, orNotFound } from '@/lib/api/loaders';
+import { orNotFound } from '@/lib/api/loaders';
+import { requireStaff } from '@/lib/auth/staff';
 import {
   createBusinessExceptionAction,
   removeBusinessExceptionAction,
@@ -21,7 +23,8 @@ export default async function BusinessHoursPage({
   const { tenantSlug } = await params;
   const t = await getTranslations('businessHours');
   const tCommon = await getTranslations('common');
-  const tenant = await getTenant(tenantSlug);
+  const tNav = await getTranslations('nav');
+  const tenant = await requireStaff(tenantSlug);
   const [hours, exceptions] = await orNotFound(
     Promise.all([
       api.businessHours.get(tenant.slug),
@@ -34,6 +37,15 @@ export default async function BusinessHoursPage({
       <PageHeader
         title={t('title')}
         description={t('intro', { timezone: tenant.timezone })}
+        eyebrow={
+          <Breadcrumbs
+            items={[
+              { label: tNav('overview'), href: `/t/${tenant.slug}` },
+              { label: tNav('settings'), href: `/t/${tenant.slug}/settings` },
+              { label: t('title') },
+            ]}
+          />
+        }
       />
       <Section title={t('weekly')}>
         <ActionForm

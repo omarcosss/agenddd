@@ -74,7 +74,8 @@ function exceptionBody(formData: FormData, timeZone: string) {
 
 // --- Settings and members ---------------------------------------------------
 
-export async function updateTenantAction(
+/** Each group of the business's settings saves on its own: the API takes partial updates. */
+export async function updateTenantBasicsAction(
   slug: string,
   _state: FormState,
   formData: FormData,
@@ -86,13 +87,47 @@ export async function updateTenantAction(
       timezone: text(formData, 'timezone'),
       currency: text(formData, 'currency').toUpperCase(),
       defaultLocale: routing.locales.find((candidate) => candidate === locale),
+    });
+    return saved();
+  });
+}
+
+export async function updateTenantRulesAction(
+  slug: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.tenants.update(slug, {
       slotIntervalMinutes: integer(formData, 'slotIntervalMinutes'),
       minBookingNoticeMinutes: integer(formData, 'minBookingNoticeMinutes'),
       maxBookingAdvanceDays: integer(formData, 'maxBookingAdvanceDays'),
+    });
+    return saved();
+  });
+}
+
+export async function updateTenantOrdersAction(
+  slug: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.tenants.update(slug, {
       orderDailyCapacity: optionalInteger(formData, 'orderDailyCapacity'),
       quoteValidityDays: integer(formData, 'quoteValidityDays'),
-      ...messagingBody(formData),
     });
+    return saved();
+  });
+}
+
+export async function updateTenantMessagingAction(
+  slug: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    await api.tenants.update(slug, messagingBody(formData));
     return saved();
   });
 }
@@ -723,4 +758,22 @@ export async function removeReminderAction(
     refresh();
     return { status: 'success' };
   });
+}
+
+// --- Public page ------------------------------------------------------------
+
+/** Turns the tenant's public booking page on or off. */
+export async function setPublicPageAction(
+  slug: string,
+  enabled: boolean,
+): Promise<FormState> {
+  try {
+    await api.tenants.update(slug, { publicPageEnabled: enabled });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return { status: 'error', message: error.message };
+    }
+    throw error;
+  }
+  return saved();
 }

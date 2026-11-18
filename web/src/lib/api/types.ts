@@ -5,6 +5,7 @@
  */
 export type { ErrorResponse } from '@api/common/errors/error-response.js';
 export type {
+  ChangeEmailDto,
   PhoneStartResponse,
   RefreshDto,
   SessionResponse,
@@ -87,3 +88,7 @@ export type {
   RescheduleBookingDto,
   SendQuoteDto,
 } from '@api/modules/bookings/bookings.schemas.js';
+export type {
+  PublicPageResponse,
+  PublicTenantResponse,
+} from '@api/modules/public-page/public-page.schemas.js';

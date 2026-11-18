@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { Link, redirect } from '@/i18n/navigation';
 import { getMe } from '@/lib/api/loaders';
+import { AuthHeader } from '../AuthHeader';
 import { PhoneForm } from '../PhoneForm';
 
 /**
@@ -16,14 +16,19 @@ export default async function LinkPhonePage() {
   }
   return (
     <>
-      <PageHeader
+      <AuthHeader
         title={t('linkPhoneTitle')}
         description={t('linkPhoneIntro')}
       />
       <PhoneForm mode="link" />
-      <p>
-        <Link href="/">{t('skip')}</Link>
-      </p>
+      <div className="flex justify-center">
+        <Link
+          href="/"
+          className="font-medium text-brand no-underline hover:underline"
+        >
+          {t('skip')}
+        </Link>
+      </div>
     </>
   );
 }
