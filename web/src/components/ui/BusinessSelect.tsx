@@ -46,21 +46,24 @@ export function BusinessSelect({
     <MenuTrigger>
       <AriaButton
         aria-label={t('switchBusiness')}
-        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-3 text-left outline-none hover:bg-card focus-visible:ring-2 focus-visible:ring-brand max-lg:px-0"
+        className="flex w-full cursor-pointer items-center overflow-hidden rounded-md px-3 py-3 text-left outline-none transition-[padding,background-color] duration-200 hover:bg-card focus-visible:ring-2 focus-visible:ring-brand max-lg:px-0 lg:group-data-[collapsed=true]/shell:px-1.5 motion-reduce:transition-none"
       >
-        <span className="min-w-0">
-          <span className="block truncate font-semibold" data-tenant-name>
-            {current.name}
+        <Avatar name={current.name} size="sm" />
+        <span className="ml-3 flex min-w-0 flex-1 items-center gap-2 overflow-hidden transition-[max-width,margin,opacity] duration-200 lg:group-data-[collapsed=true]/shell:ml-0 lg:group-data-[collapsed=true]/shell:max-w-0 lg:group-data-[collapsed=true]/shell:opacity-0 motion-reduce:transition-none">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold" data-tenant-name>
+              {current.name}
+            </span>
+            <span className="block text-label text-ink-muted">
+              {current.role}
+            </span>
           </span>
-          <span className="block text-label text-ink-muted">
-            {current.role}
-          </span>
+          <ChevronDownIcon className="w-4 shrink-0" aria-hidden />
         </span>
-        <ChevronDownIcon className="w-4 shrink-0" aria-hidden />
       </AriaButton>
       <Popover
         offset={6}
-        className="min-w-(--trigger-width) overflow-auto rounded-md bg-page p-1 shadow-lg ring-1 ring-line outline-none entering:animate-[ag-fade_120ms_ease-out]"
+        className="min-w-[max(var(--trigger-width),240px)] overflow-auto rounded-md bg-page p-1 shadow-lg ring-1 ring-line outline-none entering:animate-[ag-fade_120ms_ease-out]"
       >
         <Menu
           aria-label={t('switchBusiness')}

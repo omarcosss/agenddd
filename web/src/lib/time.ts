@@ -61,3 +61,23 @@ export function addDays(date: string, days: number): string {
     .toISOString()
     .slice(0, 10);
 }
+
+/** The day (`YYYY-MM-DD`) and the minutes since midnight of an instant, on the clock of a zone. */
+export function zonedDayMinutes(
+  instant: string | Date,
+  timeZone: string,
+): { date: string; minutes: number } {
+  const wall = wallClockAsUtc(new Date(instant).getTime(), timeZone);
+  const day = 24 * 60 * 60 * 1000;
+  return {
+    date: new Date(wall).toISOString().slice(0, 10),
+    minutes: Math.floor((((wall % day) + day) % day) / 60000),
+  };
+}
+
+/** The Monday of the week that holds `date` (`YYYY-MM-DD`). */
+export function weekStart(date: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  const weekday = new Date(Date.UTC(year!, month! - 1, day!)).getUTCDay();
+  return addDays(date, -((weekday + 6) % 7));
+}

@@ -3,6 +3,7 @@
 import { cx } from '@/components/ui/cx';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Link, usePathname } from '@/i18n/navigation';
+import { RailTip } from './SidebarShell';
 
 export interface NavItem {
   href: string;
@@ -28,12 +29,12 @@ export function NavLinks({ items }: { items: NavItem[] }) {
       {items.map((item) => {
         const active = item.href === current;
         return (
-          <li key={item.href}>
+          <li key={item.href} className="group/item relative">
             <Link
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={cx(
-                'flex h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-[15px] font-medium no-underline transition-colors duration-150 max-lg:h-10 max-lg:text-label',
+                'flex h-11 items-center overflow-hidden whitespace-nowrap rounded-md px-3 text-[15px] font-medium no-underline transition-colors duration-150 max-lg:h-10 max-lg:text-label',
                 active
                   ? 'bg-card text-ink'
                   : 'text-ink-muted hover:bg-card hover:text-ink',
@@ -43,8 +44,11 @@ export function NavLinks({ items }: { items: NavItem[] }) {
                 name={item.icon}
                 className={active ? 'text-brand-ink' : undefined}
               />
-              {item.label}
+              <span className="ml-3 max-w-44 overflow-hidden opacity-100 transition-[max-width,margin,opacity] duration-200 lg:group-data-[collapsed=true]/shell:ml-0 lg:group-data-[collapsed=true]/shell:max-w-0 lg:group-data-[collapsed=true]/shell:opacity-0 motion-reduce:transition-none">
+                {item.label}
+              </span>
             </Link>
+            <RailTip>{item.label}</RailTip>
           </li>
         );
       })}

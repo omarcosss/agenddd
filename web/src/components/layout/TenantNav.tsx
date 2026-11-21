@@ -17,9 +17,15 @@ export async function TenantNav({ slug, role, className }: TenantNavProps) {
   const links: (NavItem & { show: boolean })[] = [
     { href: base, label: t('overview'), icon: 'squares', show: true },
     {
+      href: `${base}/calendar`,
+      label: t('calendar'),
+      icon: 'calendar-days',
+      show: staff,
+    },
+    {
       href: `${base}/bookings`,
       label: t('bookings'),
-      icon: 'calendar-days',
+      icon: 'clipboard',
       show: true,
     },
     {

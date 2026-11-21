@@ -9,39 +9,20 @@ import { redirect } from '@/i18n/navigation';
 import { requireCompleteProfile } from '@/lib/auth/profile';
 import { isSignedIn } from '@/lib/auth/session';
 import { isStaff } from '@/lib/auth/staff';
+import { Landing } from './_landing/Landing';
 import { openTenantAction } from './tenants/actions';
+
+/** Signed out, `/` is the landing page: give it a description to share. */
+export async function generateMetadata() {
+  const t = await getTranslations('landing');
+  return { description: t('metaDescription') };
+}
 
 export default async function HomePage() {
   const t = await getTranslations('home');
-  const tNav = await getTranslations('nav');
 
   if (!(await isSignedIn())) {
-    return (
-      <div className="flex flex-col items-center gap-6 py-16 text-center max-md:py-8">
-        {/* oxlint-disable-next-line nextjs/no-img-element */}
-        <img
-          src="/brand/agenddd-icon.svg"
-          alt=""
-          width={72}
-          height={72}
-          className="size-18"
-        />
-        <h1 className="font-serif text-display-xl max-sm:text-display-lg">
-          {t('heroTitle')}
-        </h1>
-        <p className="max-w-[46ch] text-body-lg text-ink-muted">
-          {t('signedOut')}
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <ButtonLink href="/sign-up" size="lg">
-            {tNav('signUp')}
-          </ButtonLink>
-          <ButtonLink href="/sign-in" variant="secondary" size="lg">
-            {tNav('signIn')}
-          </ButtonLink>
-        </div>
-      </div>
-    );
+    return <Landing />;
   }
   const { memberships } = await requireCompleteProfile();
   const locale = await getLocale();

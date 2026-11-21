@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { SidebarShell } from '@/components/layout/SidebarShell';
 import { TenantNav } from '@/components/layout/TenantNav';
 import { Avatar } from '@/components/ui/Avatar';
 import { BusinessSelect } from '@/components/ui/BusinessSelect';
@@ -59,25 +60,28 @@ export default async function TenantLayout({
     );
   }
   return (
-    <div className="grid grid-cols-[232px_minmax(0,1fr)] w-full items-start gap-10 max-lg:grid-cols-1 max-lg:gap-6">
-      <aside className="sticky top-0 flex flex-col gap-5 max-lg:static max-lg:gap-3">
-        <BusinessSelect
-          current={{
-            slug: tenant.slug,
-            name: tenant.name,
-            role: tRoles(tenant.role ?? 'visitor'),
-          }}
-          options={byName(memberships).map((membership) => ({
-            slug: membership.tenant.slug,
-            name: membership.tenant.name,
-            role: tRoles(membership.role),
-          }))}
-        />
-        <TenantNav slug={tenant.slug} role={tenant.role} />
-      </aside>
-      <div className="@container flex min-w-0 w-full flex-col max-w-280 mx-auto gap-8">
+    <SidebarShell
+      aside={
+        <>
+          <BusinessSelect
+            current={{
+              slug: tenant.slug,
+              name: tenant.name,
+              role: tRoles(tenant.role ?? 'visitor'),
+            }}
+            options={byName(memberships).map((membership) => ({
+              slug: membership.tenant.slug,
+              name: membership.tenant.name,
+              role: tRoles(membership.role),
+            }))}
+          />
+          <TenantNav slug={tenant.slug} role={tenant.role} />
+        </>
+      }
+    >
+      <div className="@container mx-auto flex w-full min-w-0 max-w-280 flex-col gap-8">
         {children}
       </div>
-    </div>
+    </SidebarShell>
   );
 }

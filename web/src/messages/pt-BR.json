@@ -55,7 +55,10 @@
     "switchBusiness": "Trocar de estabelecimento",
     "newBusiness": "Novo estabelecimento",
     "quotes": "Orçamentos",
-    "myBookings": "Meus agendamentos"
+    "myBookings": "Meus agendamentos",
+    "calendar": "Calendário",
+    "collapseSidebar": "Recolher barra lateral",
+    "expandSidebar": "Expandir barra lateral"
   },
   "roles": {
     "owner": "Proprietário",
@@ -114,7 +117,6 @@
   },
   "home": {
     "title": "Agendamento online",
-    "signedOut": "Entre ou crie uma conta para gerenciar um estabelecimento ou agendar um horário.",
     "yourBusinesses": "Seus estabelecimentos",
     "noBusinesses": "Você ainda não faz parte de nenhum estabelecimento.",
     "business": "Estabelecimento",
@@ -124,11 +126,109 @@
     "openBusinessHint": "O endereço que o estabelecimento passou para você, como studio-demo.",
     "address": "Endereço",
     "open": "Abrir",
-    "heroTitle": "Sua semana, agendada.",
     "businessesIntro": "Abra um estabelecimento para ver os agendamentos dele ou para agendar um horário.",
     "pickerTitle": "Escolha um estabelecimento",
     "pickerRun": "Estabelecimentos que você gerencia",
     "pickerBook": "Onde você agenda"
+  },
+  "landing": {
+    "metaDescription": "Agenda online para negócios de serviço. Organize horários, equipe, encomendas e orçamentos em um painel, e deixe seus clientes agendarem sozinhos pela sua página.",
+    "hero": {
+      "title": "Sua semana, agendada.",
+      "lead": "Agenda online para negócios de serviço. Organize horários, equipe, encomendas e orçamentos em um painel, e deixe seus clientes agendarem sozinhos pela sua página.",
+      "cta": "Cadastrar meu negócio",
+      "signIn": "Entrar",
+      "clientHint": "Vai agendar um horário? Use o link que o estabelecimento passou para você."
+    },
+    "preview": {
+      "today": "Hoje",
+      "business": "Ateliê Barro e Cor",
+      "rows": {
+        "first": {
+          "service": "Oficina de torno",
+          "meta": "Torno 1 · Lia M."
+        },
+        "second": {
+          "service": "Aula experimental",
+          "meta": "Bancada · Davi R."
+        },
+        "third": {
+          "service": "Jogo de xícaras",
+          "meta": "Retirada · Ana P."
+        }
+      },
+      "confirmed": "Confirmado",
+      "order": "Encomenda",
+      "newBooking": "Novo agendamento pela sua página",
+      "newBookingDetail": "{service} · {time}"
+    },
+    "audience": {
+      "title": "Para quem vende horário ou encomenda",
+      "lead": "O modo é escolhido em cada serviço, então o agenddd se ajusta ao jeito que o seu negócio já trabalha.",
+      "example": "Exemplo",
+      "slot": {
+        "title": "Horário marcado",
+        "body": "Clínicas, barbearias, estúdios e quadras. O cliente escolhe quem atende, o dia e o horário. Dois agendamentos nunca ocupam o mesmo horário.",
+        "service": "Consulta"
+      },
+      "order": {
+        "title": "Encomenda",
+        "body": "Docerias, ateliês e marcenarias. O cliente escolhe a data de retirada ou entrega. Você define o tempo de produção e quantas encomendas aceita por dia.",
+        "service": "Cento de brigadeiro"
+      },
+      "both": "Um mesmo negócio pode oferecer os dois."
+    },
+    "steps": {
+      "title": "Como funciona",
+      "setup": {
+        "title": "Monte sua agenda",
+        "body": "Cadastre serviços, preços, horário de funcionamento e quem atende."
+      },
+      "receive": {
+        "title": "Receba agendamentos",
+        "body": "Pela sua página pública, ou lançados pela equipe no painel. Tudo cai na mesma agenda."
+      },
+      "manage": {
+        "title": "Gerencie o dia",
+        "body": "Veja a agenda de cada profissional, remarque, cancele e responda orçamentos."
+      }
+    },
+    "features": {
+      "title": "Tudo para gerenciar sua agenda",
+      "dashboard": {
+        "title": "Resumo de hoje",
+        "body": "Atendimentos, encomendas do dia, orçamentos pendentes e a ocupação de cada profissional."
+      },
+      "team": {
+        "title": "Agenda da equipe",
+        "body": "Profissionais, salas ou quadras, cada um com seus horários. Dois agendamentos nunca ocupam o mesmo horário."
+      },
+      "hours": {
+        "title": "Horários e exceções",
+        "body": "Feriados, folgas e horários extras, para o negócio todo ou por profissional."
+      },
+      "quotes": {
+        "title": "Orçamentos",
+        "body": "Para serviços sem preço fixo: o cliente pede, você responde com preço e prazo, ele aceita."
+      },
+      "notifications": {
+        "title": "Confirmações e lembretes",
+        "body": "Por e-mail ou SMS, para o cliente e para você, no tom de voz que você escolher. Até 3 lembretes."
+      },
+      "bookingPage": {
+        "title": "Página de agendamento",
+        "body": "Clientes agendam sozinhos pelo seu link. Você liga e desliga a página quando quiser."
+      }
+    },
+    "client": {
+      "title": "Vai agendar?",
+      "body": "Abra o link do estabelecimento e escolha o serviço e o horário. Você só se identifica no final, com seu e-mail ou um código por SMS.",
+      "cta": "Ver meus agendamentos"
+    },
+    "closing": {
+      "title": "Coloque sua agenda no ar.",
+      "cta": "Cadastrar meu negócio"
+    }
   },
   "account": {
     "title": "Conta",
@@ -567,5 +667,32 @@
     "cannotBook": "Este estabelecimento não recebe agendamentos online. Entre em contato para agendar.",
     "details": "Ver detalhes",
     "none": "Você ainda não tem agendamentos."
+  },
+  "calendar": {
+    "title": "Calendário",
+    "today": "Hoje",
+    "week": "Semana",
+    "day": "Dia",
+    "view": "Visualização",
+    "navigate": "Mudar o período",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Próxima semana",
+    "previousDay": "Dia anterior",
+    "nextDay": "Próximo dia",
+    "countWeek": "{count, plural, =0 {Nada agendado nesta semana} one {# agendamento nesta semana} other {# agendamentos nesta semana}}",
+    "countDay": "{count, plural, =0 {Nada agendado neste dia} one {# agendamento neste dia} other {# agendamentos neste dia}}",
+    "allResources": "Todos",
+    "filterResources": "Ver o calendário de",
+    "miniCalendar": "Escolha um dia",
+    "grid": "Calendário do período",
+    "orders": "Encomendas",
+    "now": "Agora",
+    "agenda": "Agenda do dia",
+    "emptyDay": "Nada agendado para este dia.",
+    "details": "Detalhes do agendamento",
+    "openBooking": "Abrir agendamento",
+    "backToAgenda": "Voltar à agenda",
+    "legendClosed": "Fora do expediente",
+    "legendPending": "Aguardando orçamento"
   }
 }

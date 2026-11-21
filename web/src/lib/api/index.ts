@@ -379,7 +379,12 @@ export const api = {
   bookings: {
     list: (
       slug: string,
-      query: { from?: string; status?: Api.BookingStatus } = {},
+      query: {
+        from?: string;
+        to?: string;
+        status?: Api.BookingStatus;
+        resourceId?: string;
+      } = {},
     ) =>
       apiRequest<Api.BookingResponse[]>(`${tenant(slug)}/bookings`, { query }),
     get: (slug: string, id: string) =>

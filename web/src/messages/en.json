@@ -55,7 +55,10 @@
     "switchBusiness": "Switch business",
     "newBusiness": "New business",
     "quotes": "Quotes",
-    "myBookings": "My bookings"
+    "myBookings": "My bookings",
+    "calendar": "Calendar",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
   },
   "roles": {
     "owner": "Owner",
@@ -114,7 +117,6 @@
   },
   "home": {
     "title": "Online scheduling",
-    "signedOut": "Sign in or create an account to manage a business or to book a time.",
     "yourBusinesses": "Your businesses",
     "noBusinesses": "You are not part of any business yet.",
     "business": "Business",
@@ -124,11 +126,109 @@
     "openBusinessHint": "The address the business gave you, such as studio-demo.",
     "address": "Address",
     "open": "Open",
-    "heroTitle": "Your week, booked.",
     "businessesIntro": "Open a business to see its bookings, or book a time.",
     "pickerTitle": "Choose a business",
     "pickerRun": "Businesses you run",
     "pickerBook": "Where you book"
+  },
+  "landing": {
+    "metaDescription": "Online scheduling for service businesses. Run your hours, team, orders and quotes from one dashboard, and let clients book themselves from your page.",
+    "hero": {
+      "title": "Your week, booked.",
+      "lead": "Online scheduling for service businesses. Run your hours, team, orders and quotes from one dashboard, and let clients book themselves from your page.",
+      "cta": "Set up my business",
+      "signIn": "Sign in",
+      "clientHint": "Booking an appointment? Use the link the business sent you."
+    },
+    "preview": {
+      "today": "Today",
+      "business": "Clay & Color Studio",
+      "rows": {
+        "first": {
+          "service": "Wheel-throwing class",
+          "meta": "Wheel 1 · Lia M."
+        },
+        "second": {
+          "service": "Taster class",
+          "meta": "Workbench · David R."
+        },
+        "third": {
+          "service": "Set of mugs",
+          "meta": "Pickup · Ann P."
+        }
+      },
+      "confirmed": "Confirmed",
+      "order": "Order",
+      "newBooking": "New booking from your page",
+      "newBookingDetail": "{service} · {time}"
+    },
+    "audience": {
+      "title": "For businesses that sell time or made-to-order work",
+      "lead": "You pick the mode for each service, so agenddd fits the way your business already works.",
+      "example": "Example",
+      "slot": {
+        "title": "Booked by time",
+        "body": "Clinics, barbershops, studios and courts. Clients pick who, which day and what time. Two bookings never take the same slot.",
+        "service": "Initial assessment"
+      },
+      "order": {
+        "title": "Made to order",
+        "body": "Bakeries, workshops and woodworkers. Clients pick a pickup or delivery date. You set the lead time and how many orders you take per day.",
+        "service": "Box of brownies"
+      },
+      "both": "One business can offer both."
+    },
+    "steps": {
+      "title": "How it works",
+      "setup": {
+        "title": "Set up your schedule",
+        "body": "Add services, prices, opening hours and who does the work."
+      },
+      "receive": {
+        "title": "Take bookings",
+        "body": "From your public page, or added by your team on the dashboard. It all lands in one schedule."
+      },
+      "manage": {
+        "title": "Run your day",
+        "body": "See each person's schedule, reschedule, cancel and answer quotes."
+      }
+    },
+    "features": {
+      "title": "Everything to run your schedule",
+      "dashboard": {
+        "title": "Today at a glance",
+        "body": "Bookings, orders due today, pending quotes and how full each person's day is."
+      },
+      "team": {
+        "title": "Team schedules",
+        "body": "People, rooms or courts, each with their own hours. Two bookings never take the same slot."
+      },
+      "hours": {
+        "title": "Hours and exceptions",
+        "body": "Holidays, days off and extra hours, for the whole business or per person."
+      },
+      "quotes": {
+        "title": "Quotes",
+        "body": "For work without a fixed price: the client asks, you reply with a price and a date, they accept."
+      },
+      "notifications": {
+        "title": "Confirmations and reminders",
+        "body": "By email or SMS, to the client and to you, in the tone of voice you pick. Up to 3 reminders."
+      },
+      "bookingPage": {
+        "title": "Booking page",
+        "body": "Clients book themselves from your link. Turn the page on or off whenever you want."
+      }
+    },
+    "client": {
+      "title": "Booking somewhere?",
+      "body": "Open the business's link and choose a service and a time. You only identify yourself at the end, with your email or a code by SMS.",
+      "cta": "See my bookings"
+    },
+    "closing": {
+      "title": "Put your schedule online.",
+      "cta": "Set up my business"
+    }
   },
   "account": {
     "title": "Account",
@@ -567,5 +667,32 @@
     "cannotBook": "This business does not take online bookings. Contact them to book.",
     "details": "View details",
     "none": "You have no bookings yet."
+  },
+  "calendar": {
+    "title": "Calendar",
+    "today": "Today",
+    "week": "Week",
+    "day": "Day",
+    "view": "View",
+    "navigate": "Change the period",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "countWeek": "{count, plural, =0 {Nothing booked this week} one {# booking this week} other {# bookings this week}}",
+    "countDay": "{count, plural, =0 {Nothing booked this day} one {# booking this day} other {# bookings this day}}",
+    "allResources": "Everyone",
+    "filterResources": "Show the calendar of",
+    "miniCalendar": "Pick a day",
+    "grid": "Calendar of the period",
+    "orders": "Orders",
+    "now": "Now",
+    "agenda": "Agenda of the day",
+    "emptyDay": "Nothing booked for this day.",
+    "details": "Booking details",
+    "openBooking": "Open booking",
+    "backToAgenda": "Back to the agenda",
+    "legendClosed": "Closed hours",
+    "legendPending": "Waiting on a quote"
   }
 }

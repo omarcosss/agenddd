@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { isSignedIn } from '@/lib/auth/session';
 import { AccountMenu } from './AccountMenu';
 import { LocaleSwitcher } from './LocaleSwitcher';
+import { SidebarToggle } from './SidebarShell';
 
 /**
  * The banner of every page: the logo and the way in, or, once signed in,
@@ -19,17 +20,29 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 bg-page">
       <div className="mx-auto flex h-16 max-w-480 items-center gap-4 px-10 max-md:gap-2 max-md:px-4">
-        <Link href="/" className="mr-auto inline-flex rounded-sm">
-          {/* The lockup as supplied: never recolored or redrawn. */}
-          {/* oxlint-disable-next-line nextjs/no-img-element */}
-          <img
-            src="/brand/agenddd-logo.svg"
-            alt={tCommon('appName')}
-            width={113}
-            height={26}
-            className="h-[26px] w-auto max-md:h-[22px]"
-          />
-        </Link>
+        <div className="mr-auto flex items-center gap-3">
+          <Link href="/" className="inline-flex shrink-0 rounded-sm">
+            {/* The lockup as supplied: never recolored or redrawn. On phones
+              the mark alone, so the way in and the languages still fit. */}
+            {/* oxlint-disable-next-line nextjs/no-img-element */}
+            <img
+              src="/brand/agenddd-logo.svg"
+              alt={tCommon('appName')}
+              width={113}
+              height={26}
+              className="h-[26px] w-auto max-md:h-[22px] max-sm:hidden"
+            />
+            {/* oxlint-disable-next-line nextjs/no-img-element */}
+            <img
+              src="/brand/agenddd-icon.svg"
+              alt={tCommon('appName')}
+              width={28}
+              height={28}
+              className="size-7 sm:hidden"
+            />
+          </Link>
+          <SidebarToggle />
+        </div>
         <nav aria-label={t('main')}>
           <ul className="flex items-center gap-1">
             {signedIn ? (
@@ -53,13 +66,24 @@ export async function SiteHeader() {
               </>
             ) : (
               <>
-                <li>
-                  <ButtonLink href="/sign-in" variant="ghost" size="sm">
+                {/* Under 360px only "Create account" fits; its page has a sign-in tab. */}
+                <li className="max-[360px]:hidden">
+                  <ButtonLink
+                    href="/sign-in"
+                    variant="ghost"
+                    size="sm"
+                    className="max-sm:px-3"
+                  >
                     {t('signIn')}
                   </ButtonLink>
                 </li>
                 <li>
-                  <ButtonLink href="/sign-up" variant="secondary" size="sm">
+                  <ButtonLink
+                    href="/sign-up"
+                    variant="secondary"
+                    size="sm"
+                    className="max-sm:px-3"
+                  >
                     {t('signUp')}
                   </ButtonLink>
                 </li>

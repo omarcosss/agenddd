@@ -43,6 +43,18 @@
   --color-danger-soft-hover: var(--ag-danger-soft-hover);
   --color-info: var(--ag-info);
   --color-info-soft: var(--ag-info-soft);
+  --color-cal-1: var(--ag-cal-1);
+  --color-cal-1-soft: var(--ag-cal-1-soft);
+  --color-cal-2: var(--ag-cal-2);
+  --color-cal-2-soft: var(--ag-cal-2-soft);
+  --color-cal-3: var(--ag-cal-3);
+  --color-cal-3-soft: var(--ag-cal-3-soft);
+  --color-cal-4: var(--ag-cal-4);
+  --color-cal-4-soft: var(--ag-cal-4-soft);
+  --color-cal-5: var(--ag-cal-5);
+  --color-cal-5-soft: var(--ag-cal-5-soft);
+  --color-cal-6: var(--ag-cal-6);
+  --color-cal-6-soft: var(--ag-cal-6-soft);
   --color-overlay: var(--ag-overlay);
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -167,4 +179,11 @@
 /* The identification flow takes the whole screen: no site header above it. */
 body:has([data-auth-shell]) > header {
   display: none;
+}
+
+/* The sidebar toggle in the header only exists where a sidebar does: wide screens with a workspace on the page. */
+@media (min-width: 64rem) {
+  body:has([data-sidebar-shell]) [data-sidebar-toggle] {
+    display: block;
+  }
 }

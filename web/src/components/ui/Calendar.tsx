@@ -24,6 +24,8 @@ interface CalendarProps {
   selected?: string;
   /** Today on the calendar of the business, `YYYY-MM-DD`. Days before it are disabled. */
   today: string;
+  /** Lets past days be picked: for the staff, who look back as well as ahead. */
+  allowPast?: boolean;
   /** Last day that can be picked, `YYYY-MM-DD`. */
   max?: string;
   /** The page the chosen day leads to, as `?date=` with `query`. */
@@ -34,6 +36,8 @@ interface CalendarProps {
   closed?: string[];
   /** Appended to the URL, to keep the calendar in view. */
   hash?: string;
+  /** Without its own frame, to sit inside a panel. */
+  bare?: boolean;
   /** Accessible name of the calendar. */
   label: string;
   className?: string;
@@ -48,11 +52,13 @@ interface CalendarProps {
 export function Calendar({
   selected,
   today,
+  allowPast,
   max,
   path,
   query = {},
   hash,
   closed = [],
+  bare,
   label,
   className,
 }: CalendarProps) {
@@ -77,13 +83,14 @@ export function Calendar({
         aria-label={label}
         value={selected ? parseDate(selected) : null}
         onChange={choose}
-        minValue={todayDate}
+        minValue={allowPast ? undefined : todayDate}
         isDateUnavailable={(date) => closedSet.has(date.toString())}
         maxValue={max ? parseDate(max) : undefined}
         firstDayOfWeek="mon"
         data-pending={pending || undefined}
         className={cx(
-          'w-full max-w-[380px] rounded-lg border border-line  p-6 transition-opacity max-sm:p-4 data-[pending]:opacity-70',
+          'w-full transition-opacity data-[pending]:opacity-70',
+          !bare && 'max-w-[380px] rounded-lg border border-line p-6 max-sm:p-4',
           className,
         )}
       >
