@@ -2,7 +2,8 @@
 
 Relatório da construção da base do projeto a partir do documento de requisitos
 (`docs/REQUISITOS.md`, versão 2 de 15/11/2026; a versão 1 é de 14/11/2026). O plano
-e o andamento da remodelagem v2 estão em `docs/PLANO-V2.md`.
+e o andamento da remodelagem v2 estão em `docs/PLANO-V2.md`. As rotas da API estão
+documentadas em `docs/API.md`.
 
 ## 1. Resumo
 
