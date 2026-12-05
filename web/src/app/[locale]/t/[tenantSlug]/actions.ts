@@ -22,6 +22,12 @@ import {
   text,
   type FormState,
 } from '@/lib/forms';
+import {
+  fromGroups,
+  groupProblem,
+  PERIODS_PER_DAY,
+  type Group,
+} from '@/lib/schedule/week';
 import { zonedDateTimeToIso } from '@/lib/time';
 import type { ChannelName, PricingType, SchedulingMode } from '@/lib/api/types';
 
@@ -48,9 +54,6 @@ const optionalInteger = (formData: FormData, name: string) => {
   return value === '' ? null : Number.parseInt(value, 10);
 };
 
-/** Periods a day can have in the weekly hours forms. */
-const PERIODS_PER_DAY = 3;
-
 /** Field names of the weekly hours forms: `start-<weekday>-<period>` and `end-...`. */
 function periodsFrom(formData: FormData) {
   return [0, 1, 2, 3, 4, 5, 6].flatMap((weekday) =>
@@ -68,6 +71,43 @@ function windowsFrom(formData: FormData) {
   return periodsFrom(formData)
     .filter(({ start, end }) => start && end)
     .map(({ weekday, start, end }) => ({ weekday, start, end }));
+}
+
+/** The groups of the simple view, as it submits them. */
+function groupsFrom(formData: FormData): Group[] {
+  return JSON.parse(text(formData, 'groups')) as Group[];
+}
+
+/** The windows to save, from whichever view of the weekly hours was sent. */
+function weeklyWindowsFrom(formData: FormData) {
+  if (text(formData, 'hoursMode') !== 'simple') {
+    return windowsFrom(formData);
+  }
+  return fromGroups(
+    groupsFrom(formData).filter(({ days }) => days.length > 0),
+  ).flatMap((periods, weekday) =>
+    periods
+      .filter(({ start, end }) => start && end)
+      .map(({ start, end }) => ({ weekday, start, end })),
+  );
+}
+
+/** The first thing wrong with the weekly hours; `null` when there is none. */
+async function hoursProblem(formData: FormData): Promise<FormState | null> {
+  if (text(formData, 'hoursMode') !== 'simple') {
+    return incompleteHours(formData);
+  }
+  const t = await getTranslations('schedule');
+  for (const [index, group] of groupsFrom(formData).entries()) {
+    const problem = groupProblem(group);
+    if (problem) {
+      return {
+        status: 'error',
+        message: t(`problems.${problem}`, { number: index + 1 }),
+      };
+    }
+  }
+  return null;
 }
 
 /**
@@ -310,20 +350,20 @@ export async function deleteResourceAction(
   });
 }
 
-/** Field names of the working-hours form: `start-<weekday>-<period>` and `end-...`. */
+/** Replaces the resource's own weekly hours. */
 export async function replaceWorkingHoursAction(
   slug: string,
   resourceId: string,
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const incomplete = await incompleteHours(formData);
-  if (incomplete) {
-    return incomplete;
+  const problem = await hoursProblem(formData);
+  if (problem) {
+    return problem;
   }
   return runAction(formData, async () => {
     await api.agenda.replaceWorkingHours(slug, resourceId, {
-      windows: windowsFrom(formData),
+      windows: weeklyWindowsFrom(formData),
     });
     return saved();
   });
@@ -619,12 +659,14 @@ export async function replaceBusinessHoursAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const incomplete = await incompleteHours(formData);
-  if (incomplete) {
-    return incomplete;
+  const problem = await hoursProblem(formData);
+  if (problem) {
+    return problem;
   }
   return runAction(formData, async () => {
-    await api.businessHours.replace(slug, { windows: windowsFrom(formData) });
+    await api.businessHours.replace(slug, {
+      windows: weeklyWindowsFrom(formData),
+    });
     return saved();
   });
 }

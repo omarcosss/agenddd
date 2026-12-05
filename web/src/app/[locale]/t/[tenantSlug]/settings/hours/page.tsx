@@ -4,7 +4,7 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
 import { ExceptionsSection } from '@/components/schedule/ExceptionsSection';
-import { WeeklyHoursFields } from '@/components/schedule/WeeklyHoursFields';
+import { WeeklyHoursEditor } from '@/components/schedule/WeeklyHoursEditor';
 import { api } from '@/lib/api';
 import { orNotFound } from '@/lib/api/loaders';
 import { requireStaff } from '@/lib/auth/staff';
@@ -52,7 +52,7 @@ export default async function BusinessHoursPage({
           action={replaceBusinessHoursAction.bind(null, tenant.slug)}
           submitLabel={tCommon('save')}
         >
-          <WeeklyHoursFields hours={hours} />
+          <WeeklyHoursEditor hours={hours} />
         </ActionForm>
       </Section>
       <ExceptionsSection
