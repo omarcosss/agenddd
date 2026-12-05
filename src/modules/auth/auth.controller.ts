@@ -1,5 +1,9 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
-import { Public, TokenService } from '@nestjs/authentication';
+import {
+  Public,
+  RefreshTokenError,
+  TokenService,
+} from '@nestjs/authentication';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AppError } from '../../common/errors/app-error.js';
 import {
@@ -60,8 +64,13 @@ export class AuthController {
   ): Promise<TokensResponse> {
     try {
       return await this.tokenService.refresh(body.refreshToken);
-    } catch {
-      throw AppError.unauthorized('auth.invalidRefreshToken');
+    } catch (error) {
+      // Only a refused token ends a session. An outage must answer as one,
+      // or the web app would sign the person out.
+      if (error instanceof RefreshTokenError) {
+        throw AppError.unauthorized('auth.invalidRefreshToken');
+      }
+      throw error;
     }
   }
 
