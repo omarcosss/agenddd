@@ -68,6 +68,10 @@ export const listBookingsQuerySchema = z.object({
   to: instantSchema.optional(),
   status: z.enum(BOOKING_STATUSES).optional(),
   resourceId: idSchema.optional(),
+  /** Bookings of one client. Narrows what the caller may see, never widens it. */
+  clientId: idSchema.optional(),
+  /** By start. `desc` lists the newest first, as a history reads. */
+  order: z.enum(['asc', 'desc']).optional(),
 });
 export type ListBookingsQuery = z.infer<typeof listBookingsQuerySchema>;
 

@@ -83,7 +83,7 @@ export class BookingsService {
     query: ListBookingsQuery = {},
   ): Promise<BookingResponse[]> {
     const builder = this.detailed(this.dataSource.manager, context)
-      .orderBy('booking.startsAt', 'ASC')
+      .orderBy('booking.startsAt', query.order === 'desc' ? 'DESC' : 'ASC')
       .limit(LIST_LIMIT);
     if (query.from) {
       builder.andWhere('COALESCE(booking.endsAt, booking.startsAt) > :from', {
@@ -99,6 +99,11 @@ export class BookingsService {
     if (query.resourceId) {
       builder.andWhere('booking.resourceId = :resourceId', {
         resourceId: query.resourceId,
+      });
+    }
+    if (query.clientId) {
+      builder.andWhere('booking.clientId = :clientId', {
+        clientId: query.clientId,
       });
     }
     const rows = await builder.getRawMany<DetailedRow>();

@@ -194,6 +194,41 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
     });
   });
 
+  describe('listing', () => {
+    it('filters by client, newest first when asked, never past what the caller sees', async () => {
+      const one = await signUp(test, { name: 'Lia Listing' });
+      const other = await signUp(test, { name: 'Otto Other' });
+      const day = freshDay();
+      for (const [who, time] of [
+        [one, '09:00'],
+        [one, '11:00'],
+        [other, '13:00'],
+      ] as const) {
+        await book(test.api(who.accessToken), at(day, time)).expect(201);
+      }
+      const startsOf = async (accessToken: string, query: string) =>
+        (
+          (
+            await test
+              .api(accessToken)
+              .get(`${salon.path}/bookings?${query}`)
+              .expect(200)
+          ).body as BookingResponse[]
+        ).map((booking) => booking.startsAt);
+
+      expect(
+        await startsOf(
+          salon.owner.accessToken,
+          `clientId=${one.user.id}&order=desc`,
+        ),
+      ).toEqual([at(day, '11:00'), at(day, '09:00')]);
+      // A client asking for someone else's gets nothing.
+      expect(
+        await startsOf(other.accessToken, `clientId=${one.user.id}`),
+      ).toEqual([]);
+    });
+  });
+
   describe('creating', () => {
     it('books a free slot and makes a visitor a client of the tenant', async () => {
       const visitor = await signUp(test, { name: 'Vera Visitor' });
