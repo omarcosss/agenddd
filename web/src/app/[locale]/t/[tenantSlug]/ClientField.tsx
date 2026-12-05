@@ -27,39 +27,11 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/cx';
 import { fieldFrameStyles, inputStyles } from '@/components/ui/styles';
-import type { MemberResponse } from '@/lib/api/types';
+import { contactOf, fold, labelOf, matches, type Client } from '@/lib/clients';
 import { createClientAction, type CreateClientResult } from './actions';
 
 /** The entry of the list that registers a new customer instead of choosing one. */
 const NEW_CLIENT = 'new';
-
-type Client = Pick<MemberResponse, 'userId' | 'name' | 'email' | 'phone'>;
-
-/** What identifies a customer besides the name. */
-const contactOf = (client: Client) => client.phone ?? client.email ?? '';
-
-/** The text of a chosen customer, which is also what typing searches. */
-const labelOf = (client: Client) =>
-  [client.name, contactOf(client)].filter(Boolean).join(' · ');
-
-/** Lower case and without accents, so that "joao" finds "João". */
-const fold = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-
-const digitsOf = (value: string) => value.replace(/\D/g, '');
-
-/** By name, e-mail or phone; a number matches however it is punctuated. */
-function matches(client: Client, typed: string): boolean {
-  const wanted = fold(typed.trim());
-  if (fold(`${labelOf(client)} ${client.email ?? ''}`).includes(wanted)) {
-    return true;
-  }
-  const digits = /^[\d\s()+.-]+$/.test(wanted) ? digitsOf(wanted) : '';
-  return digits !== '' && digitsOf(client.phone ?? '').includes(digits);
-}
 
 /**
  * Whom the staff are booking for: a searchable list of the tenant's people,

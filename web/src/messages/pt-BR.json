@@ -308,7 +308,6 @@
     "greetingAfternoon": "Boa tarde, {name}",
     "greetingEvening": "Boa noite, {name}",
     "upcoming": "Próximos agendamentos",
-    "allBookings": "Todos os agendamentos",
     "messagesLegend": "Mensagens para clientes (opcional)",
     "toneOfVoice": "Tom de voz",
     "toneHint": "Como confirmações, lembretes e alterações soam para os clientes. Os exemplos são só sugestões.",
@@ -418,8 +417,6 @@
   "bookings": {
     "title": "Agendamentos",
     "empty": "Não há agendamentos para mostrar.",
-    "showAll": "Mostrar agendamentos passados e cancelados",
-    "showUpcoming": "Mostrar só os próximos agendamentos",
     "when": "Quando",
     "service": "Serviço",
     "resource": "Com",
@@ -475,9 +472,6 @@
     "chooseServiceHint": "Escolha o que deseja agendar para ver os horários livres.",
     "changeService": "Trocar serviço",
     "pickDay": "Escolha um dia",
-    "filterLabel": "Agendamentos exibidos",
-    "filterUpcoming": "Próximos",
-    "filterAll": "Todos",
     "dayParts": {
       "morning": "Manhã",
       "afternoon": "Tarde",
@@ -497,7 +491,31 @@
     "clientPhoneInvalid": "Informe um telefone válido, com DDD.",
     "createClient": "Cadastrar cliente",
     "discardClient": "Cancelar",
-    "clientExists": "Este número já está cadastrado em nome de {name}. O agendamento será para essa pessoa."
+    "clientExists": "Este número já está cadastrado em nome de {name}. O agendamento será para essa pessoa.",
+    "filters": {
+      "label": "Filtrar agendamentos",
+      "period": "Período",
+      "periods": {
+        "upcoming": "Próximos",
+        "today": "Hoje",
+        "week": "Próximos 7 dias",
+        "past": "Anteriores",
+        "all": "Qualquer data",
+        "custom": "Escolher datas"
+      },
+      "from": "De",
+      "to": "Até",
+      "status": "Situação",
+      "anyStatus": "Qualquer situação",
+      "resource": "Profissional",
+      "anyResource": "Qualquer um",
+      "client": "Cliente",
+      "anyClient": "Todos os clientes",
+      "clear": "Limpar filtros",
+      "noMatch": "Nenhum agendamento corresponde a esses filtros.",
+      "truncated": "Mostrando os primeiros {count} agendamentos. Refine os filtros para ver o restante.",
+      "noClient": "Nenhum cliente encontrado."
+    }
   },
   "templates": {
     "title": "Mensagens",
