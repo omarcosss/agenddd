@@ -295,6 +295,8 @@ interface SelectFieldProps {
   defaultValue?: string;
   required?: boolean;
   className?: string;
+  /** For a select that acts at once, such as a filter. */
+  onChange?: (value: string) => void;
 }
 
 /**
@@ -315,6 +317,7 @@ function SelectFieldInner({
   tip,
   required,
   className,
+  onChange,
   initial,
 }: SelectFieldProps & { initial: string }) {
   const { state } = useFormContext();
@@ -329,7 +332,10 @@ function SelectFieldInner({
     <Select
       selectedKey={keyOf(value)}
       onSelectionChange={(key) => {
-        if (key !== null) setValue(String(key).slice('option:'.length));
+        if (key === null) return;
+        const next = String(key).slice('option:'.length);
+        setValue(next);
+        onChange?.(next);
       }}
       isRequired={required}
       isInvalid={Boolean(error)}

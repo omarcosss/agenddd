@@ -706,9 +706,13 @@ move ao recarregar; os horários usam o relógio do fuso do **estabelecimento**.
 
 ### 9.4 Lista de agendamentos (`/bookings`)
 
-Filtro segmentado (`Próximos` = confirmados a partir de agora; `Todos`
-= `?all=1`), `BookingsList` com cliente visível, ou `EmptyState` com "Novo
-agendamento".
+Filtros na URL (`BookingFilters`): `period` (próximos, padrão; `today`, `week`,
+`past`, `all`, `custom` com `from`/`to`), `status` (confirmado, padrão; `all`
+para qualquer), `resource` (só com mais de um profissional) e `client`
+(ComboBox por nome, telefone ou e-mail). `past` e `all` vêm do mais recente ao
+mais antigo; com 500 resultados, um aviso diz que a lista foi cortada.
+`BookingsList` com cliente visível; sem resultado, `EmptyState` com "Limpar
+filtros" ou, sem filtro algum, com "Novo agendamento".
 
 ### 9.5 Orçamentos, recursos, serviços, categorias
 

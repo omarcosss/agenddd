@@ -391,6 +391,8 @@ export const api = {
         to?: string;
         status?: Api.BookingStatus;
         resourceId?: string;
+        clientId?: string;
+        order?: 'asc' | 'desc';
       } = {},
     ) =>
       apiRequest<Api.BookingResponse[]>(`${tenant(slug)}/bookings`, { query }),
