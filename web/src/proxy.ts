@@ -19,12 +19,18 @@ const REUSE_WINDOW_MS = 20_000;
  * Requests that arrive together with the same refresh token must therefore
  * share one refresh. This map does that inside one server process.
  */
-const refreshes = new Map<
-  string,
-  { result: Promise<Tokens | null>; at: number }
->();
+const refreshes = new Map<string, { result: Promise<Refresh>; at: number }>();
 
-function refresh(refreshToken: string): Promise<Tokens | null> {
+/**
+ * New tokens; `null` when the API refused the refresh token, which ends the
+ * session; `undefined` when it could not answer, which does not.
+ */
+type Refresh = Tokens | null | undefined;
+
+/** Answers that say the token itself is no good. */
+const REFUSED = new Set([400, 401, 422]);
+
+function refresh(refreshToken: string): Promise<Refresh> {
   const now = Date.now();
   for (const [token, entry] of refreshes) {
     if (now - entry.at > REUSE_WINDOW_MS) {
@@ -39,10 +45,20 @@ function refresh(refreshToken: string): Promise<Tokens | null> {
       body: JSON.stringify({ refreshToken }),
       cache: 'no-store',
     })
-      .then((response) =>
-        response.ok ? (response.json() as Promise<Tokens>) : null,
-      )
-      .catch(() => null);
+      .then((response): Promise<Refresh> | Refresh => {
+        if (response.ok) {
+          return response.json() as Promise<Tokens>;
+        }
+        return REFUSED.has(response.status) ? null : undefined;
+      })
+      .catch(() => undefined)
+      .then((tokens) => {
+        // No answer is not reused: the next request tries again.
+        if (tokens === undefined) {
+          refreshes.delete(refreshToken);
+        }
+        return tokens;
+      });
     entry = { result, at: now };
     refreshes.set(refreshToken, entry);
   }
@@ -55,7 +71,7 @@ function refresh(refreshToken: string): Promise<Tokens | null> {
  */
 export default async function proxy(request: NextRequest) {
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
-  let tokens: Tokens | null | undefined;
+  let tokens: Refresh;
 
   if (refreshToken && !request.cookies.has(ACCESS_COOKIE)) {
     tokens = await refresh(refreshToken);
@@ -63,7 +79,7 @@ export default async function proxy(request: NextRequest) {
       // Visible to the page that renders this request...
       request.cookies.set(ACCESS_COOKIE, tokens.accessToken);
       request.cookies.set(REFRESH_COOKIE, tokens.refreshToken);
-    } else {
+    } else if (tokens === null) {
       request.cookies.delete(REFRESH_COOKIE);
     }
   }

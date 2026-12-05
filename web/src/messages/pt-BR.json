@@ -544,7 +544,9 @@
     "endsAt": "Termina",
     "reason": "Motivo",
     "removeConfirm": "Remover esta exceção?",
-    "closed": "Fechado"
+    "closed": "Fechado",
+    "incompletePeriod": "Preencha o início e o fim do período {number} de {day}, ou deixe os dois vazios.",
+    "missingTime": "Preencha este horário."
   },
   "businessHours": {
     "title": "Horário de funcionamento",
@@ -596,6 +598,7 @@
     "addTitle": "Nova categoria"
   },
   "quotes": {
+    "expiredHint": "A validade deste orçamento terminou, então não é mais possível aceitá-lo ou recusá-lo.",
     "title": "Orçamentos",
     "intro": "Pedidos aguardando preço e orçamentos aguardando a resposta do cliente.",
     "empty": "Não há orçamentos pendentes.",

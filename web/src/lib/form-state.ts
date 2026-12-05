@@ -7,6 +7,8 @@ export interface FormState {
   fieldErrors?: Record<string, string>;
   /** What the user typed, so a failed form is not emptied. */
   values?: Record<string, string>;
+  /** Every value sent under each name, for checkbox and radio groups. */
+  selections?: Record<string, string[]>;
 }
 
 export const initialFormState: FormState = { status: 'idle' };

@@ -262,7 +262,7 @@ Todas sob `/<locale>/` (`pt-BR` ou `en`; prefixo sempre presente: `localePrefix:
 | `/t/[slug]/quotes` | staff | Orçamentos pendentes. |
 | `/t/[slug]/resources` | staff | Lista e criação de recursos. |
 | `/t/[slug]/resources/[id]` | staff | Editar recurso, horário, exceções, excluir. |
-| `/t/[slug]/services` | staff | Lista por categoria e criação de serviço. |
+| `/t/[slug]/services` | staff | Lista por categoria; criação de serviço em modal. |
 | `/t/[slug]/services/[id]` | staff | Editar/excluir serviço. |
 | `/t/[slug]/services/categories` | staff | Categorias: criar, renomear, ordenar, remover. |
 | `/t/[slug]/settings` | staff (blocos do dono) | Página pública, geral (4 seções), membros. |
@@ -605,7 +605,9 @@ salvar → mensagem "Alterações salvas.", excluir → redireciona para a lista
   mostra horário semanal e exceções; "Excluir recurso" em seção de perigo.
 - **Serviços**: agrupados por categoria (na ordem das categorias; sem categoria
   por último). Linha com ícone do modo, nome, modo, duração/produção, preço (com
-  "a partir de" se `quote` com referência) e selo. Formulário de criação/edição em
+  "a partir de" se `quote` com referência) e selo. A **criação** é um modal (`FormDialog`
+  grande, `closeOnSuccess`) aberto pelo botão "Novo serviço" no cabeçalho da
+  página, ao lado de "Categorias"; a edição fica na página do serviço. Os dois usam
   `ServiceFields`, com campos que **só aparecem conforme o modo** (§11.6) e
   **dicas assíncronas** (§11.7).
 - **Categorias**: um formulário inline por categoria (nome + ativa + Salvar), setas

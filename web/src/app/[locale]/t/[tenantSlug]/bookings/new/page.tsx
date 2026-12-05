@@ -11,7 +11,7 @@ import { ServiceCard } from '@/components/ui/ServiceCard';
 import { redirect } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { getTenant } from '@/lib/api/loaders';
-import { addDays, todayIn } from '@/lib/time';
+import { addDays, todayIn, validDate } from '@/lib/time';
 import { createBookingAction } from '../../actions';
 import { BookingExtras } from '../../BookingExtras';
 import { OrderPicker } from '../../OrderPicker';
@@ -74,7 +74,8 @@ export default async function NewBookingPage({
     (service) => service.active,
   );
   const today = todayIn(tenant.timezone);
-  const date = query.date && query.date >= today ? query.date : today;
+  const asked = validDate(query.date);
+  const date = asked && asked >= today ? asked : today;
   const service = services.find(
     (candidate) => candidate.id === query.serviceId,
   );

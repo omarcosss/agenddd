@@ -2,7 +2,7 @@
 
 import { parseDate, type CalendarDate } from '@internationalized/date';
 import { useLocale } from 'next-intl';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import {
   Button as AriaButton,
   Calendar as AriaCalendar,
@@ -67,6 +67,18 @@ export function Calendar({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const todayDate = parseDate(today);
+  // The month in view follows the selected day when that changes from
+  // outside, such as by the week arrows of the staff calendar.
+  const [focused, setFocused] = useState(() =>
+    selected ? parseDate(selected) : todayDate,
+  );
+  const [followed, setFollowed] = useState(selected);
+  if (selected !== followed) {
+    setFollowed(selected);
+    if (selected) {
+      setFocused(parseDate(selected));
+    }
+  }
 
   function choose(date: CalendarDate) {
     const search = new URLSearchParams({ ...query, date: date.toString() });
@@ -83,10 +95,12 @@ export function Calendar({
         aria-label={label}
         value={selected ? parseDate(selected) : null}
         onChange={choose}
+        focusedValue={focused}
+        onFocusChange={setFocused}
         minValue={allowPast ? undefined : todayDate}
         isDateUnavailable={(date) => closedSet.has(date.toString())}
         maxValue={max ? parseDate(max) : undefined}
-        firstDayOfWeek="mon"
+        firstDayOfWeek="sun"
         data-pending={pending || undefined}
         className={cx(
           'w-full transition-opacity data-[pending]:opacity-70',

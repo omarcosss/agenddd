@@ -12,7 +12,7 @@ import { api, type ServiceResponse } from '@/lib/api';
 import { getMe } from '@/lib/api/loaders';
 import { isSignedIn } from '@/lib/auth/session';
 import { isStaff } from '@/lib/auth/staff';
-import { addDays, todayIn } from '@/lib/time';
+import { addDays, todayIn, validDate } from '@/lib/time';
 import { BookingExtras } from '../../t/[tenantSlug]/BookingExtras';
 import { OrderPicker } from '../../t/[tenantSlug]/OrderPicker';
 import { SlotPicker } from '../../t/[tenantSlug]/SlotPicker';
@@ -70,8 +70,8 @@ export default async function PublicBookingPage({
   const { tenant, services } = await getPublicPage(tenantSlug);
   const today = todayIn(tenant.timezone);
   const max = addDays(today, tenant.maxBookingAdvanceDays);
-  const date =
-    query.date && query.date >= today && query.date <= max ? query.date : today;
+  const asked = validDate(query.date);
+  const date = asked && asked >= today && asked <= max ? asked : today;
   const service = services.find(
     (candidate) => candidate.id === query.serviceId,
   );
@@ -177,7 +177,8 @@ export default async function PublicBookingPage({
             days,
           }),
         today,
-        tenant.maxBookingAdvanceDays,
+        // Both ends can be picked: today and the last day of the window.
+        tenant.maxBookingAdvanceDays + 1,
       );
 
   const picker = order ? (

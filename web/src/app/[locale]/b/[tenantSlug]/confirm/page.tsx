@@ -99,6 +99,16 @@ export default async function ConfirmPublicBookingPage({
     date: localDate(pending.startsAt, tenant.timezone),
   })}`;
 
+  const confirmForm = (
+    <ActionForm
+      action={confirmBookingAction.bind(null, tenant.slug)}
+      submitLabel={quote ? tBookings('requestQuote') : t('confirm')}
+      submitIcon="check"
+      submitSize="lg"
+      fullWidthSubmit
+    />
+  );
+
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8">
       <PageHeader title={tenant.name} eyebrow={<Steps current="confirm" />} />
@@ -156,15 +166,11 @@ export default async function ConfirmPublicBookingPage({
           }
         >
           {auto ? (
-            <AutoConfirm action={autoConfirmAction.bind(null, tenant.slug)} />
+            <AutoConfirm action={autoConfirmAction.bind(null, tenant.slug)}>
+              {confirmForm}
+            </AutoConfirm>
           ) : (
-            <ActionForm
-              action={confirmBookingAction.bind(null, tenant.slug)}
-              submitLabel={quote ? tBookings('requestQuote') : t('confirm')}
-              submitIcon="check"
-              submitSize="lg"
-              fullWidthSubmit
-            />
+            confirmForm
           )}
         </Section>
       ) : null}

@@ -90,17 +90,15 @@ export async function ServiceFields({
           hint={t('priceHint', { currency: service?.currency ?? currency })}
           defaultValue={
             service?.priceCents === null || service?.priceCents === undefined
-              ? service
-                ? ''
-                : '0.00'
+              ? ''
               : (service.priceCents / 100).toFixed(2)
           }
           min={0}
           step="0.01"
         />
         <FieldHints field="price" />
-        <div
-          className="flex flex-col gap-5"
+        <fieldset
+          className="flex min-w-0 flex-col gap-5"
           data-show-when="schedulingMode:slot"
         >
           <Field
@@ -112,7 +110,7 @@ export async function ServiceFields({
             max={1440}
           />
           <FieldHints field="durationMinutes" />
-        </div>
+        </fieldset>
         <fieldset
           className="grid grid-cols-2 gap-4 max-sm:grid-cols-1 [&>legend]:mb-2 [&>legend]:text-label [&>legend]:font-medium"
           data-show-when="schedulingMode:order"

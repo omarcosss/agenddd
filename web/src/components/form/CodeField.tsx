@@ -108,8 +108,11 @@ function CodeBoxes({
               const value = event.target.value.replaceAll(/\D/g, '');
               if (value.length === 0) {
                 setDigits(digits.map((d, i) => (i === index ? '' : d)));
+              } else if (value.length === 2 && digit) {
+                // Typed beside the digit already there: the new one replaces it.
+                fill(index, value.replace(digit, ''));
               } else {
-                fill(index, value.length > 1 ? value : value.slice(-1));
+                fill(index, value);
               }
             }}
             onFocus={(event) => event.target.select()}

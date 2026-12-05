@@ -210,7 +210,7 @@ export function ActionForm({
                       COLUMNS[columns],
                       '[&>:is(fieldset,[data-span])]:col-span-full',
                     )
-                  : 'flex max-w-160 flex-col gap-5',
+                  : 'flex flex-col gap-5',
             )}
           >
             {children}

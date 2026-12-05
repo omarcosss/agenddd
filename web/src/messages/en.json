@@ -544,7 +544,9 @@
     "endsAt": "Ends",
     "reason": "Reason",
     "removeConfirm": "Remove this exception?",
-    "closed": "Closed"
+    "closed": "Closed",
+    "incompletePeriod": "Fill in both start and end of period {number} on {day}, or leave both empty.",
+    "missingTime": "Fill in this time."
   },
   "businessHours": {
     "title": "Opening hours",
@@ -596,6 +598,7 @@
     "addTitle": "New category"
   },
   "quotes": {
+    "expiredHint": "This quote is past its validity, so it can no longer be accepted or declined.",
     "title": "Quotes",
     "intro": "Requests waiting for a price, and quotes waiting for the client.",
     "empty": "There are no pending quotes.",

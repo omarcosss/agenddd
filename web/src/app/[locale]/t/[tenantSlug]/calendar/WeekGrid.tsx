@@ -220,7 +220,17 @@ export function WeekGrid({
                   }}
                 />
               ))}
-              {assignLanes(day.events).map((event) => {
+              {/* Columns go by what is drawn, so a short event, drawn taller
+                than it lasts, does not cover the next one. */}
+              {assignLanes(
+                day.events.map((event) => ({
+                  ...event,
+                  end: Math.max(
+                    event.end,
+                    event.start + (MIN_EVENT_PX / HOUR_PX) * 60,
+                  ),
+                })),
+              ).map((event) => {
                 const eventTop = top(event.start);
                 const eventHeight = Math.max(
                   ((event.end - event.start) / 60) * HOUR_PX,

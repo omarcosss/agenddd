@@ -6,7 +6,7 @@
  */
 :root {
   color-scheme: light;
-  --ag-canvas: #f7f7f8;
+  --ag-canvas: #f3f3f6;
   --ag-surface: #ffffff;
   --ag-surface-sunken: #f2f2f4;
   --ag-line: #e7e7ea;
@@ -43,7 +43,7 @@
   --ag-cal-6-soft: #eaf6e4;
   --ag-overlay: rgba(14, 14, 16, 0.48);
   --ag-page: #ffffff;
-  --ag-card: #f7f7f8;
+  --ag-card: #f3f3f6;
   --ag-card-hover: #f0f0f2;
   --ag-field: #ffffff;
   --ag-field-hover: #f7f7f8;
