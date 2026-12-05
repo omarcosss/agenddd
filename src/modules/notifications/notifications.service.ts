@@ -69,7 +69,9 @@ function addressFor(
   channel: NotificationChannelName,
   contact: Contact,
 ): string | null {
-  return channel === 'email' ? contact.email : contact.phone;
+  return channel === 'email'
+    ? (contact.email ?? null)
+    : (contact.phone ?? null);
 }
 
 /** The channels of the tenant's order that can reach the client, in that order. */
