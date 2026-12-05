@@ -88,6 +88,7 @@
     "hasAccount": "Already have an account?",
     "emailSignInTitle": "Sign in with e-mail",
     "phone": "Phone",
+    "countryCode": "Country code",
     "phoneHint": "Enter your phone with area code to receive your access code.",
     "sendCode": "Send code",
     "useEmail": "Sign in with e-mail and password",

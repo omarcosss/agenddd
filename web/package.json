@@ -17,6 +17,7 @@
   "dependencies": {
     "@heroicons/react": "2.2.0",
     "@internationalized/date": "3.12.4",
+    "libphonenumber-js": "1.13.18",
     "next": "16.4.6",
     "next-intl": "4.15.1",
     "qrcode.react": "4.2.0",

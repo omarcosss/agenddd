@@ -12,6 +12,7 @@ import {
 import { endSession, startSession } from '@/lib/auth/session';
 import { clearVisitorState, takeReturnTo } from '@/lib/booking/pending-booking';
 import { runAction, text, type FormState } from '@/lib/forms';
+import { toCountry, toE164 } from '@/lib/phone';
 
 /** Read as typed: a password is never trimmed. */
 function password(formData: FormData): string {
@@ -60,7 +61,10 @@ export async function startPhoneAction(
   returnTo?: string,
 ): Promise<FormState> {
   return runAction(formData, async () => {
-    const phone = text(formData, 'phone');
+    const phone = toE164(
+      text(formData, 'phone'),
+      toCountry(text(formData, 'country')),
+    );
     const { resendAfterSeconds } =
       mode === 'link'
         ? await api.me.phoneStart({ phone })

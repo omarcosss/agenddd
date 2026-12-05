@@ -88,6 +88,7 @@
     "hasAccount": "Já tem uma conta?",
     "emailSignInTitle": "Entrar com e-mail",
     "phone": "Telefone",
+    "countryCode": "Código do país",
     "phoneHint": "Insira seu telefone com DDD para receber seu código de acesso.",
     "sendCode": "Enviar código",
     "useEmail": "Entrar com e-mail e senha",
