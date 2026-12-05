@@ -306,7 +306,8 @@ Erros: `member.notFound` (404) se não há vínculo, `member.lastOwner` (409) pa
 
 | Rota | Acesso | O que faz |
 | --- | --- | --- |
-| `GET /tenants/{slug}/members` | operar | Lista `MemberResponse` (`userId`, `name`, `email`, `role`). |
+| `GET /tenants/{slug}/members` | operar | Lista `MemberResponse` (`userId`, `name`, `email`, `phone`, `role`). |
+| `POST /tenants/{slug}/clients` | operar | `{ name, phone }`: cadastra um cliente na hora. Número que já tem conta é só vinculado (mantém nome e papel). A primeira entrada por código assume a conta. Limite de 30 a cada 10 min por estabelecimento. |
 | `POST /tenants/{slug}/members` | administrar | `{ email, role }`: dá um papel a um usuário já cadastrado. `member.userNotFound` (404). |
 | `PATCH /tenants/{slug}/members/{userId}` | administrar | `{ role }`. Rebaixar o último dono: `member.lastOwner` (409). |
 | `DELETE /tenants/{slug}/members/{userId}` | administrar | Remove. `member.hasBookings` (409) se a pessoa tem agendamentos como cliente; `member.lastOwner` (409). |
