@@ -21,6 +21,7 @@ export type {
 } from '@api/modules/users/users.schemas.js';
 export type {
   AddMemberDto,
+  CreateClientDto,
   CreateTenantDto,
   MemberResponse,
   Role,

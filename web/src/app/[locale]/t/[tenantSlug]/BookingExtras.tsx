@@ -1,18 +1,19 @@
 import { getTranslations } from 'next-intl/server';
-import { SelectField, TextAreaField } from '@/components/form/Field';
+import { TextAreaField } from '@/components/form/Field';
 import type { MemberResponse } from '@/lib/api';
+import { ClientField } from './ClientField';
 
 /**
  * What a booking form asks besides the time: notes for the business and,
- * for the staff, the member the booking is for.
+ * for the staff, whom the booking is for.
  */
 export async function BookingExtras({
   notes,
-  members,
+  client,
 }: {
   notes: boolean;
   /** Only for the staff. */
-  members?: MemberResponse[];
+  client?: { slug: string; members: MemberResponse[] };
 }) {
   const t = await getTranslations('bookings');
   return (
@@ -26,23 +27,7 @@ export async function BookingExtras({
           rows={3}
         />
       ) : null}
-      {members ? (
-        <SelectField
-          name="clientId"
-          label={t('client')}
-          hint={t('clientHint')}
-          defaultValue=""
-          options={[
-            { value: '', label: t('forMyself') },
-            ...members.map((member) => ({
-              value: member.userId,
-              label: member.email
-                ? `${member.name} (${member.email})`
-                : member.name,
-            })),
-          ]}
-        />
-      ) : null}
+      {client ? <ClientField {...client} /> : null}
     </>
   );
 }

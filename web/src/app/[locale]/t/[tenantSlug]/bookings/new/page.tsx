@@ -121,7 +121,14 @@ export default async function NewBookingPage({
   const extras = (
     <BookingExtras
       notes={order || quote}
-      members={staff ? await api.members.list(tenant.slug) : undefined}
+      client={
+        staff
+          ? {
+              slug: tenant.slug,
+              members: await api.members.list(tenant.slug),
+            }
+          : undefined
+      }
     />
   );
   const dayLabel = format.dateTime(new Date(`${date}T12:00:00Z`), {

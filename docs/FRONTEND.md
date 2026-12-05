@@ -523,8 +523,11 @@ Confirmar; círculos numerados, concluídos com ✓).
   **Próximos** (5 confirmados, "Agendamentos →" para a lista completa); **painel
   do dia** (§9.9).
 - `/bookings/new` (equipe): 1) escolher serviço, 2) dia + horários, com
-  `BookingExtras` — observações e **"Cliente"** (select dos membros; vazio =
-  "Para mim"). A equipe vê o calendário **sem limite superior** e fecha dias por
+  `BookingExtras` — observações e **"Cliente"** (`ClientField`: ComboBox dos
+  membros, buscável por nome, telefone ou e-mail; vazio = para quem está
+  agendando). A última opção da lista cadastra um cliente por nome e telefone
+  num diálogo (`POST /clients`) e já o seleciona; se o número já tinha conta,
+  um aviso mostra o nome dela. A equipe vê o calendário **sem limite superior** e fecha dias por
   até 90 dias. Ao salvar, vai ao detalhe. Cliente que cai aqui é enviado à
   página pública (ou à home se ela está desligada).
 
