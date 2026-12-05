@@ -8,6 +8,7 @@ import {
   api,
   ApiError,
   type ExceptionType,
+  type MemberResponse,
   type Role,
   type ServiceHintResponse,
   type TemplateKind,
@@ -846,4 +847,38 @@ export async function setPublicPageAction(
     throw error;
   }
   return saved();
+}
+
+// --- Customers ----------------------------------------------------------------
+
+export type CreateClientResult =
+  | { status: 'success'; client: MemberResponse }
+  | {
+      status: 'error';
+      message?: string;
+      fieldErrors: Record<string, string>;
+    };
+
+/** Registers a customer from inside the booking form, without leaving it. */
+export async function createClientAction(
+  slug: string,
+  input: { name: string; phone: string },
+): Promise<CreateClientResult> {
+  try {
+    const client = await api.clients.create(slug, input);
+    return { status: 'success', client };
+  } catch (error) {
+    if (!(error instanceof ApiError)) {
+      throw error;
+    }
+    const fieldErrors = Object.fromEntries(
+      error.fieldErrors.map(({ path, message }) => [path, message]),
+    );
+    return {
+      status: 'error',
+      // Said once: on the field when there is one.
+      message: error.fieldErrors.length > 0 ? undefined : error.message,
+      fieldErrors,
+    };
+  }
 }

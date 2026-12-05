@@ -130,6 +130,13 @@ export const api = {
         },
       ),
   },
+  clients: {
+    create: (slug: string, body: Api.CreateClientDto) =>
+      apiRequest<Api.MemberResponse>(`${tenant(slug)}/clients`, {
+        method: 'POST',
+        body,
+      }),
+  },
   members: {
     list: (slug: string) =>
       apiRequest<Api.MemberResponse[]>(`${tenant(slug)}/members`),
