@@ -7,10 +7,17 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  minutes,
+  SkipThrottle,
+  Throttle,
+  ThrottlerGuard,
+} from '@nestjs/throttler';
 import { idSchema } from '../../common/validation/schemas.js';
 import type { AuthUser } from '../auth/auth-types.js';
 import {
@@ -20,10 +27,12 @@ import {
 } from './tenant-context.js';
 import {
   addMemberSchema,
+  createClientSchema,
   createTenantSchema,
   updateMemberSchema,
   updateTenantSchema,
   type AddMemberDto,
+  type CreateClientDto,
   type CreateTenantDto,
   type MemberResponse,
   type TenantWithRoleResponse,
@@ -31,6 +40,19 @@ import {
   type UpdateTenantDto,
 } from './tenants.schemas.js';
 import { TenantsService, toTenantResponse } from './tenants.service.js';
+
+/**
+ * Registering a customer answers with the name behind a number that already
+ * has an account, so each tenant may only do it so often.
+ */
+const CLIENT_LIMITS = {
+  ip: {
+    limit: 30,
+    ttl: minutes(10),
+    getTracker: (request: { params?: { tenantSlug?: string } }) =>
+      `tenant:${request.params?.tenantSlug}`,
+  },
+};
 
 @ApiTags('tenants')
 @ApiBearerAuth()
@@ -97,6 +119,23 @@ export class TenantsController {
     @CurrentTenant() context: TenantContext,
   ): Promise<MemberResponse[]> {
     return this.tenantsService.listMembers(context);
+  }
+
+  @Post(':tenantSlug/clients')
+  @TenantAccess('operate')
+  @UseGuards(ThrottlerGuard)
+  @Throttle(CLIENT_LIMITS)
+  @SkipThrottle({ phone: true, cooldown: true })
+  @ApiOperation({
+    summary: 'Register a customer by name and phone number',
+    description:
+      'A number that already has an account is linked to the tenant, keeping its name.',
+  })
+  createClient(
+    @CurrentTenant() context: TenantContext,
+    @Body({ schema: createClientSchema }) body: CreateClientDto,
+  ): Promise<MemberResponse> {
+    return this.tenantsService.createClient(context, body);
   }
 
   @Post(':tenantSlug/members')

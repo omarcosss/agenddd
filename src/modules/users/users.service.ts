@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { User } from './user.entity.js';
 import type { UpdateProfileDto, UserResponse } from './users.schemas.js';
 
@@ -94,8 +94,10 @@ export class UsersService {
 
   /**
    * Gives a verified number to an existing account. An account that was
-   * created for the number alone and never used is absorbed; any other
-   * holder keeps it, and the caller gets `'in_use'`.
+   * created for the number alone and never used is absorbed, as is a
+   * customer the staff registered and nobody ever signed in to: its
+   * bookings move over. Any other holder keeps the number, and the caller
+   * gets `'in_use'`.
    */
   async attachPhone(
     userId: string,
@@ -111,9 +113,12 @@ export class UsersService {
           'SELECT 1 FROM "membership" WHERE "user_id" = $1 LIMIT 1',
           [holder.id],
         );
-        if (holder.email !== null || memberships.length > 0) {
+        // Never proven by a code and without an e-mail: registered by staff.
+        const unclaimed = holder.phoneVerifiedAt === null;
+        if (holder.email !== null || (memberships.length > 0 && !unclaimed)) {
           return 'in_use';
         }
+        await this.moveClientHistory(manager, holder.id, userId);
         await manager.delete(User, { id: holder.id });
       }
       await manager.update(
@@ -125,6 +130,28 @@ export class UsersService {
         await manager.findOneByOrFail(User, { id: userId }),
       );
     });
+  }
+
+  /** Hands the client memberships, bookings and notifications of one account to another. */
+  private async moveClientHistory(
+    manager: EntityManager,
+    from: string,
+    to: string,
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO "membership" ("tenant_id", "user_id", "role")
+        SELECT "tenant_id", $2, 'client' FROM "membership" WHERE "user_id" = $1
+        ON CONFLICT DO NOTHING`,
+      [from, to],
+    );
+    await manager.query(
+      'UPDATE "booking" SET "client_id" = $2 WHERE "client_id" = $1',
+      [from, to],
+    );
+    await manager.query(
+      'UPDATE "notification" SET "recipient_id" = $2 WHERE "recipient_id" = $1',
+      [from, to],
+    );
   }
 
   /** The password hash of a user, or `null` for one who signs in by phone only. */

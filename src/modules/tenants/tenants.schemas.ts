@@ -5,6 +5,7 @@ import {
   slugSchema,
   timezoneSchema,
 } from '../../common/validation/schemas.js';
+import { phoneSchema } from '../auth/phone.js';
 import {
   BUSINESS_DESCRIPTION_MAX_LENGTH,
   TONES_OF_VOICE,
@@ -62,6 +63,13 @@ export type AddMemberDto = z.infer<typeof addMemberSchema>;
 export const updateMemberSchema = z.object({ role: z.enum(ROLES) });
 export type UpdateMemberDto = z.infer<typeof updateMemberSchema>;
 
+/** A customer the staff register on the spot, identified by the phone number. */
+export const createClientSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  phone: phoneSchema,
+});
+export type CreateClientDto = z.infer<typeof createClientSchema>;
+
 export interface TenantResponse {
   id: string;
   name: string;
@@ -90,5 +98,6 @@ export interface MemberResponse {
   userId: string;
   name: string;
   email: string | null;
+  phone: string | null;
   role: Role;
 }

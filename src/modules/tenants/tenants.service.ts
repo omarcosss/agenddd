@@ -14,6 +14,7 @@ import type { TenantContext } from './tenant-context.js';
 import { Tenant } from './tenant.entity.js';
 import type {
   AddMemberDto,
+  CreateClientDto,
   CreateTenantDto,
   MemberResponse,
   Role,
@@ -171,8 +172,49 @@ export class TenantsService {
         'membership.role AS role',
         'user.name AS name',
         'user.email AS email',
+        'user.phone AS phone',
       ])
       .getRawMany<MemberResponse>();
+  }
+
+  /**
+   * Registers a customer by phone number. A number that already has an
+   * account is only linked: its name and role stay as they are. A new one
+   * gets an account with no way in but the number, which its first sign-in
+   * by code takes over.
+   */
+  async createClient(
+    context: TenantContext,
+    input: CreateClientDto,
+  ): Promise<MemberResponse> {
+    const userId = await this.dataSource.transaction(async (manager) => {
+      await manager
+        .createQueryBuilder()
+        .insert()
+        .into(User)
+        .values({ phone: input.phone, name: input.name })
+        .orIgnore()
+        .execute();
+      const user = await manager.findOneByOrFail(User, { phone: input.phone });
+      // Someone who signed in by phone but never said who they are.
+      if (user.name === '') {
+        await manager.update(User, { id: user.id }, { name: input.name });
+      }
+      await manager
+        .createQueryBuilder()
+        .insert()
+        .into(Membership)
+        .values({
+          tenantId: context.tenant.id,
+          userId: user.id,
+          role: 'client',
+        })
+        .orIgnore()
+        .execute();
+      return user.id;
+    });
+    const members = await this.listMembers(context);
+    return members.find((member) => member.userId === userId)!;
   }
 
   /** Adds an existing user to the tenant, or changes the role they have. */
