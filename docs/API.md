@@ -502,7 +502,8 @@ serviço quote:  POST ──► quote_requested ──► quote_sent ──► c
 ### `GET /tenants/{slug}/bookings` (ver)
 
 Equipe vê todos; cliente, só os seus. Query opcional: `from`, `to` (instantes),
-`status`, `resourceId`.
+`status`, `resourceId`, `clientId` e `order` (`asc`, padrão, ou `desc`, pelo
+início). No máximo 500 resultados.
 
 ### `GET /tenants/{slug}/bookings/{id}` (ver)
 
