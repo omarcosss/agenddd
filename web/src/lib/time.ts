@@ -81,3 +81,15 @@ export function weekStart(date: string): string {
   const weekday = new Date(Date.UTC(year!, month! - 1, day!)).getUTCDay();
   return addDays(date, -((weekday + 6) % 7));
 }
+
+/** `value` when it is a real calendar day, `YYYY-MM-DD`; else `null`. For dates from the URL. */
+export function validDate(value: string | undefined): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+  const time = Date.parse(`${value}T00:00:00Z`);
+  // Parsing rolls `02-31` over into March: it must read back the same.
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(value)
+    ? value
+    : null;
+}

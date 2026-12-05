@@ -10,7 +10,7 @@ import {
   type PendingPhone,
 } from '@/lib/auth/pending-phone';
 import { endSession, startSession } from '@/lib/auth/session';
-import { takeReturnTo } from '@/lib/booking/pending-booking';
+import { clearVisitorState, takeReturnTo } from '@/lib/booking/pending-booking';
 import { runAction, text, type FormState } from '@/lib/forms';
 
 /** Read as typed: a password is never trimmed. */
@@ -57,6 +57,7 @@ export async function startPhoneAction(
   mode: PendingPhone['mode'],
   _state: FormState,
   formData: FormData,
+  returnTo?: string,
 ): Promise<FormState> {
   return runAction(formData, async () => {
     const phone = text(formData, 'phone');
@@ -68,6 +69,7 @@ export async function startPhoneAction(
       phone,
       mode,
       resendAt: Date.now() + resendAfterSeconds * 1000,
+      returnTo,
     });
     redirect({ href: '/sign-in/code', locale: await getLocale() });
   });
@@ -83,7 +85,7 @@ export async function resendCodeAction(
     if (!pending) {
       return { status: 'error', message: t('codeExpired') };
     }
-    const { phone, mode } = pending;
+    const { phone, mode, returnTo } = pending;
     const { resendAfterSeconds } =
       mode === 'link'
         ? await api.me.phoneStart({ phone })
@@ -92,6 +94,7 @@ export async function resendCodeAction(
       phone,
       mode,
       resendAt: Date.now() + resendAfterSeconds * 1000,
+      returnTo,
     });
     return { status: 'success', message: t('resent') };
   });
@@ -122,7 +125,8 @@ export async function verifyCodeAction(
       ({ user } = session);
     }
     await clearPendingPhone();
-    redirect({ href: await afterSignIn(user), locale });
+    const back = user.profileComplete ? pending.returnTo : undefined;
+    redirect({ href: back ?? (await afterSignIn(user)), locale });
   });
 }
 
@@ -160,6 +164,8 @@ export async function signUpAction(
 
 export async function signOutAction(): Promise<void> {
   const refreshToken = await endSession();
+  await clearVisitorState();
+  await clearPendingPhone();
   if (refreshToken) {
     // Best effort: the cookies are gone either way.
     await api.auth.signOut({ refreshToken }).catch(() => undefined);

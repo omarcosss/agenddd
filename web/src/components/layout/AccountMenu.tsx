@@ -119,7 +119,6 @@ async function ProfilePanel({ user }: { user: User }) {
               <ActionForm
                 action={changeEmailAction}
                 submitLabel={tCommon('save')}
-                closeOnSuccess
               >
                 <Field
                   name="email"

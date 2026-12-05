@@ -2,7 +2,7 @@
 
 import { getLocale, getTranslations } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { getMe } from '@/lib/api/loaders';
 import { isSignedIn } from '@/lib/auth/session';
 import {
@@ -97,23 +97,25 @@ export async function confirmBookingAction(
 
 /**
  * Run by the confirm page when the visitor has just signed in: books the
- * pending choice and goes to its summary. If that fails (the slot was taken
- * meanwhile, say), the confirm page is shown again to explain.
+ * pending choice and goes to its summary. When the API refuses (the slot was
+ * taken meanwhile, say), its reason comes back for the page to show.
  */
-export async function autoConfirmAction(slug: string): Promise<void> {
+export async function autoConfirmAction(
+  slug: string,
+): Promise<{ error: string }> {
   const locale = await getLocale();
   const pending = await getPendingBooking(slug);
   if (!pending || (await notReadyTarget(slug))) {
     return redirect({ href: confirmPath(slug), locale });
   }
-  let booking: { id: string } | null = null;
+  let booking: { id: string };
   try {
     booking = await bookPending(slug, pending);
-  } catch {
-    booking = null;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return { error: error.message };
+    }
+    throw error;
   }
-  if (!booking) {
-    return redirect({ href: confirmPath(slug), locale });
-  }
-  redirect({ href: `/t/${slug}/bookings/${booking.id}`, locale });
+  return redirect({ href: `/t/${slug}/bookings/${booking.id}`, locale });
 }

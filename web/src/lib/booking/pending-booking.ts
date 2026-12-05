@@ -92,3 +92,10 @@ export async function takeReturnTo(): Promise<string | null> {
   store.delete(RETURN_COOKIE);
   return path.startsWith('/') && !path.startsWith('//') ? path : null;
 }
+
+/** Forgets what was chosen and where to go: the next person must not get it. */
+export async function clearVisitorState() {
+  const store = await cookies();
+  store.delete(BOOKING_COOKIE);
+  store.delete(RETURN_COOKIE);
+}

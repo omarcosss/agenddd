@@ -6,7 +6,6 @@ import { headers } from 'next/headers';
 import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { api } from '@/lib/api';
-import { setReturnTo } from '@/lib/booking/pending-booking';
 import { runAction, text, type FormState } from '@/lib/forms';
 import { startPhoneAction } from '../(auth)/actions';
 
@@ -67,8 +66,7 @@ export async function changePhoneAction(
   state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  await setReturnTo(await sentFrom());
-  return startPhoneAction('link', state, formData);
+  return startPhoneAction('link', state, formData, await sentFrom());
 }
 
 /**

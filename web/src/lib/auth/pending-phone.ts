@@ -13,6 +13,11 @@ export interface PendingPhone {
   mode: 'signin' | 'link';
   /** Epoch milliseconds before which the resend button stays disabled. */
   resendAt: number;
+  /**
+   * Where a phone change goes back to. Kept here, and not in the return
+   * cookie, so it ends with the code it belongs to.
+   */
+  returnTo?: string;
 }
 
 /**
@@ -41,7 +46,18 @@ export async function getPendingPhone(): Promise<PendingPhone | null> {
     return typeof value.phone === 'string' &&
       (value.mode === 'signin' || value.mode === 'link') &&
       typeof value.resendAt === 'number'
-      ? { phone: value.phone, mode: value.mode, resendAt: value.resendAt }
+      ? {
+          phone: value.phone,
+          mode: value.mode,
+          resendAt: value.resendAt,
+          // Only paths of this app, as for the return cookie.
+          returnTo:
+            typeof value.returnTo === 'string' &&
+            value.returnTo.startsWith('/') &&
+            !value.returnTo.startsWith('//')
+              ? value.returnTo
+              : undefined,
+        }
       : null;
   } catch {
     return null;

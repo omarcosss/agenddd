@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
 import { ActiveBadge, Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { FormDialog } from '@/components/ui/FormDialog';
 import { Icon } from '@/components/ui/Icon';
 import { Link } from '@/i18n/navigation';
 import { api, type ServiceResponse } from '@/lib/api';
@@ -97,13 +98,36 @@ export default async function ServicesPage({
         title={t('title')}
         actions={
           staff ? (
-            <ButtonLink
-              href={`/t/${tenant.slug}/services/categories`}
-              variant="secondary"
-              iconStart="folder"
-            >
-              {t('manageCategories')}
-            </ButtonLink>
+            <>
+              <ButtonLink
+                href={`/t/${tenant.slug}/services/categories`}
+                variant="secondary"
+                iconStart="folder"
+              >
+                {t('manageCategories')}
+              </ButtonLink>
+              <FormDialog
+                title={t('newTitle')}
+                triggerLabel={t('newTitle')}
+                triggerIcon="plus"
+                triggerVariant="primary"
+                size="lg"
+              >
+                <ActionForm
+                  action={createServiceAction.bind(null, tenant.slug)}
+                  submitLabel={tCommon('create')}
+                  submitIcon="plus"
+                  closeOnSuccess
+                >
+                  <ServiceFields
+                    slug={tenant.slug}
+                    currency={tenant.currency}
+                    resources={resources}
+                    categories={categories}
+                  />
+                </ActionForm>
+              </FormDialog>
+            </>
           ) : null
         }
       />
@@ -121,22 +145,6 @@ export default async function ServicesPage({
           </Section>
         ))
       )}
-      {staff ? (
-        <Section title={t('newTitle')}>
-          <ActionForm
-            action={createServiceAction.bind(null, tenant.slug)}
-            submitLabel={tCommon('create')}
-            submitIcon="plus"
-          >
-            <ServiceFields
-              slug={tenant.slug}
-              currency={tenant.currency}
-              resources={resources}
-              categories={categories}
-            />
-          </ActionForm>
-        </Section>
-      ) : null}
     </>
   );
 }
