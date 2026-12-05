@@ -1,4 +1,4 @@
-import { todayIn, zonedDateTimeToIso, addDays } from './time';
+import { todayIn, zonedDateTimeToIso, addDays, validDate } from './time';
 
 describe('time helpers', () => {
   it('reads a datetime-local value in the given zone', () => {
@@ -28,5 +28,14 @@ describe('time helpers', () => {
     expect(addDays('2026-11-30', 1)).toBe('2026-12-01');
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2026-11-16', 13)).toBe('2026-11-29');
+  });
+});
+
+describe('validDate', () => {
+  it('keeps real days and refuses anything else', () => {
+    expect(validDate('2026-02-28')).toBe('2026-02-28');
+    for (const value of [undefined, '', 'zzz', '2026-02-31', '2026-12-99']) {
+      expect(validDate(value)).toBeNull();
+    }
   });
 });

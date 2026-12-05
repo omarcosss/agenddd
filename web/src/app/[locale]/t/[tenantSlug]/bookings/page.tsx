@@ -1,15 +1,20 @@
 import { getTranslations } from 'next-intl/server';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { requireStaff } from '@/lib/auth/staff';
+import { filterQuery, periodQuery, readFilters } from '@/lib/booking/filters';
 import { BookingsList } from '../BookingsList';
+import { BookingFilters } from './BookingFilters';
+
+/** The most bookings the API answers with. */
+const LIST_LIMIT = 500;
 
 interface BookingsPageProps {
   params: Promise<{ tenantSlug: string }>;
-  searchParams: Promise<{ all?: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }
 
 export default async function BookingsPage({
@@ -17,65 +22,67 @@ export default async function BookingsPage({
   searchParams,
 }: BookingsPageProps) {
   const { tenantSlug } = await params;
-  const showAll = (await searchParams).all === '1';
+  const asked = readFilters(await searchParams);
   const t = await getTranslations('bookings');
-  const tTenant = await getTranslations('tenant');
   const tNav = await getTranslations('nav');
   const tenant = await requireStaff(tenantSlug);
   const base = `/t/${tenant.slug}/bookings`;
-  const bookings = await api.bookings.list(
-    tenant.slug,
-    showAll ? {} : { from: new Date().toISOString(), status: 'confirmed' },
-  );
+  const [resources, members] = await Promise.all([
+    api.resources.list(tenant.slug),
+    api.members.list(tenant.slug),
+  ]);
+  // An id from an old or edited link that means nothing here is dropped.
+  const filters = {
+    ...asked,
+    resource: resources.some(({ id }) => id === asked.resource)
+      ? asked.resource
+      : '',
+    client: members.some(({ userId }) => userId === asked.client)
+      ? asked.client
+      : '',
+  };
+  const bookings = await api.bookings.list(tenant.slug, {
+    ...periodQuery(filters, tenant.timezone),
+    status: filters.status === 'all' ? undefined : filters.status,
+    resourceId: filters.resource || undefined,
+    clientId: filters.client || undefined,
+  });
+  const filtered = filterQuery(filters) !== '';
 
   return (
     <>
       <PageHeader
         title={t('title')}
-        description={showAll ? tTenant('allBookings') : tTenant('upcoming')}
         actions={
           <ButtonLink href={`${base}/new`} iconStart="plus">
             {tNav('newBooking')}
           </ButtonLink>
         }
       />
-      <nav aria-label={t('filterLabel')}>
-        <ul className="inline-flex h-11 gap-1 rounded-md bg-card p-1">
-          <li>
-            <Link
-              href={base}
-              className="inline-flex h-full items-center whitespace-nowrap rounded-sm px-4 text-label font-medium text-ink-muted no-underline transition-colors duration-150 hover:text-ink aria-[current=page]:bg-page aria-[current=page]:text-ink"
-              aria-current={showAll ? undefined : 'page'}
-              title={t('showUpcoming')}
-            >
-              {t('filterUpcoming')}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href={`${base}?all=1`}
-              className="inline-flex h-full items-center whitespace-nowrap rounded-sm px-4 text-label font-medium text-ink-muted no-underline transition-colors duration-150 hover:text-ink aria-[current=page]:bg-page aria-[current=page]:text-ink"
-              aria-current={showAll ? 'page' : undefined}
-              title={t('showAll')}
-            >
-              {t('filterAll')}
-            </Link>
-          </li>
-        </ul>
-      </nav>
+      <BookingFilters
+        path={base}
+        filters={filters}
+        resources={resources.map(({ id, name }) => ({ id, name }))}
+        clients={members}
+      />
+      {bookings.length === LIST_LIMIT ? (
+        <Alert tone="info">
+          {t('filters.truncated', { count: LIST_LIMIT })}
+        </Alert>
+      ) : null}
       {bookings.length === 0 ? (
         <EmptyState
           action={
             <ButtonLink
-              href={`${base}/new`}
+              href={filtered ? base : `${base}/new`}
               variant="secondary"
-              iconStart="plus"
+              iconStart={filtered ? 'x' : 'plus'}
             >
-              {tNav('newBooking')}
+              {filtered ? t('filters.clear') : tNav('newBooking')}
             </ButtonLink>
           }
         >
-          {t('empty')}
+          {filtered ? t('filters.noMatch') : t('empty')}
         </EmptyState>
       ) : (
         <BookingsList slug={tenant.slug} bookings={bookings} showClient />

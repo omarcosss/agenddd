@@ -83,7 +83,7 @@ export class BookingsService {
     query: ListBookingsQuery = {},
   ): Promise<BookingResponse[]> {
     const builder = this.detailed(this.dataSource.manager, context)
-      .orderBy('booking.startsAt', 'ASC')
+      .orderBy('booking.startsAt', query.order === 'desc' ? 'DESC' : 'ASC')
       .limit(LIST_LIMIT);
     if (query.from) {
       builder.andWhere('COALESCE(booking.endsAt, booking.startsAt) > :from', {
@@ -99,6 +99,11 @@ export class BookingsService {
     if (query.resourceId) {
       builder.andWhere('booking.resourceId = :resourceId', {
         resourceId: query.resourceId,
+      });
+    }
+    if (query.clientId) {
+      builder.andWhere('booking.clientId = :clientId', {
+        clientId: query.clientId,
       });
     }
     const rows = await builder.getRawMany<DetailedRow>();
@@ -183,6 +188,7 @@ export class BookingsService {
     id: string,
     input: RescheduleBookingDto,
   ): Promise<BookingResponse> {
+    const staff = isStaff(context);
     await this.commit(context, async (manager, changed) => {
       const booking = await this.loadChangeable(manager, context, id);
       if (booking.status !== 'confirmed') {
@@ -196,8 +202,8 @@ export class BookingsService {
       );
       const placement = await this.place(manager, context, service, {
         startsAt: input.startsAt,
-        resourceId: input.resourceId ?? booking.resourceId ?? undefined,
-        clientRules: !isStaff(context),
+        resourceId: input.resourceId ?? booking.resourceId,
+        clientRules: !staff,
         holdsCapacity: true,
         ignoreBookingId: booking.id,
       });
@@ -257,7 +263,7 @@ export class BookingsService {
       const placement: Partial<Placement> = input.startsAt
         ? await this.place(manager, context, service, {
             startsAt: input.startsAt,
-            resourceId: booking.resourceId ?? undefined,
+            resourceId: booking.resourceId ?? null,
             clientRules: false,
             holdsCapacity: false,
             ignoreBookingId: booking.id,
@@ -308,7 +314,7 @@ export class BookingsService {
       );
       await this.place(manager, context, service, {
         startsAt: booking.startsAt,
-        resourceId: booking.resourceId ?? undefined,
+        resourceId: booking.resourceId ?? null,
         clientRules: true,
         holdsCapacity: true,
         ignoreBookingId: booking.id,
@@ -415,7 +421,7 @@ export class BookingsService {
     service: Service,
     request: {
       startsAt: Date;
-      resourceId?: string;
+      resourceId?: string | null;
       clientRules: boolean;
       holdsCapacity: boolean;
       ignoreBookingId?: string;
@@ -451,6 +457,7 @@ export class BookingsService {
       };
     }
 
+    // For order mode, resourceId is optional
     const resource = request.resourceId
       ? await this.loadResource(manager, context, service, request.resourceId)
       : null;
@@ -644,8 +651,11 @@ export class BookingsService {
     manager: EntityManager,
     context: TenantContext,
     service: Service,
-    resourceId: string,
+    resourceId: string | null | undefined,
   ): Promise<Resource> {
+    if (!resourceId) {
+      throw AppError.unprocessable('booking.resourceRequired');
+    }
     const tenantId = context.tenant.id;
     const resource = await tenantScope(manager, Resource, tenantId).findOne({
       id: resourceId,

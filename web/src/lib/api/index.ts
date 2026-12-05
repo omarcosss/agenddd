@@ -130,6 +130,13 @@ export const api = {
         },
       ),
   },
+  clients: {
+    create: (slug: string, body: Api.CreateClientDto) =>
+      apiRequest<Api.MemberResponse>(`${tenant(slug)}/clients`, {
+        method: 'POST',
+        body,
+      }),
+  },
   members: {
     list: (slug: string) =>
       apiRequest<Api.MemberResponse[]>(`${tenant(slug)}/members`),
@@ -384,6 +391,8 @@ export const api = {
         to?: string;
         status?: Api.BookingStatus;
         resourceId?: string;
+        clientId?: string;
+        order?: 'asc' | 'desc';
       } = {},
     ) =>
       apiRequest<Api.BookingResponse[]>(`${tenant(slug)}/bookings`, { query }),

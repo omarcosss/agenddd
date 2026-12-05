@@ -308,7 +308,6 @@
     "greetingAfternoon": "Boa tarde, {name}",
     "greetingEvening": "Boa noite, {name}",
     "upcoming": "Próximos agendamentos",
-    "allBookings": "Todos os agendamentos",
     "messagesLegend": "Mensagens para clientes (opcional)",
     "toneOfVoice": "Tom de voz",
     "toneHint": "Como confirmações, lembretes e alterações soam para os clientes. Os exemplos são só sugestões.",
@@ -418,8 +417,6 @@
   "bookings": {
     "title": "Agendamentos",
     "empty": "Não há agendamentos para mostrar.",
-    "showAll": "Mostrar agendamentos passados e cancelados",
-    "showUpcoming": "Mostrar só os próximos agendamentos",
     "when": "Quando",
     "service": "Serviço",
     "resource": "Com",
@@ -455,8 +452,7 @@
     "dayRemaining": "{day} ({count} vagas)",
     "clientNotes": "Observações",
     "clientNotesHint": "O que você quer, sabores, tamanhos, como entregar.",
-    "clientHint": "Para agendar em nome de um membro do estabelecimento.",
-    "forMyself": "Para mim",
+    "clientHint": "Deixe em branco para agendar para você.",
     "requestQuote": "Pedir orçamento",
     "serviceOnQuote": "{service} (sob orçamento)",
     "pickupTitle": "Datas de retirada",
@@ -476,9 +472,6 @@
     "chooseServiceHint": "Escolha o que deseja agendar para ver os horários livres.",
     "changeService": "Trocar serviço",
     "pickDay": "Escolha um dia",
-    "filterLabel": "Agendamentos exibidos",
-    "filterUpcoming": "Próximos",
-    "filterAll": "Todos",
     "dayParts": {
       "morning": "Manhã",
       "afternoon": "Tarde",
@@ -486,7 +479,43 @@
     },
     "cancelConfirm": "Cancelar este agendamento?",
     "withdrawConfirm": "Retirar este pedido?",
-    "timesCount": "{count, plural, one {# horário} other {# horários}}"
+    "timesCount": "{count, plural, one {# horário} other {# horários}}",
+    "clientChosenHint": "Apague o campo para agendar para você.",
+    "clientSearch": "Busque por nome, telefone ou e-mail",
+    "newClient": "Novo cliente",
+    "newClientNamed": "Cadastrar “{name}” como novo cliente",
+    "clientName": "Nome",
+    "clientPhone": "Telefone",
+    "clientPhoneHint": "Com DDD. É por ele que a pessoa entra e recebe as mensagens.",
+    "clientNameInvalid": "Informe o nome, com pelo menos 2 letras.",
+    "clientPhoneInvalid": "Informe um telefone válido, com DDD.",
+    "createClient": "Cadastrar cliente",
+    "discardClient": "Cancelar",
+    "clientExists": "Este número já está cadastrado em nome de {name}. O agendamento será para essa pessoa.",
+    "filters": {
+      "label": "Filtrar agendamentos",
+      "period": "Período",
+      "periods": {
+        "upcoming": "Próximos",
+        "today": "Hoje",
+        "week": "Próximos 7 dias",
+        "past": "Anteriores",
+        "all": "Qualquer data",
+        "custom": "Escolher datas"
+      },
+      "from": "De",
+      "to": "Até",
+      "status": "Situação",
+      "anyStatus": "Qualquer situação",
+      "resource": "Profissional",
+      "anyResource": "Qualquer um",
+      "client": "Cliente",
+      "anyClient": "Todos os clientes",
+      "clear": "Limpar filtros",
+      "noMatch": "Nenhum agendamento corresponde a esses filtros.",
+      "truncated": "Mostrando os primeiros {count} agendamentos. Refine os filtros para ver o restante.",
+      "noClient": "Nenhum cliente encontrado."
+    }
   },
   "templates": {
     "title": "Mensagens",
@@ -544,7 +573,9 @@
     "endsAt": "Termina",
     "reason": "Motivo",
     "removeConfirm": "Remover esta exceção?",
-    "closed": "Fechado"
+    "closed": "Fechado",
+    "incompletePeriod": "Preencha o início e o fim do período {number} de {day}, ou deixe os dois vazios.",
+    "missingTime": "Preencha este horário."
   },
   "businessHours": {
     "title": "Horário de funcionamento",
@@ -596,6 +627,7 @@
     "addTitle": "Nova categoria"
   },
   "quotes": {
+    "expiredHint": "A validade deste orçamento terminou, então não é mais possível aceitá-lo ou recusá-lo.",
     "title": "Orçamentos",
     "intro": "Pedidos aguardando preço e orçamentos aguardando a resposta do cliente.",
     "empty": "Não há orçamentos pendentes.",

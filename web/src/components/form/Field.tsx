@@ -295,6 +295,8 @@ interface SelectFieldProps {
   defaultValue?: string;
   required?: boolean;
   className?: string;
+  /** For a select that acts at once, such as a filter. */
+  onChange?: (value: string) => void;
 }
 
 /**
@@ -315,6 +317,7 @@ function SelectFieldInner({
   tip,
   required,
   className,
+  onChange,
   initial,
 }: SelectFieldProps & { initial: string }) {
   const { state } = useFormContext();
@@ -329,7 +332,10 @@ function SelectFieldInner({
     <Select
       selectedKey={keyOf(value)}
       onSelectionChange={(key) => {
-        if (key !== null) setValue(String(key).slice('option:'.length));
+        if (key === null) return;
+        const next = String(key).slice('option:'.length);
+        setValue(next);
+        onChange?.(next);
       }}
       isRequired={required}
       isInvalid={Boolean(error)}
@@ -494,6 +500,13 @@ export function ChoiceGroup({
   appearance = 'list',
   className,
 }: ChoiceGroupProps) {
+  const { state } = useFormContext();
+  // What was submitted, else the defaults. A group with nothing checked is
+  // not submitted at all, so it comes back empty.
+  const initial = state.values
+    ? (state.selections?.[name] ?? [])
+    : defaultValues;
+  const key = JSON.stringify(initial);
   const groupStyles = cx('flex flex-col gap-2', className);
   const itemsStyles =
     appearance === 'cards'
@@ -512,8 +525,9 @@ export function ChoiceGroup({
   if (type === 'radio') {
     return (
       <RadioGroup
+        key={key}
         name={name}
-        defaultValue={defaultValues[0]}
+        defaultValue={initial[0]}
         isRequired={required}
         className={groupStyles}
         data-field={name}
@@ -546,8 +560,9 @@ export function ChoiceGroup({
   }
   return (
     <CheckboxGroup
+      key={key}
       name={name}
-      defaultValue={defaultValues}
+      defaultValue={initial}
       className={groupStyles}
       data-field={name}
       data-span
@@ -604,6 +619,13 @@ export function TimeSlots({
 }) {
   const t = useTranslations('bookings');
   const [chosen, setChosen] = useState<string | null>(null);
+  // Another day brings other times: a choice that is gone no longer counts.
+  const offered = sections.some((section) =>
+    section.parts.some((part) =>
+      part.options.some((option) => option.value === chosen),
+    ),
+  );
+  const value = offered ? chosen : null;
   const slotClasses = ({
     isSelected,
     isFocusVisible,
@@ -615,7 +637,7 @@ export function TimeSlots({
       'grid h-11 cursor-pointer place-items-center rounded-sm text-label font-medium tabular-nums transition-colors duration-150',
       isSelected
         ? 'bg-brand text-on-brand'
-        : 'bg-field text-ink ring-1 ring-inset ring-line-strong hover:bg-brand-soft hover:text-brand-ink hover:ring-brand',
+        : 'bg-field text-ink ring-1 ring-inset ring-transparent hover:bg-brand-soft hover:text-brand-ink hover:ring-brand',
       isFocusVisible && 'outline-2 outline-offset-2 outline-focus',
     );
   const parts = (section: SlotSection) =>
@@ -645,16 +667,20 @@ export function TimeSlots({
       name={name}
       isRequired
       aria-label={label}
-      value={chosen}
+      value={value}
       onChange={setChosen}
       className="flex flex-col gap-6"
       data-field={name}
     >
       {collapsible ? (
-        <Accordion defaultExpanded={sections[0] ? [sections[0].title] : []}>
+        // New sections start over, with the first one open.
+        <Accordion
+          key={sections.map((section) => section.title).join('|')}
+          defaultExpanded={sections[0] ? [sections[0].title] : []}
+        >
           {sections.map((section) => {
             const options = section.parts.flatMap((part) => part.options);
-            const picked = options.find((option) => option.value === chosen);
+            const picked = options.find((option) => option.value === value);
             return (
               <AccordionItem
                 key={section.title}

@@ -32,6 +32,26 @@ export function messagingBody(formData: FormData) {
   };
 }
 
+function selectionsOf(formData: FormData): Record<string, string[]> {
+  const selections: Record<string, string[]> = {};
+  for (const name of Object.keys(valuesOf(formData))) {
+    selections[name] = formData
+      .getAll(name)
+      .filter((value): value is string => typeof value === 'string');
+  }
+  return selections;
+}
+
+/** What was typed and chosen, for a form that comes back with errors. */
+export function submitted(
+  formData: FormData,
+): Pick<FormState, 'values' | 'selections'> {
+  return {
+    values: valuesOf(formData),
+    selections: selectionsOf(formData),
+  };
+}
+
 function valuesOf(formData: FormData): Record<string, string> {
   const values: Record<string, string> = {};
   for (const [name, value] of formData.entries()) {
@@ -65,7 +85,7 @@ export async function runAction(
             message,
           ]),
         ),
-        values: valuesOf(formData),
+        ...submitted(formData),
       };
     }
     throw error;

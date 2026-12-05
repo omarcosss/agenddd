@@ -3,10 +3,11 @@
 import { ErrorState } from '@/components/feedback/ErrorState';
 
 export default function ErrorBoundary({
-  reset,
+  retry,
 }: {
   error: Error;
-  reset: () => void;
+  /** Fetches the segment again; `reset` would only redraw what failed. */
+  retry: () => void;
 }) {
-  return <ErrorState retry={reset} />;
+  return <ErrorState retry={retry} />;
 }

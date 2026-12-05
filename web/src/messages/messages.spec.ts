@@ -12,8 +12,12 @@ function entries(catalog: Catalog, prefix = ''): [string, string][] {
   );
 }
 
+/**
+ * The arguments a message takes: `{name}` and `{name, plural, ...}`. The text
+ * of a plural branch also opens with a brace, but is translated.
+ */
 const placeholders = (message: string) =>
-  [...message.matchAll(/\{(\w+)/g)]
+  [...message.matchAll(/\{(\w+)\s*[,}]/g)]
     .map((match) => match[1] ?? '')
     .sort((a, b) => a.localeCompare(b));
 

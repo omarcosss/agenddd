@@ -8,6 +8,7 @@ import {
   api,
   ApiError,
   type ExceptionType,
+  type MemberResponse,
   type Role,
   type ServiceHintResponse,
   type TemplateKind,
@@ -17,6 +18,7 @@ import {
   messagingBody,
   optionalText,
   runAction,
+  submitted,
   text,
   type FormState,
 } from '@/lib/forms';
@@ -50,16 +52,49 @@ const optionalInteger = (formData: FormData, name: string) => {
 const PERIODS_PER_DAY = 3;
 
 /** Field names of the weekly hours forms: `start-<weekday>-<period>` and `end-...`. */
-function windowsFrom(formData: FormData) {
+function periodsFrom(formData: FormData) {
   return [0, 1, 2, 3, 4, 5, 6].flatMap((weekday) =>
-    Array.from({ length: PERIODS_PER_DAY }, (_, period) => period).flatMap(
-      (period) => {
-        const start = text(formData, `start-${weekday}-${period}`);
-        const end = text(formData, `end-${weekday}-${period}`);
-        return start && end ? [{ weekday, start, end }] : [];
-      },
-    ),
+    Array.from({ length: PERIODS_PER_DAY }, (_, period) => ({
+      weekday,
+      period,
+      start: text(formData, `start-${weekday}-${period}`),
+      end: text(formData, `end-${weekday}-${period}`),
+    })),
   );
+}
+
+/** The periods filled in; one left entirely empty is not saved. */
+function windowsFrom(formData: FormData) {
+  return periodsFrom(formData)
+    .filter(({ start, end }) => start && end)
+    .map(({ weekday, start, end }) => ({ weekday, start, end }));
+}
+
+/**
+ * The error for a period with only a start or only an end, which would
+ * otherwise be dropped without a word; `null` when there is none.
+ */
+async function incompleteHours(formData: FormData): Promise<FormState | null> {
+  const half = periodsFrom(formData).find(
+    ({ start, end }) => Boolean(start) !== Boolean(end),
+  );
+  if (!half) {
+    return null;
+  }
+  const t = await getTranslations('schedule');
+  const tWeekdays = await getTranslations('weekdays');
+  const { weekday, period, start } = half;
+  const missing = `${start ? 'end' : 'start'}-${weekday}-${period}`;
+  return {
+    status: 'error',
+    // The day is named here because its section may be closed.
+    message: t('incompletePeriod', {
+      day: tWeekdays(`${weekday}` as '0'),
+      number: period + 1,
+    }),
+    fieldErrors: { [missing]: t('missingTime') },
+    ...submitted(formData),
+  };
 }
 
 /** The exception fields, typed as wall-clock time in `timeZone`. */
@@ -69,6 +104,29 @@ function exceptionBody(formData: FormData, timeZone: string) {
     startsAt: zonedDateTimeToIso(text(formData, 'startsAt'), timeZone),
     endsAt: zonedDateTimeToIso(text(formData, 'endsAt'), timeZone),
     reason: optionalText(formData, 'reason'),
+  };
+}
+
+/** Form fields whose name differs from the API's. */
+const FIELD_OF: Record<string, string> = {
+  priceCents: 'price',
+  productionTimeMinutes: 'productionTime',
+  offsetMinutes: 'hours',
+};
+
+/** Puts the API's field errors on the fields the form actually has. */
+function onFormFields(state: FormState): FormState {
+  if (!state.fieldErrors) {
+    return state;
+  }
+  return {
+    ...state,
+    fieldErrors: Object.fromEntries(
+      Object.entries(state.fieldErrors).map(([name, message]) => [
+        FIELD_OF[name] ?? name,
+        message,
+      ]),
+    ),
   };
 }
 
@@ -259,6 +317,10 @@ export async function replaceWorkingHoursAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const incomplete = await incompleteHours(formData);
+  if (incomplete) {
+    return incomplete;
+  }
   return runAction(formData, async () => {
     await api.agenda.replaceWorkingHours(slug, resourceId, {
       windows: windowsFrom(formData),
@@ -322,7 +384,8 @@ function serviceBody(formData: FormData) {
     schedulingMode,
     pricingType,
     categoryId: optionalText(formData, 'categoryId') ?? null,
-    priceCents: price === '' && pricingType === 'quote' ? null : toCents(price),
+    // Blank is no price, never zero; the API asks for one when it is required.
+    priceCents: price === '' ? null : toCents(price),
     durationMinutes:
       schedulingMode === 'slot' ? integer(formData, 'durationMinutes') : null,
     productionTimeMinutes:
@@ -376,11 +439,12 @@ export async function createServiceAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  return runAction(formData, async () => {
+  const result = await runAction(formData, async () => {
     await api.services.create(slug, serviceBody(formData));
     refresh();
     return { status: 'success' };
   });
+  return onFormFields(result);
 }
 
 export async function updateServiceAction(
@@ -389,13 +453,14 @@ export async function updateServiceAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  return runAction(formData, async () => {
+  const result = await runAction(formData, async () => {
     await api.services.update(slug, serviceId, {
       ...serviceBody(formData),
       active: checked(formData, 'active'),
     });
     return saved();
   });
+  return onFormFields(result);
 }
 
 export async function deleteServiceAction(
@@ -494,7 +559,7 @@ export async function sendQuoteAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  return runAction(formData, async () => {
+  const result = await runAction(formData, async () => {
     const startsAt = text(formData, 'startsAt');
     const validity = optionalInteger(formData, 'validityDays');
     await api.bookings.sendQuote(slug, bookingId, {
@@ -505,6 +570,7 @@ export async function sendQuoteAction(
     });
     return saved();
   });
+  return onFormFields(result);
 }
 
 export async function acceptQuoteAction(
@@ -553,6 +619,10 @@ export async function replaceBusinessHoursAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const incomplete = await incompleteHours(formData);
+  if (incomplete) {
+    return incomplete;
+  }
   return runAction(formData, async () => {
     await api.businessHours.replace(slug, { windows: windowsFrom(formData) });
     return saved();
@@ -723,7 +793,7 @@ export async function createReminderAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  return runAction(formData, async () => {
+  const result = await runAction(formData, async () => {
     const hours = Number(text(formData, 'hours').replace(',', '.'));
     await api.notifications.createRule(slug, {
       offsetMinutes: Math.round(hours * 60),
@@ -731,6 +801,7 @@ export async function createReminderAction(
     refresh();
     return { status: 'success' };
   });
+  return onFormFields(result);
 }
 
 export async function setReminderActiveAction(
@@ -776,4 +847,38 @@ export async function setPublicPageAction(
     throw error;
   }
   return saved();
+}
+
+// --- Customers ----------------------------------------------------------------
+
+export type CreateClientResult =
+  | { status: 'success'; client: MemberResponse }
+  | {
+      status: 'error';
+      message?: string;
+      fieldErrors: Record<string, string>;
+    };
+
+/** Registers a customer from inside the booking form, without leaving it. */
+export async function createClientAction(
+  slug: string,
+  input: { name: string; phone: string },
+): Promise<CreateClientResult> {
+  try {
+    const client = await api.clients.create(slug, input);
+    return { status: 'success', client };
+  } catch (error) {
+    if (!(error instanceof ApiError)) {
+      throw error;
+    }
+    const fieldErrors = Object.fromEntries(
+      error.fieldErrors.map(({ path, message }) => [path, message]),
+    );
+    return {
+      status: 'error',
+      // Said once: on the field when there is one.
+      message: error.fieldErrors.length > 0 ? undefined : error.message,
+      fieldErrors,
+    };
+  }
 }

@@ -308,7 +308,6 @@
     "greetingAfternoon": "Good afternoon, {name}",
     "greetingEvening": "Good evening, {name}",
     "upcoming": "Upcoming bookings",
-    "allBookings": "All bookings",
     "messagesLegend": "Messages to clients (optional)",
     "toneOfVoice": "Tone of voice",
     "toneHint": "How confirmations, reminders and changes sound to clients. The examples are only suggestions.",
@@ -418,8 +417,6 @@
   "bookings": {
     "title": "Bookings",
     "empty": "There are no bookings to show.",
-    "showAll": "Show past and cancelled bookings",
-    "showUpcoming": "Show upcoming bookings only",
     "when": "When",
     "service": "Service",
     "resource": "With",
@@ -455,8 +452,7 @@
     "dayRemaining": "{day} ({count} left)",
     "clientNotes": "Notes",
     "clientNotesHint": "What you want: flavours, sizes, how to deliver it.",
-    "clientHint": "To book on behalf of a member of the establishment.",
-    "forMyself": "For myself",
+    "clientHint": "Leave empty to book for yourself.",
     "requestQuote": "Ask for a quote",
     "serviceOnQuote": "{service} (on a quote)",
     "pickupTitle": "Pickup dates",
@@ -476,9 +472,6 @@
     "chooseServiceHint": "Pick what you want to book to see the open times.",
     "changeService": "Change service",
     "pickDay": "Pick a day",
-    "filterLabel": "Bookings to show",
-    "filterUpcoming": "Upcoming",
-    "filterAll": "All",
     "dayParts": {
       "morning": "Morning",
       "afternoon": "Afternoon",
@@ -486,7 +479,43 @@
     },
     "cancelConfirm": "Cancel this booking?",
     "withdrawConfirm": "Withdraw this request?",
-    "timesCount": "{count, plural, one {# time} other {# times}}"
+    "timesCount": "{count, plural, one {# time} other {# times}}",
+    "clientChosenHint": "Clear the field to book for yourself.",
+    "clientSearch": "Search by name, phone or e-mail",
+    "newClient": "New customer",
+    "newClientNamed": "Add “{name}” as a new customer",
+    "clientName": "Name",
+    "clientPhone": "Phone",
+    "clientPhoneHint": "With the area code. They sign in with it and get messages there.",
+    "clientNameInvalid": "Enter the name, with at least 2 letters.",
+    "clientPhoneInvalid": "Enter a valid phone number, with the area code.",
+    "createClient": "Add customer",
+    "discardClient": "Cancel",
+    "clientExists": "This number is already registered to {name}. The booking will be for them.",
+    "filters": {
+      "label": "Filter bookings",
+      "period": "Period",
+      "periods": {
+        "upcoming": "Upcoming",
+        "today": "Today",
+        "week": "Next 7 days",
+        "past": "Past",
+        "all": "Any date",
+        "custom": "Choose dates"
+      },
+      "from": "From",
+      "to": "To",
+      "status": "Status",
+      "anyStatus": "Any status",
+      "resource": "With",
+      "anyResource": "Anyone",
+      "client": "Client",
+      "anyClient": "All clients",
+      "clear": "Clear filters",
+      "noMatch": "No booking matches these filters.",
+      "truncated": "Showing the first {count} bookings. Narrow the filters to see the rest.",
+      "noClient": "No client found."
+    }
   },
   "templates": {
     "title": "Messages",
@@ -544,7 +573,9 @@
     "endsAt": "Ends",
     "reason": "Reason",
     "removeConfirm": "Remove this exception?",
-    "closed": "Closed"
+    "closed": "Closed",
+    "incompletePeriod": "Fill in both start and end of period {number} on {day}, or leave both empty.",
+    "missingTime": "Fill in this time."
   },
   "businessHours": {
     "title": "Opening hours",
@@ -596,6 +627,7 @@
     "addTitle": "New category"
   },
   "quotes": {
+    "expiredHint": "This quote is past its validity, so it can no longer be accepted or declined.",
     "title": "Quotes",
     "intro": "Requests waiting for a price, and quotes waiting for the client.",
     "empty": "There are no pending quotes.",

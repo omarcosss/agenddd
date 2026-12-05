@@ -12,6 +12,7 @@ import { requireStaff } from '@/lib/auth/staff';
 import {
   addDays,
   todayIn,
+  validDate,
   weekStart,
   zonedDateTimeToIso,
   zonedDayMinutes,
@@ -42,11 +43,6 @@ const DEFAULT_TO_HOUR = 18;
 const MIN_HOURS = 6;
 const SEGMENT =
   'inline-flex h-full items-center gap-2 whitespace-nowrap rounded-sm px-4 text-label font-medium text-ink-muted no-underline transition-colors duration-150 hover:text-ink aria-[current=page]:bg-page aria-[current=page]:text-ink';
-
-function validDate(value: string | undefined): string | null {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  return Number.isNaN(Date.parse(`${value}T00:00:00Z`)) ? null : value;
-}
 
 const minutesOf = (hhmm: string) => {
   const [hour, minute] = hhmm.split(':').map(Number);

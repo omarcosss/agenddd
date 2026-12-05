@@ -7,6 +7,7 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
 import { Money } from '@/components/Money';
+import { Alert } from '@/components/ui/Alert';
 import { Badge, BOOKING_STATUS_TONES } from '@/components/ui/Badge';
 import { Calendar } from '@/components/ui/Calendar';
 import { FormDialog } from '@/components/ui/FormDialog';
@@ -15,7 +16,7 @@ import { Icon } from '@/components/ui/Icon';
 import { api } from '@/lib/api';
 import { getTenant, orNotFound } from '@/lib/api/loaders';
 import { isStaff } from '@/lib/auth/staff';
-import { addDays, todayIn } from '@/lib/time';
+import { addDays, todayIn, validDate } from '@/lib/time';
 import {
   acceptQuoteAction,
   cancelBookingAction,
@@ -38,7 +39,7 @@ export default async function BookingPage({
   searchParams,
 }: BookingPageProps) {
   const { tenantSlug, bookingId } = await params;
-  const { date } = await searchParams;
+  const date = validDate((await searchParams).date) ?? undefined;
   const t = await getTranslations('bookings');
   const tQuotes = await getTranslations('quotes');
   const tCommon = await getTranslations('common');
@@ -239,6 +240,10 @@ export default async function BookingPage({
         </Section>
       ) : null}
 
+      {mine && booking.status === 'quote_sent' && quoteExpired ? (
+        <Alert tone="warning">{tQuotes('expiredHint')}</Alert>
+      ) : null}
+
       {staff && pendingQuote ? (
         <Section title={tQuotes('formTitle')}>
           <QuoteForm slug={tenant.slug} booking={booking} />
@@ -248,29 +253,35 @@ export default async function BookingPage({
       <div className="flex w-full gap-2 flex-wrap">
         {changeable ? (
           <div id="reschedule" className="flex">
+            {/* A new time remounts it, closed: rescheduling redirects to this
+              same page, which would otherwise leave it open. */}
             <FormDialog
+              key={booking.startsAt}
               title={t('rescheduleTitle')}
               triggerLabel={t('reschedule')}
               triggerIcon="calendar"
               size="lg"
               defaultOpen={Boolean(date)}
             >
-              <div className="grid grid-cols-[minmax(0,380px)_minmax(0,1fr)] items-start gap-6 @max-[860px]:grid-cols-1 @max-[860px]:[&>*]:max-w-none">
-                <Calendar
-                  selected={date ? day : undefined}
-                  today={today}
-                  max={
-                    staff
-                      ? undefined
-                      : addDays(today, tenant.maxBookingAdvanceDays)
-                  }
-                  path={page}
-                  label={tCommon('calendar.label')}
-                />
-                <div className="flex min-w-0 flex-col gap-5 rounded-lg bg-page p-6 max-sm:p-5">
-                  {rescheduler ?? (
-                    <EmptyStateHint>{t('pickDay')}</EmptyStateHint>
-                  )}
+              {/* The modal is outside the page's container: it needs its own. */}
+              <div className="@container">
+                <div className="grid grid-cols-[minmax(0,380px)_minmax(0,1fr)] items-start gap-6 @max-[860px]:grid-cols-1 @max-[860px]:[&>*]:max-w-none">
+                  <Calendar
+                    selected={date ? day : undefined}
+                    today={today}
+                    max={
+                      staff
+                        ? undefined
+                        : addDays(today, tenant.maxBookingAdvanceDays)
+                    }
+                    path={page}
+                    label={tCommon('calendar.label')}
+                  />
+                  <div className="flex min-w-0 flex-col gap-5 rounded-lg bg-page p-6 max-sm:p-5">
+                    {rescheduler ?? (
+                      <EmptyStateHint>{t('pickDay')}</EmptyStateHint>
+                    )}
+                  </div>
                 </div>
               </div>
             </FormDialog>

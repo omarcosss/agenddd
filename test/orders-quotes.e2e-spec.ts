@@ -349,7 +349,16 @@ describe('Orders and quotes (RF06, RF19, RF20, RNF13)', () => {
           startsAt: at(day, '10:00'),
         })
         .expect(201);
-      await sendQuote(requested.id, { priceCents: 9000 }).expect(200);
+      const sent = (
+        await sendQuote(requested.id, { priceCents: 9000 }).expect(200)
+      ).body as BookingResponse;
+      // Quoting without a new time leaves the slot as it was requested.
+      expect(sent).toMatchObject({
+        mode: 'slot',
+        startsAt: requested.startsAt,
+        endsAt: requested.endsAt,
+        resource: { id: bakery.resource.id },
+      });
       const conflict = await accept(requested.id).expect(409);
       expect(conflict.body).toMatchObject({ code: 'booking.slotUnavailable' });
     });

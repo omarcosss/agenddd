@@ -262,7 +262,7 @@ Todas sob `/<locale>/` (`pt-BR` ou `en`; prefixo sempre presente: `localePrefix:
 | `/t/[slug]/quotes` | staff | Orçamentos pendentes. |
 | `/t/[slug]/resources` | staff | Lista e criação de recursos. |
 | `/t/[slug]/resources/[id]` | staff | Editar recurso, horário, exceções, excluir. |
-| `/t/[slug]/services` | staff | Lista por categoria e criação de serviço. |
+| `/t/[slug]/services` | staff | Lista por categoria; criação de serviço em modal. |
 | `/t/[slug]/services/[id]` | staff | Editar/excluir serviço. |
 | `/t/[slug]/services/categories` | staff | Categorias: criar, renomear, ordenar, remover. |
 | `/t/[slug]/settings` | staff (blocos do dono) | Página pública, geral (4 seções), membros. |
@@ -523,8 +523,11 @@ Confirmar; círculos numerados, concluídos com ✓).
   **Próximos** (5 confirmados, "Agendamentos →" para a lista completa); **painel
   do dia** (§9.9).
 - `/bookings/new` (equipe): 1) escolher serviço, 2) dia + horários, com
-  `BookingExtras` — observações e **"Cliente"** (select dos membros; vazio =
-  "Para mim"). A equipe vê o calendário **sem limite superior** e fecha dias por
+  `BookingExtras` — observações e **"Cliente"** (`ClientField`: ComboBox dos
+  membros, buscável por nome, telefone ou e-mail; vazio = para quem está
+  agendando). A última opção da lista cadastra um cliente por nome e telefone
+  num diálogo (`POST /clients`) e já o seleciona; se o número já tinha conta,
+  um aviso mostra o nome dela. A equipe vê o calendário **sem limite superior** e fecha dias por
   até 90 dias. Ao salvar, vai ao detalhe. Cliente que cai aqui é enviado à
   página pública (ou à home se ela está desligada).
 
@@ -605,7 +608,9 @@ salvar → mensagem "Alterações salvas.", excluir → redireciona para a lista
   mostra horário semanal e exceções; "Excluir recurso" em seção de perigo.
 - **Serviços**: agrupados por categoria (na ordem das categorias; sem categoria
   por último). Linha com ícone do modo, nome, modo, duração/produção, preço (com
-  "a partir de" se `quote` com referência) e selo. Formulário de criação/edição em
+  "a partir de" se `quote` com referência) e selo. A **criação** é um modal (`FormDialog`
+  grande, `closeOnSuccess`) aberto pelo botão "Novo serviço" no cabeçalho da
+  página, ao lado de "Categorias"; a edição fica na página do serviço. Os dois usam
   `ServiceFields`, com campos que **só aparecem conforme o modo** (§11.6) e
   **dicas assíncronas** (§11.7).
 - **Categorias**: um formulário inline por categoria (nome + ativa + Salvar), setas
@@ -701,9 +706,13 @@ move ao recarregar; os horários usam o relógio do fuso do **estabelecimento**.
 
 ### 9.4 Lista de agendamentos (`/bookings`)
 
-Filtro segmentado (`Próximos` = confirmados a partir de agora; `Todos`
-= `?all=1`), `BookingsList` com cliente visível, ou `EmptyState` com "Novo
-agendamento".
+Filtros na URL (`BookingFilters`): `period` (próximos, padrão; `today`, `week`,
+`past`, `all`, `custom` com `from`/`to`), `status` (confirmado, padrão; `all`
+para qualquer), `resource` (só com mais de um profissional) e `client`
+(ComboBox por nome, telefone ou e-mail). `past` e `all` vêm do mais recente ao
+mais antigo; com 500 resultados, um aviso diz que a lista foi cortada.
+`BookingsList` com cliente visível; sem resultado, `EmptyState` com "Limpar
+filtros" ou, sem filtro algum, com "Novo agendamento".
 
 ### 9.5 Orçamentos, recursos, serviços, categorias
 
