@@ -57,7 +57,7 @@ export default async function HomePage() {
           <Field
             name="slug"
             label={t('address')}
-            placeholder="studio-demo"
+            placeholder="studio-name"
             required
           />
         </ActionForm>

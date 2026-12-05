@@ -147,6 +147,9 @@ interface FieldProps extends InputProps {
   /** `auth`: the identification flow's gray field with a leading `icon`. Nowhere else. */
   variant?: 'default' | 'auth';
   icon?: IconName;
+  /** Makes the field controlled, with `onValueChange`. */
+  value?: string;
+  onValueChange?: (value: string) => void;
 }
 
 /** A labelled text-like field: text, email, phone, number, date or time. */
@@ -161,15 +164,20 @@ export function Field({
   className,
   variant = 'default',
   icon,
+  value,
+  onValueChange,
   ...input
 }: FieldProps) {
   const auth = variant === 'auth';
   const initial = useInitial(name, defaultValue);
   return (
     <TextField
-      key={initial}
+      // A controlled field must not remount, or it loses the focus.
+      key={value === undefined ? initial : 'controlled'}
       name={name}
-      defaultValue={initial}
+      value={value}
+      onChange={onValueChange}
+      defaultValue={value === undefined ? initial : undefined}
       isRequired={required}
       className={cx('flex min-w-0 flex-col gap-2', className)}
       data-field={name}
@@ -297,6 +305,8 @@ interface SelectFieldProps {
   className?: string;
   /** For a select that acts at once, such as a filter. */
   onChange?: (value: string) => void;
+  /** Makes the select controlled, with `onChange`. */
+  value?: string;
 }
 
 /**
@@ -306,7 +316,13 @@ interface SelectFieldProps {
  */
 export function SelectField(props: SelectFieldProps) {
   const initial = useInitial(props.name, props.defaultValue);
-  return <SelectFieldInner key={initial} {...props} initial={initial} />;
+  return (
+    <SelectFieldInner
+      key={props.value === undefined ? initial : 'controlled'}
+      {...props}
+      initial={initial}
+    />
+  );
 }
 
 function SelectFieldInner({
@@ -318,6 +334,7 @@ function SelectFieldInner({
   required,
   className,
   onChange,
+  value: controlled,
   initial,
 }: SelectFieldProps & { initial: string }) {
   const { state } = useFormContext();
@@ -325,7 +342,8 @@ function SelectFieldInner({
   const start = options.some((option) => option.value === initial)
     ? initial
     : (options[0]?.value ?? '');
-  const [value, setValue] = useState(start);
+  const [own, setValue] = useState(start);
+  const value = controlled ?? own;
   const keyOf = (option: string) => `option:${option}`;
 
   return (

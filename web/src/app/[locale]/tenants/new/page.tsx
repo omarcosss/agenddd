@@ -36,7 +36,7 @@ export default async function NewTenantPage() {
             name="slug"
             label={t('slug')}
             tip={t('slugHint')}
-            placeholder="studio-demo"
+            placeholder="studio-name"
             required
             minLength={3}
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
