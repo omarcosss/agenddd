@@ -43,6 +43,11 @@ export const rescheduleBookingSchema = z.object({
 });
 export type RescheduleBookingDto = z.infer<typeof rescheduleBookingSchema>;
 
+export const cancelBookingSchema = z
+  .object({ reason: notesSchema.optional() })
+  .default({});
+export type CancelBookingDto = z.infer<typeof cancelBookingSchema>;
+
 /** The staff's answer to a request for a quote. Sending it again replaces it. */
 export const sendQuoteSchema = z.object({
   /** Integer minor units, in the service's currency. */
@@ -94,6 +99,9 @@ export interface BookingResponse {
   /** Zone to display the times in: the resource's, or the tenant's. */
   timezone: string;
   cancelledAt: string | null;
+  /** Captured at cancellation time; older cancellations have no recorded actor. */
+  cancelledBy: { id: string; name: string } | null;
+  cancellationReason: string | null;
   /** Copied when booked, or set by the quote; `null` while a quote is pending. */
   priceCents: number | null;
   currency: string;

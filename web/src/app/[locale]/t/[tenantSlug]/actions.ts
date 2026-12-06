@@ -583,7 +583,9 @@ export async function cancelBookingAction(
   formData: FormData,
 ): Promise<FormState> {
   return runAction(formData, async () => {
-    await api.bookings.cancel(slug, bookingId);
+    await api.bookings.cancel(slug, bookingId, {
+      reason: optionalText(formData, 'reason'),
+    });
     refresh();
     return { status: 'success' };
   });

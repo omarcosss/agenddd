@@ -416,6 +416,17 @@
     "deleteConfirm": "Delete {name}?"
   },
   "bookings": {
+    "confirmation": {
+      "title": "Booking confirmation",
+      "share": "Share",
+      "pdf": "Download PDF (A4)",
+      "shareImage": "Share image (9:16)",
+      "downloadImage": "Download image (9:16)",
+      "preparing": "Preparing your confirmation…",
+      "failed": "Couldn’t export the confirmation. Try again.",
+      "prepareFailed": "Couldn’t prepare the confirmation. Close this window and try again.",
+      "fileName": "booking-confirmation"
+    },
     "title": "Bookings",
     "empty": "There are no bookings to show.",
     "when": "When",
@@ -448,6 +459,9 @@
     "cancelHint": "Cancelling frees this time for someone else. It cannot be undone.",
     "cancel": "Cancel booking",
     "cancelledAt": "Cancelled on",
+    "cancelledBy": "Cancelled by",
+    "cancellationReason": "Cancellation reason",
+    "cancellationReasonHint": "Optional. The client and business staff can see this reason.",
     "noOrderDates": "There are no pickup dates from this day on. Try another date.",
     "dayFull": "{day}: no room for orders.",
     "dayRemaining": "{day} ({count} left)",

@@ -416,6 +416,17 @@
     "deleteConfirm": "Excluir {name}?"
   },
   "bookings": {
+    "confirmation": {
+      "title": "Confirmação da reserva",
+      "share": "Compartilhar",
+      "pdf": "Baixar PDF (A4)",
+      "shareImage": "Compartilhar imagem (9:16)",
+      "downloadImage": "Baixar imagem (9:16)",
+      "preparing": "Preparando sua confirmação…",
+      "failed": "Não foi possível exportar a confirmação. Tente novamente.",
+      "prepareFailed": "Não foi possível preparar a confirmação. Feche esta janela e tente novamente.",
+      "fileName": "confirmacao-da-reserva"
+    },
     "title": "Agendamentos",
     "empty": "Não há agendamentos para mostrar.",
     "when": "Quando",
@@ -448,6 +459,9 @@
     "cancelHint": "Cancelar libera este horário para outra pessoa. Não é possível desfazer.",
     "cancel": "Cancelar agendamento",
     "cancelledAt": "Cancelado em",
+    "cancelledBy": "Cancelado por",
+    "cancellationReason": "Motivo do cancelamento",
+    "cancellationReasonHint": "Opcional. O cliente e a equipe do estabelecimento podem ver este motivo.",
     "noOrderDates": "Não há datas de retirada disponíveis a partir deste dia. Tente outra data.",
     "dayFull": "{day}: sem vagas para encomendas.",
     "dayRemaining": "{day} ({count} vagas)",

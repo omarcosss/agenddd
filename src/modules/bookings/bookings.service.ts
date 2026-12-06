@@ -32,6 +32,7 @@ import { Booking } from './booking.entity.js';
 import type {
   BookingResponse,
   BookingStatus,
+  CancelBookingDto,
   CreateBookingDto,
   DeclineDto,
   ListBookingsQuery,
@@ -225,12 +226,26 @@ export class BookingsService {
    * Clients cancel their confirmed bookings outside the notice period, and
    * withdraw their requests for a quote at any time; the staff cancel any.
    */
-  async cancel(context: TenantContext, id: string): Promise<BookingResponse> {
+  async cancel(
+    context: TenantContext,
+    id: string,
+    input: CancelBookingDto,
+  ): Promise<BookingResponse> {
     await this.commit(context, async (manager, changed) => {
       const booking = await this.loadChangeable(manager, context, id);
+      const actor = await manager.findOneOrFail(User, {
+        where: { id: context.userId },
+        select: { id: true, name: true },
+      });
       await tenantScope(manager, Booking, context.tenant.id).update(
         { id: booking.id },
-        { status: 'cancelled', cancelledAt: new Date() },
+        {
+          status: 'cancelled',
+          cancelledAt: new Date(),
+          cancelledById: actor.id,
+          cancelledByName: actor.name,
+          cancellationReason: input.reason || null,
+        },
       );
       await this.notify(manager, booking, 'booking_cancelled');
       changed.days.push(booking.startsAt);
@@ -830,6 +845,9 @@ export class BookingsService {
         'booking.startsAt AS "startsAt"',
         'booking.endsAt AS "endsAt"',
         'booking.cancelledAt AS "cancelledAt"',
+        'booking.cancelledById AS "cancelledById"',
+        'booking.cancelledByName AS "cancelledByName"',
+        'booking.cancellationReason AS "cancellationReason"',
         'booking.priceCents AS "priceCents"',
         'booking.currency AS currency',
         'booking.clientNotes AS "clientNotes"',
@@ -890,6 +908,9 @@ interface DetailedRow {
   startsAt: Date;
   endsAt: Date | null;
   cancelledAt: Date | null;
+  cancelledById: string | null;
+  cancelledByName: string | null;
+  cancellationReason: string | null;
   priceCents: number | null;
   currency: string;
   clientNotes: string | null;
@@ -922,6 +943,11 @@ function toBookingResponse(row: DetailedRow, staff: boolean): BookingResponse {
     endsAt: iso(row.endsAt),
     timezone: row.timezone,
     cancelledAt: iso(row.cancelledAt),
+    cancelledBy:
+      row.cancelledById !== null && row.cancelledByName !== null
+        ? { id: row.cancelledById, name: row.cancelledByName }
+        : null,
+    cancellationReason: row.cancellationReason,
     priceCents: row.priceCents,
     currency: row.currency.trim(),
     clientNotes: row.clientNotes,

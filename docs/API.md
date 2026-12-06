@@ -549,9 +549,14 @@ Erros principais:
 
 ### `POST /tenants/{slug}/bookings/{id}/cancel` (ver)
 
-Cancela um agendamento ou retira um pedido de orçamento. Mesmas regras de prazo
-do remarcar. Erros: `booking.alreadyCancelled`, `booking.notCancellable` (409) e
-`booking.changeTooLate` (422). Resposta `200`.
+Cancela um agendamento ou retira um pedido de orçamento. Aceita um corpo
+opcional `{ "reason": "..." }` com até 1.000 caracteres. A resposta `200`
+inclui `cancelledAt`, `cancelledBy` (`{ id, name }`) e `cancellationReason`.
+O servidor registra o usuário autenticado e a hora do cancelamento. O cliente
+da reserva e a equipe podem consultar os detalhes, e os campos sem registro
+histórico são `null`. Valem as mesmas regras de prazo do remarcar.
+Erros: `booking.alreadyCancelled`, `booking.notCancellable` (409) e
+`booking.changeTooLate` (422).
 
 ### Orçamento
 

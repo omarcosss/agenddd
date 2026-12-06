@@ -491,21 +491,35 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
       const day = freshDay();
       const booking = (await book(asClient(), at(day, '10:00')).expect(201))
         .body as BookingResponse;
+      const path = `${salon.path}/bookings/${booking.id}`;
+      const stranger = await signUp(test);
+      await test.api(stranger.accessToken).post(`${path}/cancel`).expect(404);
 
+      await asClient()
+        .post(`${path}/cancel`, { reason: 'x'.repeat(1001) })
+        .expect(400);
       const cancelled = await asClient()
-        .post(`${salon.path}/bookings/${booking.id}/cancel`)
+        .post(`${path}/cancel`, {
+          reason: '  A scheduling conflict.  ',
+          cancelledBy: salon.owner.user.id,
+        })
         .expect(200);
       expect(cancelled.body).toMatchObject({
         status: 'cancelled',
         cancelledAt: expect.any(String),
+        cancelledBy: { id: client.user.id, name: client.user.name },
+        cancellationReason: 'A scheduling conflict.',
       });
       expect(await slotsOn(day)).toContain(at(day, '10:00'));
       await book(asOwner(), at(day, '10:00')).expect(201);
 
-      const again = await asClient()
-        .post(`${salon.path}/bookings/${booking.id}/cancel`)
+      const again = await asOwner()
+        .post(`${path}/cancel`, { reason: 'A replacement reason.' })
         .expect(409);
       expect(again.body).toMatchObject({ code: 'booking.alreadyCancelled' });
+      expect((await asOwner().get(path).expect(200)).body).toEqual(
+        cancelled.body,
+      );
       await asClient()
         .post(`${salon.path}/bookings/${booking.id}/reschedule`, {
           startsAt: at(day, '15:00'),
@@ -532,9 +546,13 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
           startsAt: at(day, '15:00'),
         })
         .expect(422);
-      await asOwner()
+      const cancelled = await asOwner()
         .post(`${salon.path}/bookings/${booking.id}/cancel`)
         .expect(200);
+      expect(cancelled.body).toMatchObject({
+        cancelledBy: { id: salon.owner.user.id, name: salon.owner.user.name },
+        cancellationReason: null,
+      });
     });
 
     it('never changes a booking that has started', async () => {

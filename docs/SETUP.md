@@ -438,6 +438,11 @@ Não verificado nesta etapa:
   uma vez ao formulário de data de nascimento. A API não aplica essa exigência.
 - **Reverter a migration de telefone** falha de propósito enquanto existirem contas sem
   e-mail.
+- **Detalhes de cancelamento:** publique a API antes do web para que os motivos
+  enviados pelo formulário sejam gravados. A migration da API adiciona colunas
+  opcionais e preserva as datas dos cancelamentos antigos. Em caso de rollback,
+  use a versão anterior da aplicação com a migration aplicada para preservar
+  os novos dados de cancelamento.
 - **IA em memória e por instância:** o cache do resumo e das dicas se perde ao reiniciar e
   não é compartilhado. Salvar as configurações de mensagens espera a geração (até uns
   10 s no pior caso); o cadastro do negócio gera em segundo plano.

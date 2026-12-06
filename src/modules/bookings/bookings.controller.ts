@@ -15,12 +15,14 @@ import {
   type TenantContext,
 } from '../tenants/tenant-context.js';
 import {
+  cancelBookingSchema,
   createBookingSchema,
   declineSchema,
   listBookingsQuerySchema,
   rescheduleBookingSchema,
   sendQuoteSchema,
   type BookingResponse,
+  type CancelBookingDto,
   type CreateBookingDto,
   type DeclineDto,
   type ListBookingsQuery,
@@ -91,12 +93,15 @@ export class BookingsController {
   @TenantAccess('view')
   @ApiOperation({
     summary: 'Cancel a booking or withdraw a request for a quote (RF06)',
+    description:
+      'Accepts an optional reason (up to 1,000 characters). The authenticated user and cancellation time are recorded by the API.',
   })
   cancel(
     @CurrentTenant() context: TenantContext,
     @Param('bookingId', { schema: idSchema }) bookingId: string,
+    @Body({ schema: cancelBookingSchema }) body: CancelBookingDto,
   ): Promise<BookingResponse> {
-    return this.bookingsService.cancel(context, bookingId);
+    return this.bookingsService.cancel(context, bookingId, body);
   }
 
   @Post(':bookingId/quote')

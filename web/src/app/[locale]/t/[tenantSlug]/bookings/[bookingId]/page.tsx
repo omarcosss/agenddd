@@ -3,6 +3,7 @@ import { DateTime } from '@/components/DateTime';
 import type { ReactNode } from 'react';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ActionForm } from '@/components/form/ActionForm';
+import { TextAreaField } from '@/components/form/Field';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
@@ -26,6 +27,7 @@ import {
 import { OrderPicker } from '../../OrderPicker';
 import { QuoteForm } from '../../QuoteForm';
 import { SlotPicker } from '../../SlotPicker';
+import { ConfirmationShare } from './ConfirmationShare';
 
 const ORDER_DAYS = 14;
 
@@ -101,6 +103,41 @@ export default async function BookingPage({
     <>
       <PageHeader
         title={booking.service.name}
+        actions={
+          booking.status === 'confirmed' ? (
+            <ConfirmationShare
+              details={{
+                title: t('confirmation.title'),
+                service: booking.service.name,
+                business: tenant.name,
+                status: t('statuses.confirmed'),
+                mode: t(`modes.${booking.mode}`),
+                day: format.dateTime(start, { day: 'numeric', timeZone }),
+                month: format
+                  .dateTime(start, { month: 'short', timeZone })
+                  .replace('.', ''),
+                date: format.dateTime(start, { dateStyle: 'full', timeZone }),
+                time: when ?? time(start),
+                fields: [
+                  { label: t('client'), value: booking.client.name },
+                  ...(booking.resource
+                    ? [{ label: t('resource'), value: booking.resource.name }]
+                    : []),
+                  {
+                    label: t('price'),
+                    value:
+                      booking.priceCents === null
+                        ? t('priceToQuote')
+                        : format.number(booking.priceCents / 100, {
+                            style: 'currency',
+                            currency: booking.currency,
+                          }),
+                  },
+                ],
+              }}
+            />
+          ) : null
+        }
         eyebrow={
           <Breadcrumbs
             items={[
@@ -186,6 +223,20 @@ export default async function BookingPage({
               <dt>{t('cancelledAt')}</dt>
               <dd>
                 <DateTime value={booking.cancelledAt} timeZone={timeZone} />
+              </dd>
+            </div>
+          ) : null}
+          {booking.cancelledBy ? (
+            <div>
+              <dt>{t('cancelledBy')}</dt>
+              <dd>{booking.cancelledBy.name}</dd>
+            </div>
+          ) : null}
+          {booking.cancellationReason ? (
+            <div className="col-span-full">
+              <dt>{t('cancellationReason')}</dt>
+              <dd className="whitespace-pre-line rounded-md bg-page px-5 py-4 text-label">
+                {booking.cancellationReason}
               </dd>
             </div>
           ) : null}
@@ -289,16 +340,30 @@ export default async function BookingPage({
         ) : null}
 
         {changeable || pendingQuote ? (
-          <ActionForm
-            action={cancelBookingAction.bind(null, tenant.slug, booking.id)}
-            submitLabel={pendingQuote ? t('withdraw') : t('cancel')}
-            submitVariant="danger"
-            submitIcon="x"
-            confirm={{
-              title: pendingQuote ? t('withdrawConfirm') : t('cancelConfirm'),
-              body: pendingQuote ? t('withdrawHint') : t('cancelHint'),
-            }}
-          />
+          <FormDialog
+            title={pendingQuote ? t('withdrawConfirm') : t('cancelConfirm')}
+            triggerLabel={pendingQuote ? t('withdraw') : t('cancel')}
+            triggerVariant="danger"
+            triggerIcon="x"
+          >
+            <p className="text-ink-muted">
+              {pendingQuote ? t('withdrawHint') : t('cancelHint')}
+            </p>
+            <ActionForm
+              action={cancelBookingAction.bind(null, tenant.slug, booking.id)}
+              submitLabel={pendingQuote ? t('withdraw') : t('cancel')}
+              submitVariant="danger"
+              closeOnSuccess
+            >
+              <TextAreaField
+                name="reason"
+                label={t('cancellationReason')}
+                hint={t('cancellationReasonHint')}
+                rows={3}
+                maxLength={1000}
+              />
+            </ActionForm>
+          </FormDialog>
         ) : null}
       </div>
     </>

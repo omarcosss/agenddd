@@ -25,6 +25,7 @@ import { BookingModes1790000005000 } from './migrations/1790000005000-booking-mo
 import { BookingScheduledAt1790000007000 } from './migrations/1790000007000-booking-scheduled-at.js';
 import { PublicPage1790000008000 } from './migrations/1790000008000-public-page.js';
 import { MembershipHidden1790000009000 } from './migrations/1790000009000-membership-hidden.js';
+import { BookingCancellationDetails1790000010000 } from './migrations/1790000010000-booking-cancellation-details.js';
 import { NotificationRouting1790000006000 } from './migrations/1790000006000-notification-routing.js';
 import { PhoneSignIn1790000002000 } from './migrations/1790000002000-phone-sign-in.js';
 import { ToneOfVoiceAndTemplates1790000001000 } from './migrations/1790000001000-tone-of-voice-and-templates.js';
@@ -58,6 +59,7 @@ export const migrations = [
   BookingScheduledAt1790000007000,
   PublicPage1790000008000,
   MembershipHidden1790000009000,
+  BookingCancellationDetails1790000010000,
 ];
 
 /**

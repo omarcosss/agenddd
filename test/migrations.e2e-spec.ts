@@ -14,7 +14,7 @@ import { lastMigration, revertThrough } from './support/migrations.js';
 
 const FIRST_V2 = 'BusinessHours1790000003000';
 /** The newest migration: the v2 ones and every one after them. */
-const LATEST = 'MembershipHidden1790000009000';
+const LATEST = 'BookingCancellationDetails1790000010000';
 
 type Row = Record<string, unknown>;
 
@@ -253,6 +253,30 @@ describe('Migrations of the v2 remodel (RNF14)', () => {
 
     await test.dataSource.runMigrations();
     expect(await lastMigration(test.dataSource)).toBe(LATEST);
+  });
+
+  it('keeps legacy cancellations and their timestamps when adding audit details', async () => {
+    await test.dataSource.undoLastMigration();
+    expect(await lastMigration(test.dataSource)).toBe(
+      'MembershipHidden1790000009000',
+    );
+    const cancelledAt = new Date().toISOString();
+    await query(
+      `UPDATE "booking" SET "status" = 'cancelled', "cancelled_at" = $1 WHERE "id" = $2`,
+      [cancelledAt, booking.id],
+    );
+
+    await test.dataSource.runMigrations();
+    const legacy = await test
+      .api(clinic.owner.accessToken)
+      .get(`${clinic.path}/bookings/${booking.id}`)
+      .expect(200);
+    expect(legacy.body).toMatchObject({
+      status: 'cancelled',
+      cancelledAt,
+      cancelledBy: null,
+      cancellationReason: null,
+    });
   });
 
   it('goes down and up on an empty database', async () => {

@@ -78,6 +78,16 @@ export class Booking {
   @Column({ type: 'timestamptz', name: 'cancelled_at', nullable: true })
   cancelledAt: Date | null;
 
+  /** The actor's ID and display name as recorded at cancellation time. */
+  @Column({ type: 'uuid', name: 'cancelled_by_id', nullable: true })
+  cancelledById: string | null;
+
+  @Column({ type: 'text', name: 'cancelled_by_name', nullable: true })
+  cancelledByName: string | null;
+
+  @Column({ type: 'text', name: 'cancellation_reason', nullable: true })
+  cancellationReason: string | null;
+
   /** When the current time became firm: confirmed, moved, or its quote accepted. */
   @Column({ type: 'timestamptz', name: 'scheduled_at', default: () => 'now()' })
   scheduledAt: Date;

@@ -415,9 +415,10 @@ export const api = {
           body,
         },
       ),
-    cancel: (slug: string, id: string) =>
+    cancel: (slug: string, id: string, body?: Api.CancelBookingDto) =>
       apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/${id}/cancel`, {
         method: 'POST',
+        body,
       }),
     sendQuote: (slug: string, id: string, body: Json<Api.SendQuoteDto>) =>
       apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/${id}/quote`, {
