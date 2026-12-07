@@ -4,6 +4,7 @@ import { Interval } from '@nestjs/schedule';
 import { DataSource, type EntityManager } from 'typeorm';
 import { AppError } from '../../common/errors/app-error.js';
 import { tenantScope } from '../../common/tenancy/tenant-scope.js';
+import { idSchema } from '../../common/validation/schemas.js';
 import {
   addDays,
   DAY_MS,
@@ -106,6 +107,19 @@ export class BookingsService {
       builder.andWhere('booking.clientId = :clientId', {
         clientId: query.clientId,
       });
+    }
+    if (query.q) {
+      if (idSchema.safeParse(query.q).success) {
+        builder.andWhere('booking.id = :bookingId', { bookingId: query.q });
+      } else {
+        const literal = query.q.replace(/[!%_]/g, '!$&');
+        builder.andWhere(
+          `(CAST(booking.id AS text) LIKE :prefix ESCAPE '!'
+            OR client.name ILIKE :name ESCAPE '!'
+            OR service.name ILIKE :name ESCAPE '!')`,
+          { prefix: `${literal.toLowerCase()}%`, name: `%${literal}%` },
+        );
+      }
     }
     const rows = await builder.getRawMany<DetailedRow>();
     return rows.map((row) => toBookingResponse(row, isStaff(context)));

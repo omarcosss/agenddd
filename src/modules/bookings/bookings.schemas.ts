@@ -77,6 +77,8 @@ export const listBookingsQuerySchema = z.object({
   clientId: idSchema.optional(),
   /** By start. `desc` lists the newest first, as a history reads. */
   order: z.enum(['asc', 'desc']).optional(),
+  /** Booking ID or prefix, client name, or service name. */
+  q: z.string().trim().max(100).optional(),
 });
 export type ListBookingsQuery = z.infer<typeof listBookingsQuerySchema>;
 

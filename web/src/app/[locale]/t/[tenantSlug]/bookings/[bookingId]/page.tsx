@@ -27,6 +27,7 @@ import {
 import { OrderPicker } from '../../OrderPicker';
 import { QuoteForm } from '../../QuoteForm';
 import { SlotPicker } from '../../SlotPicker';
+import { BookingReference } from './BookingReference';
 import { ConfirmationShare } from './ConfirmationShare';
 
 const ORDER_DAYS = 14;
@@ -133,6 +134,7 @@ export default async function BookingPage({
                             currency: booking.currency,
                           }),
                   },
+                  { label: t('bookingId'), value: booking.id },
                 ],
               }}
             />
@@ -184,6 +186,12 @@ export default async function BookingPage({
           </div>
         </div>
         <dl className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-6 gap-y-5 [&_dd]:[overflow-wrap:anywhere] [&_dt]:mb-1 [&_dt]:text-caption [&_dt]:font-medium [&_dt]:uppercase [&_dt]:text-ink-muted">
+          <div className="col-span-full">
+            <dt>{t('bookingId')}</dt>
+            <dd>
+              <BookingReference id={booking.id} />
+            </dd>
+          </div>
           <div>
             <dt>{t('service')}</dt>
             <dd>{booking.service.name}</dd>

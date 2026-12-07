@@ -393,6 +393,7 @@ export const api = {
         resourceId?: string;
         clientId?: string;
         order?: 'asc' | 'desc';
+        q?: string;
       } = {},
     ) =>
       apiRequest<Api.BookingResponse[]>(`${tenant(slug)}/bookings`, { query }),

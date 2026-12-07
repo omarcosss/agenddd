@@ -195,6 +195,52 @@ describe('Availability and bookings (RF04, RF05, RF06, RF08)', () => {
   });
 
   describe('listing', () => {
+    it('searches by ID, client and service and respects access and filters', async () => {
+      const customer = await signUp(test, { name: 'Renata Search' });
+      const other = await signUp(test, { name: 'Another Customer' });
+      const customerApi = test.api(customer.accessToken);
+      const otherApi = test.api(other.accessToken);
+      const day = freshDay();
+      const booking = (await book(customerApi, at(day, '10:00')).expect(201))
+        .body as BookingResponse;
+      await book(otherApi, at(day, '11:00')).expect(201);
+      await customerApi
+        .post(`${salon.path}/bookings/${booking.id}/cancel`)
+        .expect(200);
+
+      const find = async (
+        q: string,
+        api = asOwner(),
+        filters: Record<string, string> = {},
+        path = salon.path,
+      ) => {
+        const query = new URLSearchParams({ q, ...filters });
+        const response = await api.get(`${path}/bookings?${query}`).expect(200);
+        return (response.body as BookingResponse[]).map(({ id }) => id);
+      };
+
+      expect(await find(booking.id.toUpperCase())).toEqual([booking.id]);
+      expect(await find(booking.id.slice(0, 8))).toEqual([booking.id]);
+      expect(await find('renata search')).toEqual([booking.id]);
+      expect(await find(booking.service.name, customerApi)).toEqual([
+        booking.id,
+      ]);
+      expect(await find(booking.id, otherApi)).toEqual([]);
+      expect(
+        await find(booking.id, asOwner(), { status: 'confirmed' }),
+      ).toEqual([]);
+      expect(await find('%')).toEqual([]);
+      const otherTenant = await createTenant(test, 'search-other-tenant');
+      expect(
+        await find(
+          booking.id,
+          test.api(otherTenant.owner.accessToken),
+          {},
+          otherTenant.path,
+        ),
+      ).toEqual([]);
+    });
+
     it('filters by client, newest first when asked, never past what the caller sees', async () => {
       const one = await signUp(test, { name: 'Lia Listing' });
       const other = await signUp(test, { name: 'Otto Other' });

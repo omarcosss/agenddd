@@ -13,17 +13,19 @@ import {
   Popover,
   TextField,
 } from 'react-aria-components';
-import { SelectField } from '@/components/form/Field';
+import { Field, SelectField } from '@/components/form/Field';
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/cx';
 import { fieldFrameStyles, inputStyles } from '@/components/ui/styles';
 import { useRouter } from '@/i18n/navigation';
 import {
   DEFAULT_FILTERS,
+  BOOKING_SEARCH_MAX_LENGTH,
   filterQuery,
   PERIODS,
   STATUSES,
   type BookingFilterValues,
+  withBookingSearch,
 } from '@/lib/booking/filters';
 import { contactOf, labelOf, matches, type Client } from '@/lib/clients';
 import { validDate } from '@/lib/time';
@@ -67,6 +69,35 @@ export function BookingFilters({
       aria-busy={pending}
       className="flex flex-col items-start gap-3"
     >
+      <form
+        className="flex w-full max-w-144 items-end gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const input = new FormData(event.currentTarget).get('q');
+          apply(
+            withBookingSearch(filters, typeof input === 'string' ? input : ''),
+          );
+        }}
+      >
+        <Field
+          name="q"
+          type="search"
+          label={t('searchTitle')}
+          placeholder={t('searchPlaceholder')}
+          maxLength={BOOKING_SEARCH_MAX_LENGTH}
+          autoComplete="off"
+          defaultValue={filters.q}
+          className="flex-1"
+        />
+        <Button
+          type="submit"
+          variant="secondary"
+          iconStart="search"
+          isPending={pending}
+        >
+          {t('search')}
+        </Button>
+      </form>
       <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
         <SelectField
           name="period"

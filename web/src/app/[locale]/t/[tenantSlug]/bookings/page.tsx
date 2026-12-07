@@ -14,7 +14,7 @@ const LIST_LIMIT = 500;
 
 interface BookingsPageProps {
   params: Promise<{ tenantSlug: string }>;
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function BookingsPage({
@@ -46,6 +46,7 @@ export default async function BookingsPage({
     status: filters.status === 'all' ? undefined : filters.status,
     resourceId: filters.resource || undefined,
     clientId: filters.client || undefined,
+    q: filters.q || undefined,
   });
   const filtered = filterQuery(filters) !== '';
 

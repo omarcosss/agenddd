@@ -4,6 +4,7 @@ import {
   filterQuery,
   periodQuery,
   readFilters,
+  withBookingSearch,
 } from './filters';
 
 const ZONE = 'America/Sao_Paulo';
@@ -23,6 +24,24 @@ describe('booking filters', () => {
       from: '2026-12-04T03:00:00.000Z',
       to: '2026-12-05T03:00:00.000Z',
     });
+  });
+
+  it('searches all dates and statuses by default and composes with explicit filters', () => {
+    const search = withBookingSearch(DEFAULT_FILTERS, '  a2b4  ');
+    expect(search).toMatchObject({ q: 'a2b4', period: 'all', status: 'all' });
+    expect(filterQuery(search)).toBe('q=a2b4');
+    expect(readFilters({ q: 'a2b4' })).toEqual(search);
+
+    const narrowed = readFilters({
+      q: 'a2b4',
+      period: 'upcoming',
+      status: 'confirmed',
+    });
+    expect(filterQuery(narrowed)).toBe(
+      'q=a2b4&period=upcoming&status=confirmed',
+    );
+    expect(withBookingSearch(search, '')).toEqual(DEFAULT_FILTERS);
+    expect(readFilters({ q: ['a2b4', 'c3d5'] })).toEqual(DEFAULT_FILTERS);
   });
 
   it('includes the last day of a custom range', () => {
