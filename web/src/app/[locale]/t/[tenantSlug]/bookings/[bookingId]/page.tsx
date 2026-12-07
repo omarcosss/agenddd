@@ -30,6 +30,7 @@ import { SlotPicker } from '../../SlotPicker';
 import { BookingReference } from './BookingReference';
 import { BookingConfirmation } from '../../BookingConfirmation';
 import { QuoteImages } from '../../QuoteImages';
+import { ReferenceImages } from '../../ReferenceImages';
 
 const ORDER_DAYS = 14;
 
@@ -252,6 +253,7 @@ export default async function BookingPage({
           ) : null}
         </dl>
       </section>
+      <ReferenceImages slug={tenant.slug} booking={booking} />
 
       <QuoteImages slug={tenant.slug} booking={booking} />
 

@@ -403,11 +403,25 @@ export const api = {
       apiRequest<Api.BookingResponse[]>(`${tenant(slug)}/bookings`, { query }),
     get: (slug: string, id: string) =>
       apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/${id}`),
-    create: (slug: string, body: Json<Api.CreateBookingDto>) =>
-      apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings`, {
+    create: (
+      slug: string,
+      body: Json<Api.CreateBookingDto>,
+      images: File[] = [],
+    ) => {
+      if (!images.length) {
+        return apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings`, {
+          method: 'POST',
+          body,
+        });
+      }
+      const form = new FormData();
+      form.set('booking', JSON.stringify(body));
+      for (const image of images) form.append('images', image);
+      return apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings`, {
         method: 'POST',
-        body,
-      }),
+        body: form,
+      });
+    },
     createQuoteDraft: (slug: string, body: Json<Api.CreateQuoteDraftDto>) =>
       apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/quote-drafts`, {
         method: 'POST',

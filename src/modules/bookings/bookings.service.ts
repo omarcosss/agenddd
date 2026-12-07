@@ -40,7 +40,11 @@ import type {
   RescheduleBookingDto,
   SendQuoteDto,
 } from './bookings.schemas.js';
-import { compressQuoteImage, MAX_QUOTE_IMAGES } from './quote-images.js';
+import {
+  compressQuoteImage,
+  MAX_QUOTE_IMAGE_BYTES,
+  MAX_QUOTE_IMAGES,
+} from './quote-images.js';
 
 /** SQLSTATE of a violated exclusion constraint: `booking_no_overlap`. */
 const EXCLUSION_VIOLATION = '23P01';
@@ -147,12 +151,23 @@ export class BookingsService {
       quoteDraft = false,
       draftPriceCents,
     }: { quoteDraft?: boolean; draftPriceCents?: number } = {},
+    uploads: Buffer[] = [],
   ): Promise<BookingResponse> {
     const { tenant } = context;
     const staff = isStaff(context);
     if (quoteDraft && !staff) throw AppError.forbidden('booking.staffOnly');
     if (quoteDraft && !input.clientId)
       throw AppError.unprocessable('booking.clientNotFound');
+    if (uploads.length > MAX_QUOTE_IMAGES) {
+      throw AppError.unprocessable('booking.referenceImageLimit');
+    }
+    const referenceImages: Buffer[] = [];
+    for (const upload of uploads) {
+      if (upload.length > MAX_QUOTE_IMAGE_BYTES) {
+        throw AppError.unprocessable('booking.invalidQuoteImage');
+      }
+      referenceImages.push(await compressQuoteImage(upload));
+    }
     const clientId = staff
       ? (input.clientId ?? context.userId)
       : context.userId;
@@ -175,6 +190,9 @@ export class BookingsService {
       }
 
       const quote = quoteDraft || service.pricingType === 'quote';
+      if (referenceImages.length && !quote) {
+        throw AppError.unprocessable('booking.referenceImagesOnlyForQuotes');
+      }
       const placement = await this.place(manager, context, service, {
         startsAt: input.startsAt,
         resourceId: input.resourceId,
@@ -198,6 +216,7 @@ export class BookingsService {
         currency: service.currency,
         clientNotes: input.clientNotes || null,
         internalNotes: staff ? input.internalNotes || null : null,
+        referenceImages,
       });
       if (!quoteDraft) {
         await this.notify(
@@ -294,6 +313,20 @@ export class BookingsService {
       .setParameter('position', position)
       .getRawOne<{ image: Buffer | null }>();
     if (!row?.image) throw AppError.notFound('booking.quoteImageNotFound');
+    return row.image;
+  }
+
+  async referenceImage(
+    context: TenantContext,
+    id: string,
+    position: number,
+  ): Promise<Buffer> {
+    const row = await this.detailed(this.dataSource.manager, context)
+      .addSelect('"booking"."reference_images"[:position]', 'image')
+      .andWhere('booking.id = :id AND booking.quoteDraft = false', { id })
+      .setParameter('position', position)
+      .getRawOne<{ image: Buffer | null }>();
+    if (!row?.image) throw AppError.notFound('booking.referenceImageNotFound');
     return row.image;
   }
 
@@ -928,6 +961,7 @@ export class BookingsService {
         'booking.clientNotes AS "clientNotes"',
         'booking.internalNotes AS "internalNotes"',
         'cardinality("booking"."quote_images") AS "quoteImageCount"',
+        'cardinality("booking"."reference_images") AS "referenceImageCount"',
         'booking.quoteDraft AS "quoteDraft"',
         'booking.quoteMessage AS "quoteMessage"',
         'booking.quotedAt AS "quotedAt"',
@@ -998,6 +1032,7 @@ interface DetailedRow {
   quoteMessage: string | null;
   quoteDraft: boolean;
   quoteImageCount: number;
+  referenceImageCount: number;
   quotedAt: Date | null;
   quoteExpiresAt: Date | null;
   timezone: string;
@@ -1033,6 +1068,7 @@ function toBookingResponse(row: DetailedRow, staff: boolean): BookingResponse {
     priceCents: row.priceCents,
     currency: row.currency.trim(),
     clientNotes: row.clientNotes,
+    referenceImageCount: row.referenceImageCount ?? 0,
     internalNotes: staff ? row.internalNotes : null,
     quoteDraft: row.quoteDraft ?? false,
     quote:

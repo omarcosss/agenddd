@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { isSignedIn } from '@/lib/auth/session';
 import { AccountMenu } from './AccountMenu';
 import { LocaleSwitcher } from './LocaleSwitcher';
+import { ScrolledHeader } from './ScrolledHeader';
 import { SidebarToggle } from './SidebarShell';
 
 /**
@@ -18,7 +19,7 @@ export async function SiteHeader() {
   const signedIn = await isSignedIn();
 
   return (
-    <header className="sticky top-0 z-20 bg-page/50 backdrop-blur-2xl">
+    <ScrolledHeader>
       <div className="mx-auto flex h-16 max-w-480 items-center gap-4 px-10 max-md:gap-2 max-md:px-4">
         <div className="mr-auto flex items-center gap-3">
           <Link href="/" className="inline-flex shrink-0 rounded-sm">
@@ -97,6 +98,6 @@ export async function SiteHeader() {
           </Suspense>
         )}
       </div>
-    </header>
+    </ScrolledHeader>
   );
 }

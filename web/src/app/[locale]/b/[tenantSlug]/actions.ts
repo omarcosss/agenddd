@@ -60,13 +60,21 @@ async function notReadyTarget(slug: string): Promise<string | null> {
 }
 
 /** Books the pending choice as the signed-in user, and forgets it. */
-async function bookPending(slug: string, pending: PendingBooking) {
-  const booking = await api.bookings.create(slug, {
-    serviceId: pending.serviceId,
-    resourceId: pending.resourceId,
-    startsAt: pending.startsAt,
-    clientNotes: pending.clientNotes,
-  });
+async function bookPending(
+  slug: string,
+  pending: PendingBooking,
+  images: File[] = [],
+) {
+  const booking = await api.bookings.create(
+    slug,
+    {
+      serviceId: pending.serviceId,
+      resourceId: pending.resourceId,
+      startsAt: pending.startsAt,
+      clientNotes: pending.clientNotes,
+    },
+    images,
+  );
   await clearPendingBooking();
   return booking;
 }
@@ -90,7 +98,10 @@ export async function confirmBookingAction(
     if (target) {
       redirect({ href: target, locale });
     }
-    const booking = await bookPending(slug, pending);
+    const images = formData
+      .getAll('images')
+      .filter((item): item is File => item instanceof File && item.size > 0);
+    const booking = await bookPending(slug, pending, images);
     redirect({ href: `/t/${slug}/bookings/${booking.id}`, locale });
   });
 }

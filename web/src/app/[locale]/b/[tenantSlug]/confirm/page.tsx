@@ -93,7 +93,9 @@ export default async function ConfirmPublicBookingPage({
   const me = (await isSignedIn()) ? await getMe() : null;
   const ready = me?.user.profileComplete ?? false;
   const quote = service.pricingType === 'quote';
-  const auto = autoConfirm === '1' && ready && stillFree;
+  // A quote request needs a final, manual submit so the client can attach
+  // reference images after signing in.
+  const auto = autoConfirm === '1' && ready && stillFree && !quote;
   const changeTime = `${base}?${new URLSearchParams({
     serviceId: service.id,
     date: localDate(pending.startsAt, tenant.timezone),
@@ -106,7 +108,28 @@ export default async function ConfirmPublicBookingPage({
       submitIcon="check"
       submitSize="lg"
       fullWidthSubmit
-    />
+    >
+      {quote ? (
+        <fieldset className="flex min-w-0 flex-col gap-2">
+          <legend className="text-label font-medium">
+            {tBookings('referenceImages')}
+          </legend>
+          <label className="flex flex-col gap-2 text-label">
+            <span>{tBookings('addReferenceImages')}</span>
+            <input
+              name="images"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              className="block max-w-full rounded-md border border-line p-2 text-label file:me-3 file:cursor-pointer file:rounded-sm file:border-0 file:bg-card file:px-3 file:py-1.5 file:font-medium file:text-ink"
+            />
+            <span className="text-ink-muted">
+              {tBookings('referenceImagesHint')}
+            </span>
+          </label>
+        </fieldset>
+      ) : null}
+    </ActionForm>
   );
 
   return (

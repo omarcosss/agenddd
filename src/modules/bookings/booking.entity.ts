@@ -80,6 +80,16 @@ export class Booking {
   })
   quoteImages: Buffer[];
 
+  /** Compressed images supplied by the client with a quote request. */
+  @Column({
+    type: 'bytea',
+    array: true,
+    name: 'reference_images',
+    select: false,
+    default: () => "'{}'::bytea[]",
+  })
+  referenceImages: Buffer[];
+
   @Column({ type: 'timestamptz', name: 'quoted_at', nullable: true })
   quotedAt: Date | null;
 

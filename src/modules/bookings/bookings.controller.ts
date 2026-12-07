@@ -22,7 +22,7 @@ import {
 } from '../tenants/tenant-context.js';
 import {
   cancelBookingSchema,
-  createBookingSchema,
+  createBookingBodySchema,
   createQuoteDraftSchema,
   declineSchema,
   listBookingsQuerySchema,
@@ -71,17 +71,34 @@ export class BookingsController {
   }
 
   @Post()
+  @UseInterceptors(
+    FilesInterceptor('images', MAX_QUOTE_IMAGES, {
+      limits: {
+        fileSize: MAX_QUOTE_IMAGE_BYTES,
+        fieldSize: 8 * 1024,
+        fields: 1,
+        files: MAX_QUOTE_IMAGES,
+        parts: MAX_QUOTE_IMAGES + 2,
+      },
+    }),
+  )
   @TenantAccess('view')
   @ApiOperation({
     summary: 'Book a slot, place an order or ask for a quote (RF06, RF20)',
     description:
-      'The service decides: a slot needs `resourceId` and a free start; an order needs a pickup time from `GET order-dates`; a service on a quote becomes a request (`quote_requested`) that holds nothing. Answers 409 `booking.slotUnavailable` or `booking.dayFull` when the slot or the day was taken meanwhile. A signed-in user who is not a member becomes a client of the tenant.',
+      'The service decides: a slot needs `resourceId` and a free start; an order needs a pickup time from `GET order-dates`; a service on a quote becomes a request (`quote_requested`) that holds nothing. Quote requests may be sent as multipart with a `booking` JSON field and up to three `images` fields as client references. Answers 409 `booking.slotUnavailable` or `booking.dayFull` when the slot or the day was taken meanwhile. A signed-in user who is not a member becomes a client of the tenant.',
   })
   create(
     @CurrentTenant() context: TenantContext,
-    @Body({ schema: createBookingSchema }) body: CreateBookingDto,
+    @Body({ schema: createBookingBodySchema }) body: CreateBookingDto,
+    @UploadedFiles() files: { buffer: Buffer }[] | undefined,
   ): Promise<BookingResponse> {
-    return this.bookingsService.create(context, body);
+    return this.bookingsService.create(
+      context,
+      body,
+      {},
+      files?.map((file) => file.buffer),
+    );
   }
 
   @Post(':bookingId/reschedule')
@@ -140,6 +157,26 @@ export class BookingsController {
     @Param('position', { schema: quoteImageIndex }) position: number,
   ): Promise<StreamableFile> {
     const image = await this.bookingsService.quoteImage(
+      context,
+      bookingId,
+      position,
+    );
+    return new StreamableFile(image, {
+      type: 'image/webp',
+      length: image.length,
+    });
+  }
+
+  @Get(':bookingId/reference-images/:position')
+  @TenantAccess('view')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async referenceImage(
+    @CurrentTenant() context: TenantContext,
+    @Param('bookingId', { schema: idSchema }) bookingId: string,
+    @Param('position', { schema: quoteImageIndex }) position: number,
+  ): Promise<StreamableFile> {
+    const image = await this.bookingsService.referenceImage(
       context,
       bookingId,
       position,

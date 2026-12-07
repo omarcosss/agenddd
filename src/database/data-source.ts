@@ -27,6 +27,7 @@ import { PublicPage1790000008000 } from './migrations/1790000008000-public-page.
 import { MembershipHidden1790000009000 } from './migrations/1790000009000-membership-hidden.js';
 import { BookingCancellationDetails1790000010000 } from './migrations/1790000010000-booking-cancellation-details.js';
 import { PrivateQuoteDrafts1790000012000 } from './migrations/1790000012000-private-quote-drafts.js';
+import { ClientQuoteReferenceImages1790000013000 } from './migrations/1790000013000-client-quote-reference-images.js';
 import { QuoteImages1790000011000 } from './migrations/1790000011000-quote-images.js';
 import { NotificationRouting1790000006000 } from './migrations/1790000006000-notification-routing.js';
 import { PhoneSignIn1790000002000 } from './migrations/1790000002000-phone-sign-in.js';
@@ -64,6 +65,7 @@ export const migrations = [
   BookingCancellationDetails1790000010000,
   QuoteImages1790000011000,
   PrivateQuoteDrafts1790000012000,
+  ClientQuoteReferenceImages1790000013000,
 ];
 
 /**

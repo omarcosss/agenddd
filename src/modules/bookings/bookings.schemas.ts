@@ -36,6 +36,23 @@ export const createBookingSchema = z.object({
 });
 export type CreateBookingDto = z.infer<typeof createBookingSchema>;
 
+/** Multipart clients send the normal booking body as a `booking` text field. */
+export const createBookingBodySchema = z.preprocess((body) => {
+  if (
+    body &&
+    typeof body === 'object' &&
+    'booking' in body &&
+    typeof body.booking === 'string'
+  ) {
+    try {
+      return JSON.parse(body.booking) as unknown;
+    } catch {
+      return undefined;
+    }
+  }
+  return body;
+}, createBookingSchema);
+
 const quotePriceSchema = z.number().int().min(0).max(100_000_000);
 
 export const createQuoteDraftSchema = createBookingSchema.extend({
@@ -135,6 +152,8 @@ export interface BookingResponse {
   priceCents: number | null;
   currency: string;
   clientNotes: string | null;
+  /** Client supplied images to help the business understand a quote request. */
+  referenceImageCount: number;
   /** Shown to the staff only; `null` for everyone else. */
   internalNotes: string | null;
   /** The staff's answer to a quote request, once sent. */
