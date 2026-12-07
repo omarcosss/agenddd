@@ -1,4 +1,5 @@
-import { getTranslations } from 'next-intl/server';
+import { timeZoneLabel } from '@/lib/time-zone-labels';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -36,7 +37,9 @@ export default async function BusinessHoursPage({
     <>
       <PageHeader
         title={t('title')}
-        description={t('intro', { timezone: tenant.timezone })}
+        description={t('intro', {
+          timezone: timeZoneLabel(tenant.timezone, await getLocale()),
+        })}
         eyebrow={
           <Breadcrumbs
             items={[

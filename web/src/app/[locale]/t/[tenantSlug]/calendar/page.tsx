@@ -1,3 +1,4 @@
+import { timeZoneLabel } from '@/lib/time-zone-labels';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Calendar } from '@/components/ui/Calendar';
@@ -271,10 +272,7 @@ export default async function CalendarPage({
   const nowMinutes = dates.includes(today)
     ? zonedDayMinutes(new Date(), zone).minutes
     : null;
-  const zoneName =
-    new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: 'short' })
-      .formatToParts(new Date())
-      .find((part) => part.type === 'timeZoneName')?.value ?? zone;
+  const zoneName = timeZoneLabel(zone, locale);
   const hourLabels = Array.from({ length: toHour - fromHour }, (_, index) =>
     format.dateTime(new Date(Date.UTC(2000, 0, 1, fromHour + index)), {
       timeStyle: 'short',

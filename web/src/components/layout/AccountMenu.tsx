@@ -207,24 +207,6 @@ async function ProfilePanel({ user }: { user: User }) {
             })),
           ]}
         />
-        <SelectField
-          name="timezone"
-          label={t('timezone')}
-          hint={t('timezoneHint')}
-          defaultValue={user.timezone ?? ''}
-          options={[
-            { value: '', label: t('timezoneDefault') },
-            ...[
-              ...new Set([
-                ...Intl.supportedValuesOf('timeZone'),
-                ...(user.timezone ? [user.timezone] : []),
-              ]),
-            ].map((zone) => ({
-              value: zone,
-              label: zone.replaceAll('_', ' '),
-            })),
-          ]}
-        />
       </ActionForm>
     </>
   );

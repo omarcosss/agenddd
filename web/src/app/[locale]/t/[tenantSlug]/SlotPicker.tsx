@@ -1,4 +1,5 @@
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { timeZoneLabel, timeZoneOffset } from '@/lib/time-zone-labels';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ActionForm } from '@/components/form/ActionForm';
@@ -40,6 +41,7 @@ export async function SlotPicker({
 }: SlotPickerProps) {
   const t = await getTranslations('bookings');
   const format = await getFormatter();
+  const locale = await getLocale();
   const resources = availability.resources.filter(
     (resource) => resource.slots.length > 0,
   );
@@ -52,17 +54,32 @@ export async function SlotPicker({
     );
   }
 
+  const commonZone = resources.every(
+    (resource) => resource.timezone === resources[0]?.timezone,
+  )
+    ? resources[0]?.timezone
+    : undefined;
   const sections = resources.map((resource) => {
-    const options = resource.slots.map((slot) => ({
-      value: `${resource.resourceId}|${slot.startsAt}`,
-      label: format.dateTime(new Date(slot.startsAt), {
+    const offsets = resource.slots.map((slot) =>
+      timeZoneOffset(resource.timezone, new Date(slot.startsAt)),
+    );
+    const distinguishOffsets = new Set(offsets).size > 1;
+    const options = resource.slots.map((slot, index) => {
+      const time = format.dateTime(new Date(slot.startsAt), {
         timeStyle: 'short',
         timeZone: resource.timezone,
-      }),
-      part: dayPart(slot.startsAt, resource.timezone),
-    }));
+      });
+      return {
+        value: `${resource.resourceId}|${slot.startsAt}`,
+        label: distinguishOffsets ? `${time} · ${offsets[index]}` : time,
+        part: dayPart(slot.startsAt, resource.timezone),
+      };
+    });
+    const title = t('slotsFor', { resource: resource.resourceName });
     return {
-      title: t('slotsFor', { resource: resource.resourceName }),
+      title: commonZone
+        ? title
+        : `${title} · ${timeZoneLabel(resource.timezone, locale)}`,
       parts:
         options.length > GROUP_AFTER
           ? DAY_PARTS.map((part) => ({
@@ -82,7 +99,11 @@ export async function SlotPicker({
     >
       <TimeSlots
         name="slot"
-        label={t('slotsTitle')}
+        label={
+          commonZone
+            ? `${t('slotsTitle')} · ${timeZoneLabel(commonZone, locale)}`
+            : t('slotsTitle')
+        }
         sections={sections}
         collapsible
       />

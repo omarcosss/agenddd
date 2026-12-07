@@ -100,6 +100,23 @@ describe('Establishment hours and order dates (RF04, RF16, RF19)', () => {
   });
   afterAll(() => test.close());
 
+  it('preserves a resource time zone override and allows clearing it', async () => {
+    const created = await asOwner()
+      .post(`${clinic.path}/resources`, { type: 'sala', name: 'Fuso herdado' })
+      .expect(201);
+    const resource = created.body as ResourceResponse;
+    expect(resource.timezone).toBeNull();
+
+    const path = `${clinic.path}/resources/${resource.id}`;
+    await asOwner().patch(path, { timezone: 'Brazil/Acre' }).expect(200);
+    expect((await asOwner().get(path).expect(200)).body.timezone).toBe(
+      'Brazil/Acre',
+    );
+
+    await asOwner().patch(path, { timezone: null }).expect(200);
+    expect((await asOwner().get(path).expect(200)).body.timezone).toBeNull();
+  });
+
   describe('business hours', () => {
     it('stores several windows per day and refuses overlaps', async () => {
       const hours = (

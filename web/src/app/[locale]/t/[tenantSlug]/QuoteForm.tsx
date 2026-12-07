@@ -1,6 +1,7 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { Field, TextAreaField } from '@/components/form/Field';
+import { timeZoneLabel } from '@/lib/time-zone-labels';
 import type { BookingResponse } from '@/lib/api';
 import { declineRequestAction, sendQuoteAction } from './actions';
 
@@ -51,7 +52,7 @@ export async function QuoteForm({
           name="startsAt"
           type="datetime-local"
           label={t('newDate')}
-          hint={t('newDateHint')}
+          hint={`${t('newDateHint')} ${timeZoneLabel(booking.timezone, await getLocale())}.`}
         />
         <Field
           name="validityDays"

@@ -9,6 +9,7 @@ export const dashboardSummaryQuerySchema = z.object({
   date: localDateSchema.optional(),
   /** `false` answers with the numbers alone, at once. */
   narrative: booleanQuery.default(true),
+  week: booleanQuery.optional(),
 });
 export type DashboardSummaryQuery = z.infer<typeof dashboardSummaryQuerySchema>;
 
@@ -25,8 +26,17 @@ export interface ResourceDayResponse {
   bookings: number;
   /** Share of the open time that is booked, 0 to 100. */
   occupancyPercent: number;
+  bookedMinutes: number;
+  scheduledMinutes: number;
   /** Open time with no booking, in order. */
   freeWindows: FreeWindowResponse[];
+}
+
+export interface DashboardPlanningDay {
+  date: string;
+  bookedMinutes: number;
+  scheduledMinutes: number;
+  ordersDue: number;
 }
 
 export interface DashboardStats {
@@ -37,6 +47,10 @@ export interface DashboardStats {
   ordersDue: number;
   /** Requests and quotes still waiting on an answer, whatever their day (RF11). */
   pendingQuotes: number;
+  quotesToPrice: number;
+  bookedMinutes: number;
+  scheduledMinutes: number;
+  week?: DashboardPlanningDay[];
   occupancyPercent: number;
   resources: ResourceDayResponse[];
 }

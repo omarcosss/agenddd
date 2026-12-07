@@ -3,6 +3,7 @@ import { DateTime } from '@/components/DateTime';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
+import { Accordion, AccordionItem } from '@/components/ui/Accordion';
 import { Alert } from '@/components/ui/Alert';
 import { BookingCard, DateTile } from '@/components/ui/BookingCard';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -109,7 +110,11 @@ export async function ClientHome({ tenant }: { tenant: TenantResponse }) {
                   {next.service.name}
                 </p>
                 <p className="text-ink-muted">
-                  <DateTime value={next.startsAt} timeZone={next.timezone} />
+                  <DateTime
+                    value={next.startsAt}
+                    timeZone={next.timezone}
+                    showTimeZone
+                  />
                 </p>
                 <p className="flex flex-wrap items-center gap-x-4 text-label text-ink-muted">
                   <span className="inline-flex items-center gap-1.5">
@@ -164,18 +169,15 @@ export async function ClientHome({ tenant }: { tenant: TenantResponse }) {
       ) : null}
 
       {history.length > 0 ? (
-        <details className="group" data-history>
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-title font-semibold [&::-webkit-details-marker]:hidden">
-            {t('history')}
-            <Icon
-              name="chevron-down"
-              className="transition-transform group-open:rotate-180"
-            />
-          </summary>
-          <div className="mt-4">
+        <Accordion>
+          <AccordionItem
+            id="booking-history"
+            title={t('history')}
+            dataAttributes={{ 'data-history': '' }}
+          >
             <BookingsList slug={tenant.slug} bookings={history} />
-          </div>
-        </details>
+          </AccordionItem>
+        </Accordion>
       ) : null}
     </>
   );

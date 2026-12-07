@@ -22,6 +22,9 @@ const stats: DashboardStats = {
   cancellations: 1,
   ordersDue: 0,
   pendingQuotes: 0,
+  quotesToPrice: 0,
+  bookedMinutes: 120,
+  scheduledMinutes: 240,
   occupancyPercent: 50,
   resources: [
     {
@@ -29,6 +32,8 @@ const stats: DashboardStats = {
       resourceName: 'Ana',
       bookings: 4,
       occupancyPercent: 50,
+      bookedMinutes: 120,
+      scheduledMinutes: 240,
       freeWindows: [
         {
           startsAt: '2026-11-16T15:00:00.000Z',

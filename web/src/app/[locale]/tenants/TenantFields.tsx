@@ -5,6 +5,7 @@ import {
   SelectField,
   TextAreaField,
 } from '@/components/form/Field';
+import { TimeZoneField } from '@/components/form/TimeZoneField';
 import { routing } from '@/i18n/routing';
 import type { TenantResponse, ToneOfVoice } from '@/lib/api';
 
@@ -40,15 +41,13 @@ function withCurrent(list: string[], ...wanted: string[]): string[] {
 type TenantProps = { tenant?: TenantResponse };
 
 /** Name, place and language: what identifies the business. */
-export async function TenantBasicsFields({ tenant }: TenantProps) {
+export async function TenantBasicsFields({
+  tenant,
+  suggestDevice,
+}: TenantProps & { suggestDevice?: boolean }) {
   const t = await getTranslations('tenant');
   const tCommon = await getTranslations('common');
   const locale = await getLocale();
-  const timeZones = withCurrent(
-    Intl.supportedValuesOf('timeZone'),
-    tenant?.timezone ?? 'America/Sao_Paulo',
-    'UTC',
-  ).map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') }));
   const names = new Intl.DisplayNames(locale, { type: 'currency' });
   const currencies = withCurrent(COMMON_CURRENCIES, tenant?.currency ?? 'BRL')
     .map((code) => ({
@@ -65,13 +64,10 @@ export async function TenantBasicsFields({ tenant }: TenantProps) {
         required
         minLength={2}
       />
-      <SelectField
-        name="timezone"
-        label={t('timezone')}
-        tip={t('timezoneHint')}
-        defaultValue={tenant?.timezone ?? 'America/Sao_Paulo'}
-        options={timeZones}
-        required
+      <TimeZoneField
+        defaultValue={tenant?.timezone}
+        suggestDevice={suggestDevice}
+        hint={t(tenant ? 'timezoneChangeHint' : 'timezoneHint')}
       />
       <SelectField
         name="currency"
@@ -191,16 +187,16 @@ export async function TenantMessagingFields({ tenant }: TenantProps) {
 }
 
 /** Every group in one form: for creating a business. */
-export async function TenantFields({ tenant }: TenantProps) {
+export async function NewTenantFields() {
   const t = await getTranslations('tenant');
   return (
     <>
-      <TenantBasicsFields tenant={tenant} />
-      <TenantRulesFields tenant={tenant} />
-      <TenantOrderFields tenant={tenant} />
+      <TenantBasicsFields suggestDevice />
+      <TenantRulesFields />
+      <TenantOrderFields />
       <fieldset className="flex flex-col gap-5 border-t border-line pt-6 [&>legend]:float-left [&>legend]:w-full [&>legend]:text-title [&>legend]:font-semibold [&>legend+*]:clear-both">
         <legend>{t('messagesLegend')}</legend>
-        <TenantMessagingFields tenant={tenant} />
+        <TenantMessagingFields />
       </fieldset>
     </>
   );

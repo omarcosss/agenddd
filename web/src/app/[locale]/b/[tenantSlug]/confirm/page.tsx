@@ -136,6 +136,7 @@ export default async function ConfirmPublicBookingPage({
           >
             <DateTime
               value={pending.startsAt}
+              showTimeZone
               timeZone={resource?.timezone ?? tenant.timezone}
             />
           </DescriptionItem>

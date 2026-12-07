@@ -119,13 +119,17 @@ export const api = {
   },
   dashboard: {
     /** `narrative: false` answers at once, with the figures alone. */
-    summary: (slug: string, query: { date?: string; narrative?: boolean }) =>
+    summary: (
+      slug: string,
+      query: { date?: string; narrative?: boolean; week?: boolean },
+    ) =>
       apiRequest<Api.DashboardSummaryResponse>(
         `${tenant(slug)}/dashboard/summary`,
         {
           query: {
             date: query.date,
             narrative: query.narrative === false ? 'false' : undefined,
+            week: query.week ? 'true' : undefined,
           },
         },
       ),

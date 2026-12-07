@@ -1,6 +1,6 @@
 import { CACHE_MANAGER, type Cache } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
-import { DataSource, In } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { tenantScope } from '../../common/tenancy/tenant-scope.js';
 import {
   addDays,
@@ -64,7 +64,7 @@ export class DashboardService {
   ): Promise<DashboardSummaryResponse> {
     const { tenant } = context;
     const date = query.date ?? localDateOf(now.getTime(), tenant.timezone);
-    const stats = await this.stats(tenant, date, now);
+    const stats = await this.stats(tenant, date, now, query.week);
     return {
       date,
       timezone: tenant.timezone,
@@ -100,78 +100,121 @@ export class DashboardService {
     tenant: Tenant,
     date: LocalDate,
     now: Date,
+    includeWeek = false,
   ): Promise<DashboardStats> {
     const { manager } = this.dataSource;
-    const day = {
-      start: zonedTimeToInstant(date, 0, tenant.timezone),
-      end: zonedTimeToInstant(addDays(date, 1), 0, tenant.timezone),
-    };
+    const days = includeWeek ? 7 : 1;
+    const midnight = (day: LocalDate) =>
+      zonedTimeToInstant(day, 0, tenant.timezone);
+    const bookingDay =
+      "to_char(timezone(:timezone, booking.startsAt), 'YYYY-MM-DD')";
+    const [counts, quotes, resources] = await Promise.all([
+      manager
+        .createQueryBuilder(Booking, 'booking')
+        .select(bookingDay, 'date')
+        .addSelect('booking.resourceId', 'resourceId')
+        .addSelect('booking.status', 'status')
+        .addSelect('booking.mode', 'mode')
+        .addSelect('COUNT(*)', 'count')
+        .where('booking.tenantId = :tenantId', { tenantId: tenant.id })
+        .andWhere('booking.startsAt >= :start AND booking.startsAt < :end', {
+          start: new Date(midnight(date)),
+          end: new Date(midnight(addDays(date, days))),
+        })
+        .andWhere("booking.status IN ('confirmed', 'cancelled')")
+        .setParameter('timezone', tenant.timezone)
+        .groupBy(bookingDay)
+        .addGroupBy('booking.resourceId')
+        .addGroupBy('booking.status')
+        .addGroupBy('booking.mode')
+        .getRawMany<{
+          date: LocalDate;
+          resourceId: string | null;
+          status: string;
+          mode: string;
+          count: string;
+        }>(),
+      manager
+        .createQueryBuilder(Booking, 'booking')
+        .select('booking.status', 'status')
+        .addSelect('COUNT(*)', 'count')
+        .where('booking.tenantId = :tenantId', { tenantId: tenant.id })
+        .andWhere("booking.status IN ('quote_requested', 'quote_sent')")
+        .groupBy('booking.status')
+        .getRawMany<{ status: string; count: string }>(),
+      tenantScope(manager, Resource, tenant.id).find({
+        where: { active: true },
+        order: { name: 'ASC' },
+      }),
+    ]);
 
-    const counts = await manager
-      .createQueryBuilder(Booking, 'booking')
-      .select('booking.resourceId', 'resourceId')
-      .addSelect('booking.status', 'status')
-      .addSelect('booking.mode', 'mode')
-      .addSelect('COUNT(*)', 'count')
-      .where('booking.tenantId = :tenantId', { tenantId: tenant.id })
-      .andWhere('booking.startsAt >= :start AND booking.startsAt < :end', {
-        start: new Date(day.start),
-        end: new Date(day.end),
-      })
-      .groupBy('booking.resourceId')
-      .addGroupBy('booking.status')
-      .addGroupBy('booking.mode')
-      .getRawMany<{
-        resourceId: string | null;
-        status: string;
-        mode: string;
-        count: string;
-      }>();
     const countOf = (
+      day: LocalDate,
       status: string,
       filter: { resourceId?: string; mode?: string } = {},
     ) =>
       counts
         .filter(
           (row) =>
+            row.date === day &&
             row.status === status &&
             (filter.resourceId === undefined ||
               row.resourceId === filter.resourceId) &&
             (filter.mode === undefined || row.mode === filter.mode),
         )
         .reduce((total, row) => total + Number(row.count), 0);
-    const pendingQuotes = await tenantScope(manager, Booking, tenant.id).count({
-      status: In(['quote_requested', 'quote_sent']),
-    });
 
-    const resources = await tenantScope(manager, Resource, tenant.id).find({
-      where: { active: true },
-      order: { name: 'ASC' },
-    });
-    const days: ResourceDay[] = [];
+    const resourceDays: ResourceDay[] = [];
     for (const resource of resources) {
-      // A resource may keep its hours in another zone: load a day on each side, then clip.
+      // Load the range once per resource, with room for different time zones.
       const input = await this.availabilityService.buildInput(
         manager,
         tenant,
         resource,
         { durationMinutes: 1 },
-        { from: addDays(date, -1), days: 3, now, clientRules: false },
+        { from: addDays(date, -2), days: days + 4, now, clientRules: false },
       );
-      days.push({
+      resourceDays.push({
         resourceId: resource.id,
         resourceName: resource.name,
-        bookings: countOf('confirmed', { resourceId: resource.id }),
+        bookings: countOf(date, 'confirmed', {
+          resourceId: resource.id,
+          mode: 'slot',
+        }),
         open: openWindows(input),
         busy: input.busy,
       });
     }
-    return computeStats(day, days, {
-      confirmed: countOf('confirmed'),
-      cancellations: countOf('cancelled'),
-      ordersDue: countOf('confirmed', { mode: 'order' }),
-      pendingQuotes,
-    });
+
+    const pendingQuotes = quotes.reduce(
+      (total, row) => total + Number(row.count),
+      0,
+    );
+    const quotesToPrice = Number(
+      quotes.find((row) => row.status === 'quote_requested')?.count ?? 0,
+    );
+    const forDay = (day: LocalDate) =>
+      computeStats(
+        { start: midnight(day), end: midnight(addDays(day, 1)) },
+        resourceDays,
+        {
+          confirmed: countOf(day, 'confirmed'),
+          cancellations: countOf(day, 'cancelled'),
+          ordersDue: countOf(day, 'confirmed', { mode: 'order' }),
+          pendingQuotes,
+          quotesToPrice,
+        },
+      );
+    const stats = forDay(date);
+    if (includeWeek) {
+      stats.week = Array.from({ length: days }, (_, index) => {
+        const day = addDays(date, index);
+        const { bookedMinutes, scheduledMinutes, ordersDue } =
+          index === 0 ? stats : forDay(day);
+        return { date: day, bookedMinutes, scheduledMinutes, ordersDue };
+      });
+    }
+    return stats;
   }
 
   /** The cached text, or a new one. `null` whenever there is no text worth showing. */

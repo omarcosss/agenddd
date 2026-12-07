@@ -31,7 +31,7 @@
     }
   },
   "unrecognized_keys": "{path} tem campos que não são aceitos.",
-  "timezone": "{path} deve ser um fuso horário IANA válido, como America/Sao_Paulo.",
+  "timezone": "Escolha um fuso horário válido.",
   "currency": "{path} deve ser um código de moeda ISO 4217 válido, como BRL.",
   "locale": "{path} deve ser um dos idiomas suportados.",
   "localDate": "{path} deve ser uma data no formato AAAA-MM-DD.",

@@ -1,4 +1,5 @@
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { timeZoneLabel } from '@/lib/time-zone-labels';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ActionForm } from '@/components/form/ActionForm';
@@ -52,7 +53,7 @@ export async function OrderPicker({
         <TimeSlots
           name="slot"
           collapsible
-          label={t('pickupTitle')}
+          label={`${t('pickupTitle')} · ${timeZoneLabel(dates.timezone, await getLocale())}`}
           sections={open.map((day) => ({
             title:
               day.remaining === null

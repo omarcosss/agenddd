@@ -4,7 +4,7 @@ import { Field } from '@/components/form/Field';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { createTenantAction } from '../actions';
-import { TenantFields } from '../TenantFields';
+import { NewTenantFields } from '../TenantFields';
 
 export default async function NewTenantPage() {
   const t = await getTranslations('tenant');
@@ -41,7 +41,7 @@ export default async function NewTenantPage() {
             minLength={3}
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
           />
-          <TenantFields />
+          <NewTenantFields />
         </ActionForm>
       </div>
     </div>

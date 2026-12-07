@@ -43,7 +43,13 @@ describe('computeStats', () => {
       },
     ],
     // Two slots and one order without a resource.
-    { confirmed: 3, cancellations: 3, ordersDue: 1, pendingQuotes: 2 },
+    {
+      confirmed: 3,
+      cancellations: 3,
+      ordersDue: 1,
+      pendingQuotes: 2,
+      quotesToPrice: 1,
+    },
   );
 
   it('counts bookings, orders, quotes and cancellations', () => {

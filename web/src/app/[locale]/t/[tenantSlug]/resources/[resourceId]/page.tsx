@@ -1,7 +1,9 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
 import { CheckboxField, ChoiceGroup, Field } from '@/components/form/Field';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
+import { TimeZoneField } from '@/components/form/TimeZoneField';
+import { timeZoneLabel } from '@/lib/time-zone-labels';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
 import { Alert } from '@/components/ui/Alert';
@@ -25,6 +27,7 @@ export default async function ResourcePage({
 }) {
   const { tenantSlug, resourceId } = await params;
   const t = await getTranslations('resources');
+  const locale = await getLocale();
   const tCommon = await getTranslations('common');
   const tNav = await getTranslations('nav');
   const tenant = await requireStaff(tenantSlug);
@@ -42,7 +45,7 @@ export default async function ResourcePage({
     <>
       <PageHeader
         title={resource.name}
-        description={resource.type}
+        description={`${resource.type} · ${timeZoneLabel(timeZone, locale)}`}
         eyebrow={
           <Breadcrumbs
             items={[
@@ -73,12 +76,12 @@ export default async function ResourcePage({
             defaultValue={resource.type}
             required
           />
-          <Field
-            name="timezone"
-            label={t('timezone')}
-            hint={t('timezoneHint')}
-            defaultValue={resource.timezone ?? ''}
-          />
+          <div className="col-span-full">
+            <TimeZoneField
+              businessZone={tenant.timezone}
+              defaultValue={resource.timezone ?? undefined}
+            />
+          </div>
           <ChoiceGroup
             type="radio"
             name="hours"

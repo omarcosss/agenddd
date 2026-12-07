@@ -1,7 +1,9 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ActionForm } from '@/components/form/ActionForm';
 import { Field } from '@/components/form/Field';
+import { TimeZoneField } from '@/components/form/TimeZoneField';
+import { timeZoneLabel } from '@/lib/time-zone-labels';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
 import { Avatar } from '@/components/ui/Avatar';
@@ -19,6 +21,7 @@ export default async function ResourcesPage({
 }) {
   const { tenantSlug } = await params;
   const t = await getTranslations('resources');
+  const locale = await getLocale();
   const tCommon = await getTranslations('common');
   const tenant = await requireStaff(tenantSlug);
   const resources = await api.resources.list(tenant.slug);
@@ -26,7 +29,10 @@ export default async function ResourcesPage({
 
   return (
     <>
-      <PageHeader title={t('title')} />
+      <PageHeader
+        title={t('title')}
+        description={timeZoneLabel(tenant.timezone, locale)}
+      />
       {resources.length === 0 ? (
         <EmptyState icon="users">{t('empty')}</EmptyState>
       ) : (
@@ -52,7 +58,9 @@ export default async function ResourcesPage({
                 )}
                 <p className="flex flex-wrap gap-x-3 text-label text-ink-muted">
                   <span>{resource.type}</span>
-                  {resource.timezone ? <span>{resource.timezone}</span> : null}
+                  {resource.timezone ? (
+                    <span>{timeZoneLabel(resource.timezone, locale)}</span>
+                  ) : null}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2 max-sm:w-full">
@@ -82,11 +90,9 @@ export default async function ResourcesPage({
               hint={t('typeHint')}
               required
             />
-            <Field
-              name="timezone"
-              label={t('timezone')}
-              hint={t('timezoneHint')}
-            />
+            <div className="col-span-full">
+              <TimeZoneField businessZone={tenant.timezone} />
+            </div>
           </ActionForm>
         </Section>
       ) : null}

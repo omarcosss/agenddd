@@ -47,6 +47,7 @@ export interface DayCounts {
   ordersDue: number;
   /** Requests and quotes not answered yet, whatever their day. */
   pendingQuotes: number;
+  quotesToPrice: number;
 }
 
 /** The numbers of a day. Plain arithmetic over intervals: no model is involved. */
@@ -69,6 +70,8 @@ export function computeStats(
       resourceName: resource.resourceName,
       bookings: resource.bookings,
       occupancyPercent: percent(bookedMinutes, openMinutes),
+      bookedMinutes,
+      scheduledMinutes: openMinutes,
       freeWindows: free.map((window) => ({
         startsAt: new Date(window.start).toISOString(),
         endsAt: new Date(window.end).toISOString(),
@@ -80,6 +83,9 @@ export function computeStats(
     cancellations: counts.cancellations,
     ordersDue: counts.ordersDue,
     pendingQuotes: counts.pendingQuotes,
+    quotesToPrice: counts.quotesToPrice,
+    bookedMinutes: bookedTotal,
+    scheduledMinutes: openTotal,
     occupancyPercent: percent(bookedTotal, openTotal),
     resources: rows,
   };

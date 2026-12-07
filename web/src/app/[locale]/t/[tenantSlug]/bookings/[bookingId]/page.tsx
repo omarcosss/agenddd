@@ -1,4 +1,5 @@
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { timeZoneLabel } from '@/lib/time-zone-labels';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { DateTime } from '@/components/DateTime';
 import type { ReactNode } from 'react';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -93,6 +94,7 @@ export default async function BookingPage({
 
   const start = new Date(booking.startsAt);
   const timeZone = booking.timezone;
+  const locale = await getLocale();
   const page = `/t/${tenant.slug}/bookings/${booking.id}`;
   const time = (instant: Date) =>
     format.dateTime(instant, { timeStyle: 'short', timeZone });
@@ -118,7 +120,7 @@ export default async function BookingPage({
                   .dateTime(start, { month: 'short', timeZone })
                   .replace('.', ''),
                 date: format.dateTime(start, { dateStyle: 'full', timeZone }),
-                time: when ?? time(start),
+                time: `${when ?? time(start)} · ${timeZoneLabel(timeZone, locale, { instant: start, showOffset: true })}`,
                 fields: [
                   { label: t('client'), value: booking.client.name },
                   ...(booking.resource
@@ -175,7 +177,11 @@ export default async function BookingPage({
               <Badge tone="neutral">{t(`modes.${booking.mode}`)}</Badge>
             </div>
             <p className="text-title-lg font-semibold">
-              <DateTime value={booking.startsAt} timeZone={timeZone} />
+              <DateTime
+                value={booking.startsAt}
+                timeZone={timeZone}
+                showTimeZone
+              />
             </p>
             {booking.endsAt ? (
               <p className="flex flex-wrap items-center gap-2 text-ink-muted">

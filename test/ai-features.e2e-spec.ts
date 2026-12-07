@@ -306,6 +306,21 @@ describe('AI-assisted features, with the provider mocked', () => {
       expect(generateJson).toHaveBeenCalledTimes(1);
     });
 
+    it('returns seven local planning days with booked and scheduled minutes without the model', async () => {
+      const first = dateAhead(2);
+      const result = await summaryOf(first, '&narrative=false&week=true');
+      expect(result.stats.week?.map(({ date }) => date)).toEqual(
+        Array.from({ length: 7 }, (_, index) => dateAhead(index + 2)),
+      );
+      expect(result.stats.week?.[1]).toMatchObject({
+        bookedMinutes: 120,
+        scheduledMinutes: 600,
+        ordersDue: 0,
+      });
+      expect(result.stats.resources[0]?.scheduledMinutes).toBe(600);
+      expect(generateJson).not.toHaveBeenCalled();
+    });
+
     it('shows only the figures when the text cites a number that is not among them', async () => {
       const day = dateAhead(4);
       answer = () => JSON.stringify({ summary: 'Hoje há 12 atendimentos.' });

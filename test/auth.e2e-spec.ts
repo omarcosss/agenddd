@@ -96,12 +96,20 @@ describe('Authentication (RF07, RNF03)', () => {
       timezone: 'Europe/Lisbon',
     });
 
+    const languageOnly = await api
+      .patch('/me', { locale: 'pt-BR' })
+      .expect(200);
+    expect(languageOnly.body).toMatchObject({
+      locale: 'pt-BR',
+      timezone: 'Europe/Lisbon',
+    });
+
     const invalid = await api
       .patch('/me', { timezone: 'Mars/Olympus' })
       .expect(400);
     expect(invalid.body).toMatchObject({
       code: 'validation.failed',
-      errors: [{ path: 'timezone', message: expect.stringContaining('IANA') }],
+      errors: [{ path: 'timezone', message: 'Choose a valid time zone.' }],
     });
   });
 
