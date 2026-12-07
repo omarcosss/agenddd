@@ -64,6 +64,7 @@ export async function BookingCard({
   showClient,
 }: BookingCardProps) {
   const t = await getTranslations('bookings');
+  const tQuotes = await getTranslations('quotes');
   const format = await getFormatter();
   const start = new Date(booking.startsAt);
   const timeZone = booking.timezone;
@@ -99,7 +100,9 @@ export async function BookingCard({
             {booking.service.name}
           </span>
           <Badge tone={BOOKING_STATUS_TONES[booking.status]} dot>
-            {t(`statuses.${booking.status}`)}
+            {booking.quoteDraft && booking.status === 'quote_requested'
+              ? tQuotes('draftStatus')
+              : t(`statuses.${booking.status}`)}
           </Badge>
           {booking.mode === 'order' ? (
             <Badge tone="neutral">{t('modes.order')}</Badge>

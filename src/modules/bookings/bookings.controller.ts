@@ -2,11 +2,17 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   Param,
   Post,
   Query,
+  StreamableFile,
+  UploadedFiles,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { z } from 'zod';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { idSchema } from '../../common/validation/schemas.js';
 import {
@@ -17,19 +23,24 @@ import {
 import {
   cancelBookingSchema,
   createBookingSchema,
+  createQuoteDraftSchema,
   declineSchema,
   listBookingsQuerySchema,
   rescheduleBookingSchema,
-  sendQuoteSchema,
+  sendQuoteBodySchema,
   type BookingResponse,
   type CancelBookingDto,
   type CreateBookingDto,
+  type CreateQuoteDraftDto,
   type DeclineDto,
   type ListBookingsQuery,
   type RescheduleBookingDto,
   type SendQuoteDto,
 } from './bookings.schemas.js';
 import { BookingsService } from './bookings.service.js';
+import { MAX_QUOTE_IMAGES, MAX_QUOTE_IMAGE_BYTES } from './quote-images.js';
+
+const quoteImageIndex = z.coerce.number().int().min(1).max(MAX_QUOTE_IMAGES);
 
 @ApiTags('bookings')
 @ApiBearerAuth()
@@ -104,7 +115,53 @@ export class BookingsController {
     return this.bookingsService.cancel(context, bookingId, body);
   }
 
+  @Post('quote-drafts')
+  @TenantAccess('operate')
+  @ApiOperation({
+    summary: 'Create a private quote draft on behalf of a customer',
+  })
+  createQuoteDraft(
+    @CurrentTenant() context: TenantContext,
+    @Body({ schema: createQuoteDraftSchema }) body: CreateQuoteDraftDto,
+  ): Promise<BookingResponse> {
+    return this.bookingsService.create(context, body, {
+      quoteDraft: true,
+      draftPriceCents: body.priceCents,
+    });
+  }
+
+  @Get(':bookingId/quote/images/:position')
+  @TenantAccess('view')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async quoteImage(
+    @CurrentTenant() context: TenantContext,
+    @Param('bookingId', { schema: idSchema }) bookingId: string,
+    @Param('position', { schema: quoteImageIndex }) position: number,
+  ): Promise<StreamableFile> {
+    const image = await this.bookingsService.quoteImage(
+      context,
+      bookingId,
+      position,
+    );
+    return new StreamableFile(image, {
+      type: 'image/webp',
+      length: image.length,
+    });
+  }
+
   @Post(':bookingId/quote')
+  @UseInterceptors(
+    FilesInterceptor('images', MAX_QUOTE_IMAGES, {
+      limits: {
+        fileSize: MAX_QUOTE_IMAGE_BYTES,
+        fieldSize: 8 * 1024,
+        fields: 1,
+        files: MAX_QUOTE_IMAGES,
+        parts: MAX_QUOTE_IMAGES + 2,
+      },
+    }),
+  )
   @HttpCode(200)
   @TenantAccess('operate')
   @ApiOperation({
@@ -115,9 +172,15 @@ export class BookingsController {
   sendQuote(
     @CurrentTenant() context: TenantContext,
     @Param('bookingId', { schema: idSchema }) bookingId: string,
-    @Body({ schema: sendQuoteSchema }) body: SendQuoteDto,
+    @Body({ schema: sendQuoteBodySchema }) body: SendQuoteDto,
+    @UploadedFiles() files: { buffer: Buffer }[] | undefined,
   ): Promise<BookingResponse> {
-    return this.bookingsService.sendQuote(context, bookingId, body);
+    return this.bookingsService.sendQuote(
+      context,
+      bookingId,
+      body,
+      files?.map((file) => file.buffer),
+    );
   }
 
   @Post(':bookingId/quote/accept')

@@ -13,23 +13,39 @@ import {
 
 export function ConfirmationShare({
   details,
+  quote = false,
 }: {
   details: ConfirmationDetails;
+  quote?: boolean;
 }) {
   const t = useTranslations('bookings.confirmation');
+
+  const tQuotes = useTranslations('quotes');
 
   return (
     <FormDialog
       title={details.title}
-      triggerLabel={t('share')}
+      triggerLabel={quote ? tQuotes('exportAction') : t('share')}
       triggerIcon="share"
     >
-      <ConfirmationActions details={details} />
+      <ConfirmationActions
+        details={details}
+        downloadOnly={quote}
+        fileName={quote ? tQuotes('exportFileName') : t('fileName')}
+      />
     </FormDialog>
   );
 }
 
-function ConfirmationActions({ details }: { details: ConfirmationDetails }) {
+function ConfirmationActions({
+  details,
+  fileName,
+  downloadOnly,
+}: {
+  details: ConfirmationDetails;
+  fileName: string;
+  downloadOnly: boolean;
+}) {
   const t = useTranslations('bookings.confirmation');
   const [image, setImage] = useState<{
     file: File;
@@ -45,10 +61,11 @@ function ConfirmationActions({ details }: { details: ConfirmationDetails }) {
       try {
         const artwork = await loadConfirmationArtwork(details);
         const blob = await canvasBlob(drawConfirmation(details, artwork));
-        const file = new File([blob], t('fileName') + '.png', {
+        const file = new File([blob], fileName + '.png', {
           type: 'image/png',
         });
-        const canShare = navigator.canShare?.({ files: [file] }) ?? false;
+        const canShare =
+          !downloadOnly && (navigator.canShare?.({ files: [file] }) ?? false);
         if (active) {
           setImage({ file, canShare });
         }
@@ -62,7 +79,7 @@ function ConfirmationActions({ details }: { details: ConfirmationDetails }) {
     return () => {
       active = false;
     };
-  }, [details, t]);
+  }, [details, downloadOnly, fileName]);
 
   async function shareImage() {
     if (!image) {
@@ -98,7 +115,7 @@ function ConfirmationActions({ details }: { details: ConfirmationDetails }) {
       const bytes = await createConfirmationPdf(details);
       download(
         new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }),
-        t('fileName') + '.pdf',
+        fileName + '.pdf',
       );
     } catch {
       setError(true);

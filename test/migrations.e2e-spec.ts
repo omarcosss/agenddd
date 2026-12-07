@@ -14,7 +14,7 @@ import { lastMigration, revertThrough } from './support/migrations.js';
 
 const FIRST_V2 = 'BusinessHours1790000003000';
 /** The newest migration: the v2 ones and every one after them. */
-const LATEST = 'BookingCancellationDetails1790000010000';
+const LATEST = 'PrivateQuoteDrafts1790000012000';
 
 type Row = Record<string, unknown>;
 
@@ -256,7 +256,10 @@ describe('Migrations of the v2 remodel (RNF14)', () => {
   });
 
   it('keeps legacy cancellations and their timestamps when adding audit details', async () => {
-    await test.dataSource.undoLastMigration();
+    await revertThrough(
+      test.dataSource,
+      'BookingCancellationDetails1790000010000',
+    );
     expect(await lastMigration(test.dataSource)).toBe(
       'MembershipHidden1790000009000',
     );

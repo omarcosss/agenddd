@@ -1,5 +1,4 @@
-import { timeZoneLabel } from '@/lib/time-zone-labels';
-import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import { DateTime } from '@/components/DateTime';
 import type { ReactNode } from 'react';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -29,7 +28,8 @@ import { OrderPicker } from '../../OrderPicker';
 import { QuoteForm } from '../../QuoteForm';
 import { SlotPicker } from '../../SlotPicker';
 import { BookingReference } from './BookingReference';
-import { ConfirmationShare } from './ConfirmationShare';
+import { BookingConfirmation } from '../../BookingConfirmation';
+import { QuoteImages } from '../../QuoteImages';
 
 const ORDER_DAYS = 14;
 
@@ -94,7 +94,6 @@ export default async function BookingPage({
 
   const start = new Date(booking.startsAt);
   const timeZone = booking.timezone;
-  const locale = await getLocale();
   const page = `/t/${tenant.slug}/bookings/${booking.id}`;
   const time = (instant: Date) =>
     format.dateTime(instant, { timeStyle: 'short', timeZone });
@@ -107,40 +106,11 @@ export default async function BookingPage({
       <PageHeader
         title={booking.service.name}
         actions={
-          booking.status === 'confirmed' ? (
-            <ConfirmationShare
-              details={{
-                title: t('confirmation.title'),
-                service: booking.service.name,
-                business: tenant.name,
-                status: t('statuses.confirmed'),
-                mode: t(`modes.${booking.mode}`),
-                day: format.dateTime(start, { day: 'numeric', timeZone }),
-                month: format
-                  .dateTime(start, { month: 'short', timeZone })
-                  .replace('.', ''),
-                date: format.dateTime(start, { dateStyle: 'full', timeZone }),
-                time: `${when ?? time(start)} · ${timeZoneLabel(timeZone, locale, { instant: start, showOffset: true })}`,
-                fields: [
-                  { label: t('client'), value: booking.client.name },
-                  ...(booking.resource
-                    ? [{ label: t('resource'), value: booking.resource.name }]
-                    : []),
-                  {
-                    label: t('price'),
-                    value:
-                      booking.priceCents === null
-                        ? t('priceToQuote')
-                        : format.number(booking.priceCents / 100, {
-                            style: 'currency',
-                            currency: booking.currency,
-                          }),
-                  },
-                  { label: t('bookingId'), value: booking.id },
-                ],
-              }}
-            />
-          ) : null
+          <BookingConfirmation
+            booking={booking}
+            business={tenant.name}
+            quote={booking.status !== 'confirmed'}
+          />
         }
         eyebrow={
           <Breadcrumbs
@@ -172,7 +142,9 @@ export default async function BookingPage({
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={BOOKING_STATUS_TONES[booking.status]} dot>
-                {t(`statuses.${booking.status}`)}
+                {booking.quoteDraft && booking.status === 'quote_requested'
+                  ? tQuotes('draftStatus')
+                  : t(`statuses.${booking.status}`)}
               </Badge>
               <Badge tone="neutral">{t(`modes.${booking.mode}`)}</Badge>
             </div>
@@ -281,6 +253,8 @@ export default async function BookingPage({
         </dl>
       </section>
 
+      <QuoteImages slug={tenant.slug} booking={booking} />
+
       {mine && booking.status === 'quote_sent' && !quoteExpired ? (
         <Section
           title={tQuotes('answerTitle')}
@@ -310,7 +284,10 @@ export default async function BookingPage({
       ) : null}
 
       {staff && pendingQuote ? (
-        <Section title={tQuotes('formTitle')}>
+        <Section
+          title={tQuotes('formTitle')}
+          description={booking.quoteDraft ? tQuotes('draftHint') : undefined}
+        >
           <QuoteForm slug={tenant.slug} booking={booking} />
         </Section>
       ) : null}

@@ -151,8 +151,8 @@ export function drawConfirmation(
     details.status,
     24,
     badgeY,
-    colors.successSoft,
-    colors.success,
+    details.statusTone === 'neutral' ? colors.page : colors.successSoft,
+    details.statusTone === 'neutral' ? colors.ink : colors.success,
   );
   pill(details.mode, 32 + statusWidth, badgeY, colors.page, colors.muted);
 

@@ -3,6 +3,7 @@ export interface ConfirmationDetails {
   service: string;
   business: string;
   status: string;
+  statusTone?: 'neutral';
   mode: string;
   day: string;
   month: string;

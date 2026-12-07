@@ -57,6 +57,10 @@
     "exceptionNotFound": "Exception not found."
   },
   "booking": {
+    "staffOnly": "Only business staff can create a private quote draft.",
+    "invalidQuoteImage": "Choose a JPEG, PNG or WebP image. The file may be damaged or too large to process.",
+    "quoteImageLimit": "A quote can have up to 3 reference images.",
+    "quoteImageNotFound": "This reference image could not be found.",
     "notFound": "Booking not found.",
     "slotUnavailable": "This time is no longer available. Choose another one.",
     "resourceNotEligible": "This resource does not offer the selected service.",

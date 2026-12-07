@@ -12,7 +12,7 @@ import { redirect } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { getTenant } from '@/lib/api/loaders';
 import { addDays, todayIn, validDate } from '@/lib/time';
-import { createBookingAction } from '../../actions';
+import { createBookingAction, createQuoteDraftAction } from '../../actions';
 import { BookingExtras } from '../../BookingExtras';
 import { OrderPicker } from '../../OrderPicker';
 import { SlotPicker } from '../../SlotPicker';
@@ -22,7 +22,7 @@ const ORDER_DAYS = 14;
 
 interface NewBookingPageProps {
   params: Promise<{ tenantSlug: string }>;
-  searchParams: Promise<{ serviceId?: string; date?: string }>;
+  searchParams: Promise<{ serviceId?: string; date?: string; mode?: string }>;
 }
 
 /**
@@ -39,6 +39,9 @@ export default async function NewBookingPage({
   const { tenantSlug } = await params;
   const query = await searchParams;
   const t = await getTranslations('bookings');
+  const tQuotes = await getTranslations('quotes');
+  const quoteDraft = query.mode === 'quote';
+  const title = quoteDraft ? tQuotes('newTitle') : t('newTitle');
   const tCommon = await getTranslations('common');
   const format = await getFormatter();
   const tenant = await getTenant(tenantSlug);
@@ -47,8 +50,11 @@ export default async function NewBookingPage({
     <Breadcrumbs
       items={[
         { label: tNav('overview'), href: `/t/${tenant.slug}` },
-        { label: tNav('bookings'), href: `/t/${tenant.slug}/bookings` },
-        { label: t('newTitle') },
+        {
+          label: tNav(quoteDraft ? 'quotes' : 'bookings'),
+          href: `/t/${tenant.slug}/${quoteDraft ? 'quotes' : 'bookings'}`,
+        },
+        { label: title },
       ]}
     />
   );
@@ -56,17 +62,18 @@ export default async function NewBookingPage({
   if (!staff) {
     // A client books through the guided flow of the public page.
     redirect({
-      href: tenant.publicPageEnabled
-        ? {
-            pathname: `/b/${tenant.slug}`,
-            query: Object.fromEntries(
-              Object.entries({
-                serviceId: query.serviceId,
-                date: query.date,
-              }).filter(([, value]) => value !== undefined),
-            ),
-          }
-        : `/t/${tenant.slug}`,
+      href:
+        !quoteDraft && tenant.publicPageEnabled
+          ? {
+              pathname: `/b/${tenant.slug}`,
+              query: Object.fromEntries(
+                Object.entries({
+                  serviceId: query.serviceId,
+                  date: query.date,
+                }).filter(([, value]) => value !== undefined),
+              ),
+            }
+          : `/t/${tenant.slug}`,
       locale: await getLocale(),
     });
   }
@@ -80,11 +87,14 @@ export default async function NewBookingPage({
     (candidate) => candidate.id === query.serviceId,
   );
   const base = `/t/${tenant.slug}/bookings/new`;
+  const modeQuery: Record<string, string> = quoteDraft ? { mode: 'quote' } : {};
+  const stepUrl = (params: Record<string, string>) =>
+    `${base}?${new URLSearchParams({ ...modeQuery, ...params })}`;
 
   if (services.length === 0) {
     return (
       <>
-        <PageHeader title={t('newTitle')} eyebrow={crumbs} />
+        <PageHeader title={title} eyebrow={crumbs} />
         <EmptyState icon="tag">{t('noServices')}</EmptyState>
       </>
     );
@@ -93,7 +103,7 @@ export default async function NewBookingPage({
   if (!service) {
     return (
       <div className="flex flex-col gap-8">
-        <PageHeader title={t('newTitle')} eyebrow={crumbs} />
+        <PageHeader title={title} eyebrow={crumbs} />
         <Section
           title={t('chooseService')}
           description={t('chooseServiceHint')}
@@ -104,7 +114,7 @@ export default async function NewBookingPage({
               <li key={option.id}>
                 <ServiceCard
                   service={option}
-                  href={`${base}?${new URLSearchParams({ serviceId: option.id, date })}`}
+                  href={stepUrl({ serviceId: option.id, date })}
                 />
               </li>
             ))}
@@ -116,11 +126,18 @@ export default async function NewBookingPage({
 
   const quote = service.pricingType === 'quote';
   const order = service.schedulingMode === 'order';
-  const submitLabel = quote ? t('requestQuote') : t('book');
-  const action = createBookingAction.bind(null, tenant.slug, service.id);
+  const submitLabel = quoteDraft
+    ? tQuotes('saveDraft')
+    : quote
+      ? t('requestQuote')
+      : t('book');
+  const action = (
+    quoteDraft ? createQuoteDraftAction : createBookingAction
+  ).bind(null, tenant.slug, service.id);
   const extras = (
     <BookingExtras
-      notes={order || quote}
+      notes={!quoteDraft && (order || quote)}
+      draftCurrency={quoteDraft ? service.currency : undefined}
       client={
         staff
           ? {
@@ -177,13 +194,13 @@ export default async function NewBookingPage({
 
   return (
     <>
-      <PageHeader title={t('newTitle')} eyebrow={crumbs} />
+      <PageHeader title={title} eyebrow={crumbs} />
       <Section
         title={t('service')}
         variant="plain"
         actions={
           <ButtonLink
-            href={`${base}?${new URLSearchParams({ date })}`}
+            href={stepUrl({ date })}
             variant="ghost"
             size="sm"
             iconStart="arrow-left"
@@ -201,14 +218,18 @@ export default async function NewBookingPage({
           closed={closed}
           max={staff ? undefined : addDays(today, tenant.maxBookingAdvanceDays)}
           path={base}
-          query={{ serviceId: service.id }}
+          query={{ ...modeQuery, serviceId: service.id }}
           label={tCommon('calendar.label')}
         />
         <Section
           title={order ? t('pickupTitle') : t('slotsTitle')}
           description={dayLabel}
         >
-          {quote ? <Alert tone="info">{t('quoteHint')}</Alert> : null}
+          {quoteDraft || quote ? (
+            <Alert tone="info">
+              {quoteDraft ? tQuotes('draftHint') : t('quoteHint')}
+            </Alert>
+          ) : null}
           {picker}
         </Section>
       </div>

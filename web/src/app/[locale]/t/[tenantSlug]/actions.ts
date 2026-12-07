@@ -557,6 +557,39 @@ export async function createBookingAction(
   });
 }
 
+export async function createQuoteDraftAction(
+  slug: string,
+  serviceId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return runAction(formData, async () => {
+    const slot = await chosenSlot(formData);
+    if ('error' in slot) return slot.error;
+    const clientId = text(formData, 'clientId');
+    if (!clientId) {
+      const t = await getTranslations('quotes');
+      return {
+        status: 'error',
+        message: t('draftClientRequired'),
+        ...submitted(formData),
+      };
+    }
+    const price = optionalText(formData, 'price');
+    const booking = await api.bookings.createQuoteDraft(slug, {
+      serviceId,
+      ...slot,
+      clientId,
+      priceCents: price === undefined ? undefined : toCents(price),
+      internalNotes: optionalText(formData, 'internalNotes'),
+    });
+    redirect({
+      href: `/t/${slug}/bookings/${booking.id}`,
+      locale: await getLocale(),
+    });
+  });
+}
+
 export async function rescheduleBookingAction(
   slug: string,
   bookingId: string,
@@ -604,12 +637,21 @@ export async function sendQuoteAction(
   const result = await runAction(formData, async () => {
     const startsAt = text(formData, 'startsAt');
     const validity = optionalInteger(formData, 'validityDays');
-    await api.bookings.sendQuote(slug, bookingId, {
-      priceCents: toCents(text(formData, 'price')),
-      message: optionalText(formData, 'message'),
-      startsAt: startsAt ? zonedDateTimeToIso(startsAt, timeZone) : undefined,
-      validityDays: validity ?? undefined,
-    });
+    const images = formData
+      .getAll('images')
+      .filter((item): item is File => item instanceof File && item.size > 0);
+    await api.bookings.sendQuote(
+      slug,
+      bookingId,
+      {
+        priceCents: toCents(text(formData, 'price')),
+        message: optionalText(formData, 'message'),
+        startsAt: startsAt ? zonedDateTimeToIso(startsAt, timeZone) : undefined,
+        validityDays: validity ?? undefined,
+        replaceImages: checked(formData, 'replaceImages'),
+      },
+      images,
+    );
     return saved();
   });
   return onFormFields(result);

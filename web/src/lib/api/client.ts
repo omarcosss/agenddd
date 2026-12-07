@@ -20,7 +20,7 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  /** JSON body. Dates are sent as ISO strings. */
+  /** JSON or multipart body. Dates in JSON are sent as ISO strings. */
   body?: unknown;
   query?: Record<string, string | number | undefined>;
   /** `false` for the public endpoints (sign-in, sign-up). */
@@ -50,7 +50,8 @@ export async function apiRequest<T>(
     }
     headers.authorization = `Bearer ${token}`;
   }
-  if (body !== undefined) {
+  const multipart = body instanceof FormData ? body : null;
+  if (body !== undefined && !multipart) {
     headers['content-type'] = 'application/json';
   }
   // The API limits some routes per client address: pass on the one the
@@ -72,7 +73,8 @@ export async function apiRequest<T>(
     response = await fetch(url, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        multipart ?? (body === undefined ? undefined : JSON.stringify(body)),
       cache: 'no-store',
     });
   } catch {

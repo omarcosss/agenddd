@@ -408,6 +408,11 @@ export const api = {
         method: 'POST',
         body,
       }),
+    createQuoteDraft: (slug: string, body: Json<Api.CreateQuoteDraftDto>) =>
+      apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/quote-drafts`, {
+        method: 'POST',
+        body,
+      }),
     reschedule: (
       slug: string,
       id: string,
@@ -425,11 +430,26 @@ export const api = {
         method: 'POST',
         body,
       }),
-    sendQuote: (slug: string, id: string, body: Json<Api.SendQuoteDto>) =>
-      apiRequest<Api.BookingResponse>(`${tenant(slug)}/bookings/${id}/quote`, {
-        method: 'POST',
-        body,
-      }),
+    sendQuote: (
+      slug: string,
+      id: string,
+      body: Json<Api.SendQuoteDto>,
+      images: File[],
+    ) => {
+      if (!images.length) {
+        return apiRequest<Api.BookingResponse>(
+          `${tenant(slug)}/bookings/${id}/quote`,
+          { method: 'POST', body },
+        );
+      }
+      const form = new FormData();
+      form.set('quote', JSON.stringify(body));
+      for (const image of images) form.append('images', image);
+      return apiRequest<Api.BookingResponse>(
+        `${tenant(slug)}/bookings/${id}/quote`,
+        { method: 'POST', body: form },
+      );
+    },
     acceptQuote: (slug: string, id: string) =>
       apiRequest<Api.BookingResponse>(
         `${tenant(slug)}/bookings/${id}/quote/accept`,

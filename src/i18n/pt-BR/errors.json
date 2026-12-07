@@ -57,6 +57,10 @@
     "exceptionNotFound": "Exceção não encontrada."
   },
   "booking": {
+    "staffOnly": "Apenas a equipe do estabelecimento pode criar um rascunho de orçamento.",
+    "invalidQuoteImage": "Escolha uma imagem JPEG, PNG ou WebP. O arquivo pode estar corrompido ou ser grande demais para processar.",
+    "quoteImageLimit": "Um orçamento pode ter até 3 imagens de referência.",
+    "quoteImageNotFound": "Não foi possível encontrar esta imagem de referência.",
     "notFound": "Agendamento não encontrado.",
     "slotUnavailable": "Este horário não está mais disponível. Escolha outro.",
     "resourceNotEligible": "Este recurso não oferece o serviço selecionado.",

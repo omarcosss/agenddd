@@ -85,6 +85,7 @@ export type {
   BookingStatus,
   CancelBookingDto,
   CreateBookingDto,
+  CreateQuoteDraftDto,
   DeclineDto,
   QuoteResponse,
   RescheduleBookingDto,

@@ -80,7 +80,7 @@ export async function createConfirmationPdf(details: ConfirmationDetails) {
     y,
     font: sans,
     size: bodySize,
-    color: success,
+    color: details.statusTone === 'neutral' ? muted : success,
   });
   paragraph(details.mode, {
     x: margin + sans.widthOfTextAtSize(details.status, bodySize) + 14,

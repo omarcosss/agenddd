@@ -41,11 +41,14 @@ const NEW_CLIENT = 'new';
 export function ClientField({
   slug,
   members,
+  required = false,
 }: {
   slug: string;
   members: Client[];
+  required?: boolean;
 }) {
   const t = useTranslations('bookings');
+  const tQuotes = useTranslations('quotes');
   const { state } = useFormContext();
   const [added, setAdded] = useState<Client[]>([]);
   const [selected, setSelected] = useState<string | null>(
@@ -93,6 +96,7 @@ export function ClientField({
         // Leaving with a half-typed search goes back to the choice made.
         onBlur={() => setTyped(textOf(selected))}
         allowsCustomValue
+        isRequired={required}
         menuTrigger="focus"
         className="flex min-w-0 flex-col gap-2"
       >
@@ -108,7 +112,11 @@ export function ClientField({
           </AriaButton>
         </div>
         <Text slot="description" className="text-label text-ink-muted">
-          {selected ? t('clientChosenHint') : t('clientHint')}
+          {selected
+            ? t('clientChosenHint')
+            : required
+              ? tQuotes('draftClientRequired')
+              : t('clientHint')}
         </Text>
         <Popover
           offset={6}

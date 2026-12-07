@@ -66,6 +66,20 @@ export class Booking {
   @Column({ type: 'text', name: 'quote_message', nullable: true })
   quoteMessage: string | null;
 
+  /** Private until staff send the quote. Also keeps discarded drafts hidden. */
+  @Column({ type: 'boolean', name: 'quote_draft', default: false })
+  quoteDraft: boolean;
+
+  /** Compressed WebP references, fetched only through the authorized image route. */
+  @Column({
+    type: 'bytea',
+    array: true,
+    name: 'quote_images',
+    select: false,
+    default: () => "'{}'::bytea[]",
+  })
+  quoteImages: Buffer[];
+
   @Column({ type: 'timestamptz', name: 'quoted_at', nullable: true })
   quotedAt: Date | null;
 

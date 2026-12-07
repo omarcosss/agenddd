@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import type { SessionResponse } from '../src/modules/auth/auth.schemas.js';
 import type { OrderDatesResponse } from '../src/modules/availability/availability.schemas.js';
 import type { BookingResponse } from '../src/modules/bookings/bookings.schemas.js';
@@ -259,6 +260,150 @@ describe('Orders and quotes (RF06, RF19, RF20, RNF13)', () => {
       asOwner().post(`${bakery.path}/bookings/${id}/quote`, body);
     const accept = (id: string, session = client) =>
       asClient(session).post(`${bakery.path}/bookings/${id}/quote/accept`);
+
+    it('lets staff price a private draft for an existing customer and publish it explicitly', async () => {
+      const day = freshDay();
+      await setCapacity(1);
+      await request(at(day, '15:00'));
+      const draftPath = `${bakery.path}/bookings/quote-drafts`;
+      const input = {
+        serviceId: brigadeiro.id,
+        clientId: client.user.id,
+        startsAt: at(day, '15:00'),
+        priceCents: 21000,
+        internalNotes: 'Keep private',
+      };
+      await asClient().post(draftPath, input).expect(403);
+      const draft = (await asOwner().post(draftPath, input).expect(201))
+        .body as BookingResponse;
+      expect(draft).toMatchObject({
+        quoteDraft: true,
+        status: 'quote_requested',
+        priceCents: 21000,
+      });
+      const path = `${bakery.path}/bookings/${draft.id}`;
+      await asClient().get(path).expect(404);
+      await asClient().post(`${path}/cancel`).expect(404);
+      const clientBookings = await asClient()
+        .get(`${bakery.path}/bookings`)
+        .expect(200);
+      expect(
+        (clientBookings.body as BookingResponse[]).some(
+          ({ id }) => id === draft.id,
+        ),
+      ).toBe(false);
+
+      const notifications = () =>
+        test.dataSource.query<{ kind: string }[]>(
+          'SELECT "kind" FROM "notification" WHERE "booking_id" = $1',
+          [draft.id],
+        );
+      expect(await notifications()).toEqual([]);
+      await order(rival, brigadeiro.id, input.startsAt).expect(201);
+      const sent = await sendQuote(draft.id, { priceCents: 21000 }).expect(200);
+      expect(sent.body).toMatchObject({
+        quoteDraft: false,
+        status: 'quote_sent',
+      });
+      const visible = await asClient().get(path).expect(200);
+      expect(visible.body).toMatchObject({
+        status: 'quote_sent',
+        priceCents: 21000,
+        internalNotes: null,
+      });
+      expect(await notifications()).toEqual([{ kind: 'booking_quote_sent' }]);
+      await accept(draft.id).expect(409);
+      await setCapacity(null);
+    });
+
+    it('discards an unsent draft without notifying or exposing it to the customer', async () => {
+      const time = at(freshDay(), '14:00');
+      await request(time);
+      const draft = (
+        await asOwner()
+          .post(`${bakery.path}/bookings/quote-drafts`, {
+            serviceId: cake.id,
+            clientId: client.user.id,
+            startsAt: time,
+          })
+          .expect(201)
+      ).body as BookingResponse;
+      const path = `${bakery.path}/bookings/${draft.id}`;
+      try {
+        await asOwner().post(`${path}/decline`, {}).expect(200);
+        await asClient().get(path).expect(404);
+        expect(
+          await test.dataSource.query(
+            'SELECT 1 FROM "notification" WHERE "booking_id" = $1',
+            [draft.id],
+          ),
+        ).toEqual([]);
+      } finally {
+        await test.dataSource.query('DELETE FROM "booking" WHERE "id" = $1', [
+          draft.id,
+        ]);
+      }
+    });
+
+    it('compresses quote references, protects access and updates them atomically', async () => {
+      const requested = await request(at(freshDay(), '15:00'));
+      const path = `${bakery.path}/bookings/${requested.id}/quote`;
+      const png = await sharp({
+        create: { width: 1800, height: 20, channels: 3, background: '#d62228' },
+      })
+        .png()
+        .toBuffer();
+      const upload = (priceCents: number) =>
+        asOwner().post(path).field('quote', JSON.stringify({ priceCents }));
+      const initial = await upload(28000)
+        .attach('images', png, 'reference.png')
+        .attach('images', png, 'second.png')
+        .expect(200);
+      expect(initial.body).toMatchObject({
+        priceCents: 28000,
+        quote: { imageCount: 2 },
+      });
+
+      const image = await asClient().get(`${path}/images/1`).expect(200);
+      expect(image.headers['content-type']).toContain('image/webp');
+      expect(image.headers['cache-control']).toBe('private, no-store');
+      expect(await sharp(image.body as Buffer).metadata()).toMatchObject({
+        width: 1600,
+        format: 'webp',
+      });
+      await asClient(rival).get(`${path}/images/1`).expect(404);
+      await asClient().get(`${path}/images/3`).expect(404);
+
+      await upload(90000)
+        .attach('images', png, 'third.png')
+        .attach('images', png, 'fourth.png')
+        .expect(422);
+      await upload(90000)
+        .attach('images', Buffer.from('not an image'), 'fake.png')
+        .expect(422);
+      const unchanged = await asClient()
+        .get(`${bakery.path}/bookings/${requested.id}`)
+        .expect(200);
+      expect(unchanged.body).toMatchObject({
+        priceCents: 28000,
+        quote: { imageCount: 2 },
+      });
+
+      const append = await upload(29500)
+        .attach('images', png, 'third.png')
+        .expect(200);
+      expect(append.body).toMatchObject({ quote: { imageCount: 3 } });
+      const resent = await sendQuote(requested.id, {
+        priceCents: 30000,
+      }).expect(200);
+      expect(resent.body).toMatchObject({ quote: { imageCount: 3 } });
+      const cleared = await sendQuote(requested.id, {
+        priceCents: 30000,
+        replaceImages: true,
+      }).expect(200);
+      expect(cleared.body).toMatchObject({ quote: { imageCount: 0 } });
+      await asClient().get(`${path}/images/1`).expect(404);
+    });
 
     it('requests, quotes, quotes again and accepts', async () => {
       const day = freshDay();

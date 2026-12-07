@@ -4,11 +4,14 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { Section } from '@/components/layout/Section';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge, BOOKING_STATUS_TONES } from '@/components/ui/Badge';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Icon } from '@/components/ui/Icon';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { orNotFound } from '@/lib/api/loaders';
 import { requireStaff } from '@/lib/auth/staff';
+import { BookingConfirmation } from '../BookingConfirmation';
+import { QuoteImages } from '../QuoteImages';
 import { QuoteForm } from '../QuoteForm';
 
 /** Requests waiting for a price, then quotes waiting for the client (RF20). */
@@ -43,7 +46,18 @@ export default async function QuotesPage({
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('intro')} />
+      <PageHeader
+        title={t('title')}
+        description={t('intro')}
+        actions={
+          <ButtonLink
+            href={`/t/${tenant.slug}/bookings/new?mode=quote`}
+            iconStart="plus"
+          >
+            {t('newTitle')}
+          </ButtonLink>
+        }
+      />
       {queues.map(({ id, title, bookings }) => (
         <Section key={id} id={id} title={title} variant="plain">
           {bookings.length === 0 ? (
@@ -59,8 +73,15 @@ export default async function QuotesPage({
                 <header className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={BOOKING_STATUS_TONES[booking.status]} dot>
-                      {tBookings(`statuses.${booking.status}`)}
+                      {booking.quoteDraft
+                        ? t('draftStatus')
+                        : tBookings(`statuses.${booking.status}`)}
                     </Badge>
+                    <BookingConfirmation
+                      booking={booking}
+                      business={tenant.name}
+                      quote
+                    />
                   </div>
                   <h2 className="text-title-lg font-semibold">
                     <Link
@@ -87,6 +108,7 @@ export default async function QuotesPage({
                     {booking.clientNotes}
                   </p>
                 ) : null}
+                <QuoteImages slug={tenant.slug} booking={booking} />
                 <QuoteForm slug={tenant.slug} booking={booking} />
               </article>
             ))
