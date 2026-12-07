@@ -18,7 +18,7 @@ export async function SiteHeader() {
   const signedIn = await isSignedIn();
 
   return (
-    <header className="sticky top-0 z-20 bg-page">
+    <header className="sticky top-0 z-20 bg-page/50 backdrop-blur-2xl">
       <div className="mx-auto flex h-16 max-w-480 items-center gap-4 px-10 max-md:gap-2 max-md:px-4">
         <div className="mr-auto flex items-center gap-3">
           <Link href="/" className="inline-flex shrink-0 rounded-sm">

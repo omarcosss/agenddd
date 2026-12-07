@@ -15,10 +15,10 @@
   --ag-ink-muted: #5e5e66;
   --ag-ink-subtle: #8e8e96;
   --ag-brand: #fe3c40;
-  --ag-brand-hover: #ec2d32;
-  --ag-brand-pressed: #d2242a;
-  --ag-brand-ink: #d11a20;
-  --ag-brand-soft: #fff0f0;
+  --ag-brand-hover: #e22024;
+  --ag-brand-pressed: #bf161a;
+  --ag-brand-ink: #9d171a;
+  --ag-brand-soft: #fef2f2;
   --ag-on-brand: #ffffff;
   --ag-focus: var(--ag-brand);
   --ag-success: #0f7a55;
@@ -43,12 +43,12 @@
   --ag-cal-6-soft: #eaf6e4;
   --ag-overlay: rgba(14, 14, 16, 0.48);
   --ag-page: #ffffff;
-  --ag-card: #f3f3f6;
-  --ag-card-hover: #f0f0f2;
+  --ag-card: #f7f7f7;
+  --ag-card-hover: #f0f0f0;
   --ag-field: #ffffff;
   --ag-field-hover: #f7f7f8;
   --ag-danger-soft-hover: #fadad6;
-  --ag-brand-soft-hover: #ffe3e3;
+  --ag-brand-soft-hover: #ffe1e2;
   --ag-shadow-sm: 0 1px 2px rgba(23, 23, 26, 0.06);
   --ag-shadow-md:
     0 4px 16px rgba(23, 23, 26, 0.06), 0 1px 3px rgba(23, 23, 26, 0.05);
