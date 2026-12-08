@@ -1,6 +1,11 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ActionForm } from '@/components/form/ActionForm';
-import { CheckboxField, Field, TextAreaField } from '@/components/form/Field';
+import {
+  CheckboxField,
+  Field,
+  MoneyField,
+  TextAreaField,
+} from '@/components/form/Field';
 import { timeZoneLabel } from '@/lib/time-zone-labels';
 import type { BookingResponse } from '@/lib/api';
 import { declineRequestAction, sendQuoteAction } from './actions';
@@ -27,9 +32,8 @@ export async function QuoteForm({
         columns={2}
         aria-label={`${t('send')}: ${booking.service.name}`}
       >
-        <Field
+        <MoneyField
           name="price"
-          type="number"
           label={t('price')}
           hint={t('priceHint', { currency: booking.currency })}
           defaultValue={
@@ -37,8 +41,6 @@ export async function QuoteForm({
               ? ''
               : (booking.priceCents / 100).toFixed(2)
           }
-          min={0}
-          step="0.01"
           required
         />
         <TextAreaField

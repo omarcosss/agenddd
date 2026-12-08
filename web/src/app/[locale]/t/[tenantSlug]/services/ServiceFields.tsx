@@ -1,5 +1,10 @@
 import { getTranslations } from 'next-intl/server';
-import { ChoiceGroup, Field, SelectField } from '@/components/form/Field';
+import {
+  ChoiceGroup,
+  Field,
+  MoneyField,
+  SelectField,
+} from '@/components/form/Field';
 import type {
   ResourceResponse,
   ServiceCategoryResponse,
@@ -83,9 +88,8 @@ export async function ServiceFields({
             { value: 'quote', label: t('pricingTypes.quote') },
           ]}
         />
-        <Field
+        <MoneyField
           name="price"
-          type="number"
           label={t('price')}
           hint={t('priceHint', { currency: service?.currency ?? currency })}
           defaultValue={
@@ -93,8 +97,6 @@ export async function ServiceFields({
               ? ''
               : (service.priceCents / 100).toFixed(2)
           }
-          min={0}
-          step="0.01"
         />
         <FieldHints field="price" />
         <fieldset

@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Field, TextAreaField } from '@/components/form/Field';
+import { MoneyField, TextAreaField } from '@/components/form/Field';
 import type { MemberResponse } from '@/lib/api';
 import { ClientField } from './ClientField';
 
@@ -35,14 +35,11 @@ export async function BookingExtras({
       ) : null}
       {draftCurrency ? (
         <>
-          <Field
+          <MoneyField
             name="price"
-            type="number"
             label={tQuotes('draftPrice')}
             hint={tQuotes('priceHint', { currency: draftCurrency })}
-            min={0}
             max={1_000_000}
-            step="0.01"
           />
           <TextAreaField
             name="internalNotes"

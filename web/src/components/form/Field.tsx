@@ -5,7 +5,7 @@ import {
   ChevronDownIcon,
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import {
   Button as AriaButton,
@@ -36,6 +36,7 @@ import {
   fieldFrameStyles,
   inputStyles,
 } from '@/components/ui/styles';
+import { formatMoney, parseMoney } from '@/lib/money';
 import { useFormContext } from './ActionForm';
 
 /*
@@ -150,6 +151,8 @@ interface FieldProps extends InputProps {
   /** Makes the field controlled, with `onValueChange`. */
   value?: string;
   onValueChange?: (value: string) => void;
+  /** Keeps the input out of the submission, for a field that submits another value. */
+  unnamedInput?: boolean;
 }
 
 /** A labelled text-like field: text, email, phone, number, date or time. */
@@ -166,6 +169,7 @@ export function Field({
   icon,
   value,
   onValueChange,
+  unnamedInput,
   ...input
 }: FieldProps) {
   const auth = variant === 'auth';
@@ -209,6 +213,8 @@ export function Field({
             {auth && icon ? <Icon name={icon} className="size-6" /> : null}
             <Input
               {...input}
+              // The field keeps its name for its errors; an empty one is not submitted.
+              name={unnamedInput ? '' : undefined}
               className={auth ? authInputStyles : inputStyles}
             />
           </div>
@@ -221,6 +227,65 @@ export function Field({
         </>
       )}
     </TextField>
+  );
+}
+
+interface MoneyFieldProps extends Omit<
+  FieldProps,
+  'type' | 'value' | 'onValueChange' | 'defaultValue' | 'unnamedInput'
+> {
+  /** The plain decimal, `12.50`. */
+  defaultValue?: string;
+  /** The largest amount, in whole currency units. */
+  max?: number;
+}
+
+/**
+ * A price field with a mask: digits fill in from the right, formatted for the
+ * page's language (`1.250,50`). It submits the plain decimal (`1250.50`), or
+ * nothing when left empty.
+ */
+export function MoneyField({ defaultValue, max, ...props }: MoneyFieldProps) {
+  const { state } = useFormContext();
+  const initial = state.values?.[props.name] ?? defaultValue ?? '';
+  // A failed submission comes back with what was typed.
+  return (
+    <MoneyFieldInner
+      key={initial}
+      initial={initial}
+      maxCents={max === undefined ? undefined : Math.round(max * 100)}
+      {...props}
+    />
+  );
+}
+
+function MoneyFieldInner({
+  initial,
+  maxCents,
+  ...props
+}: Omit<MoneyFieldProps, 'defaultValue' | 'max'> & {
+  initial: string;
+  maxCents?: number;
+}) {
+  const locale = useLocale();
+  const [raw, setRaw] = useState(initial);
+  const shown = formatMoney(raw, locale);
+  return (
+    <>
+      <Field
+        {...props}
+        value={shown}
+        onValueChange={(typed) => {
+          const next = parseMoney(typed, shown, maxCents);
+          if (next !== undefined) setRaw(next);
+        }}
+        inputMode="numeric"
+        placeholder={formatMoney('0', locale)}
+        autoComplete="off"
+        unnamedInput
+      />
+      <input type="hidden" name={props.name} value={raw} />
+    </>
   );
 }
 
