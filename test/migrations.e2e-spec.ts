@@ -14,7 +14,7 @@ import { lastMigration, revertThrough } from './support/migrations.js';
 
 const FIRST_V2 = 'BusinessHours1790000003000';
 /** The newest migration: the v2 ones and every one after them. */
-const LATEST = 'PrivateQuoteDrafts1790000012000';
+const LATEST = 'ClientQuoteReferenceImages1790000013000';
 
 type Row = Record<string, unknown>;
 
