@@ -29,5 +29,25 @@
     "price": "Price",
     "validUntil": "Valid until"
   },
+  "heading": {
+    "booking_confirmed": "Booking confirmed",
+    "booking_rescheduled": "Booking rescheduled",
+    "booking_cancelled": "Booking cancelled",
+    "booking_reminder": "Your upcoming booking",
+    "booking_quote_requested": "Quote requested",
+    "booking_quote_sent": "Your quote is ready",
+    "booking_quote_declined": "Quote declined",
+    "booking_quote_expired": "Quote expired"
+  },
+  "welcome": {
+    "subject": "Welcome to agenddd",
+    "preheader": "Your account is ready.",
+    "heading": "Your account is ready",
+    "intro": "Thanks for signing up for agenddd. Your account was created with {email}.",
+    "next": "Set up your business, add your services and share your booking link with your clients.",
+    "cta": "Open agenddd",
+    "ignore": "If this was not you, you can ignore this message.",
+    "footer": "agenddd: scheduling for service businesses."
+  },
   "footer": "This message was sent by {business} through agenddd."
 }

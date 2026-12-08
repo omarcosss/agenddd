@@ -29,5 +29,25 @@
     "price": "Valor",
     "validUntil": "Válido até"
   },
+  "heading": {
+    "booking_confirmed": "Agendamento confirmado",
+    "booking_rescheduled": "Agendamento remarcado",
+    "booking_cancelled": "Agendamento cancelado",
+    "booking_reminder": "Seu próximo agendamento",
+    "booking_quote_requested": "Orçamento solicitado",
+    "booking_quote_sent": "Seu orçamento está pronto",
+    "booking_quote_declined": "Orçamento recusado",
+    "booking_quote_expired": "Orçamento vencido"
+  },
+  "welcome": {
+    "subject": "Bem-vindo ao agenddd",
+    "preheader": "Sua conta está pronta.",
+    "heading": "Sua conta está pronta",
+    "intro": "Obrigado por se cadastrar no agenddd. Sua conta foi criada com {email}.",
+    "next": "Configure seu negócio, cadastre seus serviços e compartilhe seu link de agendamento com os clientes.",
+    "cta": "Abrir o agenddd",
+    "ignore": "Se não foi você, pode ignorar esta mensagem.",
+    "footer": "agenddd: agendamento para negócios de serviços."
+  },
   "footer": "Esta mensagem foi enviada por {business} pelo agenddd."
 }

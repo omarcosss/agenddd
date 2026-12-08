@@ -3,6 +3,7 @@ import type {
   TokensResponse,
 } from '../src/modules/auth/auth.schemas.js';
 import type { MeResponse } from '../src/modules/users/users.schemas.js';
+import { WelcomeMail } from '../src/modules/auth/welcome.mail.js';
 import { createTestApp, signUp, type TestApp } from './support/app.js';
 
 describe('Authentication (RF07, RNF03)', () => {
@@ -34,6 +35,45 @@ describe('Authentication (RF07, RNF03)', () => {
     );
     expect(row!.password_hash).toMatch(/^\$scrypt\$/);
     expect(row!.password_hash).not.toContain(session.password);
+  });
+
+  describe('registration e-mail', () => {
+    /** The mail is sent in the background: waits for it to reach the transport. */
+    const welcomeTo = async (address: string) => {
+      await vi.waitFor(() =>
+        test.mail.assertSent({ to: address, mail: WelcomeMail }),
+      );
+      return test.mail.assertSent({ to: address, mail: WelcomeMail });
+    };
+
+    it('confirms the new account, in the language chosen at sign-up', async () => {
+      const { user } = await signUp(test, { name: 'Ana', locale: 'pt-BR' });
+      const mail = await welcomeTo(user.email!);
+      expect(mail.subject).toBe('Bem-vindo ao agenddd');
+      expect(mail.html).toContain('Sua conta está pronta');
+      expect(mail.html).toContain('Olá, Ana.');
+      expect(mail.html).toContain(user.email!);
+      expect(mail.text).toContain('Sua conta está pronta');
+      expect(mail.link('/sign-in').pathname).toBe('/sign-in');
+      expect(mail.attachment('agenddd-logo.png')).toMatchObject({
+        cid: 'logo',
+        disposition: 'inline',
+      });
+    });
+
+    it('writes it in English when that is the language', async () => {
+      const { user } = await signUp(test, { name: 'Ana', locale: 'en' });
+      const mail = await welcomeTo(user.email!);
+      expect(mail.subject).toBe('Welcome to agenddd');
+      expect(mail.html).toContain('Your account is ready');
+    });
+
+    it('creates the account even when the mail cannot be sent', async () => {
+      test.mail.failNext(new Error('provider down'));
+      const session = await signUp(test, { name: 'Bia' });
+      expect(session.user.id).toEqual(expect.any(String));
+      test.mail.clear();
+    });
   });
 
   it('refuses a second account with the same e-mail, whatever its case', async () => {

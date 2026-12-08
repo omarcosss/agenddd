@@ -13,6 +13,7 @@ import { PHONE_VERIFIER, type PhoneVerifier } from './phone-verifier.js';
 import { TwilioVerifyClient } from './twilio-verify.client.js';
 import { JwtAuth } from './jwt-auth.provider.js';
 import { TypeOrmRefreshTokenStore } from './refresh-token.store.js';
+import { WelcomeMail } from './welcome.mail.js';
 
 @Module({
   imports: [UsersModule],
@@ -24,6 +25,7 @@ import { TypeOrmRefreshTokenStore } from './refresh-token.store.js';
   ],
   providers: [
     CredentialsService,
+    WelcomeMail,
     JwtAuth,
     TypeOrmRefreshTokenStore,
     {

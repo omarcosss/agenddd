@@ -100,6 +100,7 @@ type Config = ConfigService<Env, true>;
         }),
         templates: new FileTemplateEngine({
           dir: join(import.meta.dirname, 'modules/notifications/templates'),
+          layout: 'layout',
           cache: config.get('NODE_ENV', { infer: true }) === 'production',
         }),
         from: config.get('MAIL_FROM', { infer: true }),

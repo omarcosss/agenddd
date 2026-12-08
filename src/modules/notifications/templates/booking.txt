@@ -1,0 +1,9 @@
+{{ heading }}
+
+{{#each paragraphs}}
+{{ text }}
+{{/each}}
+
+{{#each rows}}
+{{ label }}: {{ value }}
+{{/each}}
